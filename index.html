@@ -343,7 +343,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div id="hNtfW"></div>
   <div id="hChips"></div>
   <button class="pb" id="hGo" style="margin-top:auto"></button>
-  <button class="hbar" id="hPromo" aria-label="책상 꾸미기로 가기"><span style="font-size:12px;font-weight:900;white-space:nowrap">다음 승진 <span class="j" id="hNext" style="font-size:16px;color:var(--red)">사원</span></span><span class="pbar" style="flex:1;height:12px"><span id="hBar" style="width:0"></span></span><span style="font-size:12px;color:var(--mute);white-space:nowrap"><b id="hNow" style="color:var(--ink)">0</b> / <span id="hGoal">3</span></span></button>
+  <button class="hbar pb2" id="hPromo" aria-label="승진 심사 보기"><span hidden><span style="font-size:12px;font-weight:900;white-space:nowrap">다음 승진 <span class="j" id="hNext" style="font-size:16px;color:var(--red)">사원</span></span><span class="pbar" style="flex:1;height:12px"><span id="hBar" style="width:0"></span></span><span style="font-size:12px;color:var(--mute);white-space:nowrap"><b id="hNow" style="color:var(--ink)">0</b> / <span id="hGoal">3</span></span></span><span class="pbx"><span class="pbB" id="pbFrom">인턴</span><span class="pbT"><i id="pbFill"></i></span><span class="pbB to" id="pbTo">사원</span><span></span><span class="pbS"><span class="pbL" id="pbL"></span><span class="pbD" id="pbD"></span></span><span></span></span></button>
 </div>
 </section>
 
@@ -2093,7 +2093,7 @@ let tt;function toast(s){if($('tut')&&!$('tut').hidden&&st.name){setTimeout(()=>
 
 // ===== HUD =====
 function renderEn(){enTick();const es=$('hEs');if(!es)return;let s='';for(let k=0;k<EN_MAX;k++){const full=k<st.en,ch=k===st.en;const pct=full?100:ch?Math.round((Date.now()-st.enT)/EN_T*100):0;s+=`<i class="${ch?'ch':''}"><b style="width:${pct}%"></b></i>`}if(!(FXA&&FXA.eL>performance.now()&&FXA.e===st.en))es.innerHTML=s;try{enFx(es)}catch(e){}$('hEnT').textContent=st.en>=EN_MAX?'':enLeft().replace(/^0:/,'');if($('hEnN')){$('hEnN').textContent=st.en;$('hEnM').textContent=EN_MAX}$('hEn').setAttribute('aria-label','체력 '+st.en+' / '+EN_MAX+(st.en<EN_MAX?', '+enLeft()+' 후 1칸 충전':'')+'. 눌러서 충전')}
-function renderHud(){renderEn();tabLocks();$('hDayN').textContent=dayNum()+'일차';$('hDay').setAttribute('aria-label','근무 '+dayNum()+'일차');const qa=st.name&&!(st.q&&st.q.claimed)&&st.q.day===today();$('qDot').hidden=!qa;try{const tn=unl('tips')?tipNew().all:0;$('tpDot').hidden=!tn}catch(e){}hudCoins();if($('hGoldN')){hudGold();if(!$('hGoldI').innerHTML)$('hGoldI').innerHTML=GI(18)}$('hRate').textContent='+'+f1(rate())+' / 초';$('hRk').textContent=RANKS[st.rank];$('hNm').textContent=st.name;{const L=meLook(),k=st.shirt+'|'+L.hair+'|'+L.acc,av=document.querySelector('#hRank .hav');if(av&&av._k!==k){av._k=k;av.innerHTML=portrait(st.shirt,L.hair,'smile',L.acc)}}$('hRank').setAttribute('aria-label','직급 '+RANKS[st.rank]+', '+st.name+' · 마이페이지');try{$('hAttDot').hidden=!st.name||attState().done}catch(e){}$('mRk').textContent=RANKS[st.rank]}
+function renderHud(){renderEn();tabLocks();$('hDayN').textContent=dayNum()+'일차';$('hDay').setAttribute('aria-label','근무 '+dayNum()+'일차');const qa=st.name&&!(st.q&&st.q.claimed)&&st.q.day===today();$('qDot').hidden=!qa;try{const tn=unl('tips')?tipNew().all:0;$('tpDot').hidden=!tn}catch(e){}hudCoins();if($('hGoldN')){hudGold();if(!$('hGoldI').innerHTML)$('hGoldI').innerHTML=GI(18)}$('hRate').textContent='+'+f1(rate())+' / 초';$('hRk').textContent=RANKS[st.rank];$('hNm').textContent=st.name;{const L=meLook(),k=st.shirt+'|'+L.hair+'|'+L.acc,av=document.querySelector('#hRank .hav');if(av&&av._k!==k){av._k=k;av.innerHTML=portrait(st.shirt,L.hair,'smile',L.acc)}}$('hRank').setAttribute('aria-label','직급 '+RANKS[st.rank]+', '+st.name+' · 마이페이지');try{$('hAttDot').hidden=!st.name||attState().done}catch(e){}try{pbDraw()}catch(e){}$('mRk').textContent=RANKS[st.rank]}
 
 // ===== 타이틀 / 입사 =====
 function renderTitle(){setTimeout(()=>{try{refreshCloudUI()}catch(e){}},0);const ta=$('titleArt');ta.innerHTML=titleArt();ta.classList.toggle('id',!!st.name);ta.setAttribute('aria-label',st.name?st.name+' '+RANKS[st.rank|0]+' 사원증':'신입사관학교 합격 통지서');if(st.name){$('tCont').hidden=false;$('tContN').textContent='이어하기 · '+st.name+' '+RANKS[st.rank]+' · '+dayNum()+'일차';const d=new Date(st.last);$('tContT').textContent='마지막 접속 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('tStart').textContent='새로 입사하기';{const s=$('tStart'),c=$('tCont'),w=s.parentNode;w.insertBefore(c,w.firstChild);w.appendChild(s);c.className='pb';c.style.color='#fff';$('tContT').style.color='rgba(255,255,255,.8)';s.className='sb';s.style.fontSize='15px'}}}
@@ -4397,6 +4397,20 @@ function firstFast(run){[60,300,700,1200].forEach(t=>setTimeout(()=>{if(run===MI
 (function(){const sc=document.getElementById('hScene');if(!sc)return;const wrap=sc.parentElement;const f=document.createElement('div');f.id='hFab';
  ['hAtt','hXT','hSet'].forEach(id=>{const e=document.getElementById(id);if(e)f.appendChild(e)});wrap.appendChild(f)})();
 
+// ===== 승진 바: [지금 직급] ─ 바 ─ [다음 직급], 조건이 여러 개면 3초마다 넘기고 점으로 표시 =====
+let PB_I=0;
+function pbPct(x){if(x.ok)return 100;const m=String(x.v).match(/([\d.]+)\s*\/\s*([\d.]+)/);if(m)return Math.max(0,Math.min(100,parseFloat(m[1])/parseFloat(m[2])*100));if(x.k==='ev'){return {S:100,A:100,B:66,C:33}[String(x.v).trim()[0]]||10}return 0}
+function pbName(x){return {rate:'1초 수익',sk:'실무 점수',ev:'인사평가'}[x.k]||String(x.t).replace(/<[^>]+>.*$/,'')}
+function pbVal(x){return x.k==='ev'?String(x.v).replace(/\s*\(.*?\)/,'').replace(/ · (\S+) 이상/,' → $1 이상'):String(x.v).replace(/\.0\b/g,'').replace(/\s/g,'')}
+function pbDraw(){const F=$('pbFill');if(!F||!st.name)return;const L=$('pbL'),D=$('pbD');
+ if(st.rank>=6){$('pbFrom').textContent=RANKS[6];$('pbTo').textContent='스카우트';F.style.width='100%';F.className='gd';L.innerHTML='새 회사 제안이 와 있어요';D.innerHTML='';return}
+ const nx=st.rank+1,R=promoReqs(nx),todo=R.map((x,i)=>i).filter(i=>!R[i].ok);$('pbFrom').textContent=RANKS[st.rank];$('pbTo').textContent=RANKS[nx];
+ let i=-1;if(todo.length){if(!todo.includes(PB_I))PB_I=todo[0];i=PB_I;const x=R[i];F.style.width=pbPct(x)+'%';F.className='';L.innerHTML=pbName(x)+' <b>'+pbVal(x)+'</b>'}
+ else{F.style.width='100%';F.className='ok';L.innerHTML='<b class="okt">승진 준비 완료! 눌러서 확인</b>'}
+ D.innerHTML=R.length>1?R.map((x,k)=>`<i class="${x.ok?'ok':k===i?'on':''}" aria-hidden="true">${x.ok?'✓':''}</i>`).join(''):'';
+ $('hPromo').setAttribute('aria-label',RANKS[nx]+' 승진 조건 '+(R.length-todo.length)+'/'+R.length+' · 눌러서 승진 심사 보기')}
+setInterval(()=>{try{if(cur!=='sHome'||!st.name||st.rank>=6||document.hidden)return;const R=promoReqs(st.rank+1),todo=R.map((x,i)=>i).filter(i=>!R[i].ok);if(todo.length<2)return;PB_I=todo[(todo.indexOf(PB_I)+1)%todo.length];const L=$('pbL');if(L){L.classList.remove('pbsw');void L.offsetWidth;L.classList.add('pbsw')}pbDraw()}catch(e){}},3000);
+
 // 시작
 if(st.name&&st.tut&&st.gdx==null)st.gdx=99;
 if(!st.unlInit){st.unlInit=1;if(st.name){st.unl={};Object.keys(FEAT).forEach(k=>st.unl[k]=true)}}if(st.unlSeen==null)st.unlSeen=st.rank;
@@ -4780,6 +4794,21 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 #hFab .hxT .hcin.all .hch b{background:var(--teal)}#hFab .hxT .hcin .hch i{display:none}
 #hFab .hxT .hcin .hci{position:absolute;right:calc(100% + 8px);left:auto;top:-2px;min-width:200px}
 #hFab .hset{opacity:1}
+</style>
+<style id="pbv2">
+#hPromo.pb2{display:block;padding:2px 0 4px;min-height:0}
+#hPromo .pbx{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:3px;align-items:center;background:var(--card);border:1.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:8px 12px 6px}
+#hPromo .pbB{font:900 13px/1 Pretendard,sans-serif;padding:5px 8px;border-radius:8px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);white-space:nowrap}
+#hPromo .pbB.to{background:var(--red);color:#fff}
+#hPromo .pbT{display:block;height:12px;border-radius:6px;border:1.5px solid var(--ink);background:#EDE6DA;overflow:hidden}
+#hPromo .pbT i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2A8A8F,#1F6F78);transition:width .6s cubic-bezier(.2,.9,.3,1)}
+#hPromo .pbT i.ok{background:#5DBB7C}#hPromo .pbT i.gd{background:linear-gradient(90deg,#F6C33B,#E0A21B)}
+#hPromo .pbS{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--mute);min-height:14px}
+#hPromo .pbL{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hPromo .pbL b{color:var(--ink)}#hPromo .pbL .okt{color:#2f7a4c}
+#hPromo .pbL.pbsw{animation:pbsw .4s ease}@keyframes pbsw{from{opacity:0;transform:translateY(4px)}}
+#hPromo .pbD{display:flex;gap:4px;flex:none}
+#hPromo .pbD i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);display:grid;place-items:center;font:900 7px/1 Pretendard,sans-serif;color:#fff;font-style:normal;transition:background .3s}
+#hPromo .pbD i.on{background:#1F6F78}#hPromo .pbD i.ok{background:#5DBB7C}
 </style>
 </body>
 </html>
