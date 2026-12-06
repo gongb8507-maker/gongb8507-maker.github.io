@@ -2381,7 +2381,7 @@ function openLesson(i,list){window.LSTAB='sStudy';go('sLesson');const s=SK[i],v=
     $('lsR').innerHTML=`<div class="tip" style="margin-top:4px"><span class="lb" style="background:${ok?'var(--teal)':'var(--red)'};color:var(--onA)">${ok?'정답!':'아쉬워요'}${rw?' · +'+fmt(rw)+'코인':''}</span>${v.a?'<div style="margin:6px 0">'+mock(v.a)+'</div>':''}${kcaps(v.k)}<p style="margin:6px 0 0;font-size:14px;line-height:1.55">${esc(s[5])}</p></div>
     <div style="display:flex;gap:10px;margin-top:12px"><button class="sb" id="lsL" style="flex:1">목록으로</button>${nx!=null?'<button class="pb" id="lsN" style="flex:1.4">다음 문제</button>':''}</div>`;
     $('lsL').onclick=()=>go('sStudy');if($('lsN'))$('lsN').onclick=()=>openLesson(nx,list);
-    $('lsR').scrollIntoView({behavior:'smooth',block:'start'})})}
+    {const R0=$('lsR');revealSeq([...R0.children],{tip:R0.querySelector('.tip')})}})}
 
 // ===== 랭킹 =====
 let rkKey='rate';
@@ -2539,7 +2539,7 @@ function showEvent(E){const[ic,t,d,os]=E;let left=60;
      if(f.a)Object.entries(f.a).forEach(([n,d])=>{addAff(n,d);msg.push(n+' ♥'+(d>0?'+':'')+d)});
      if(f.all)Object.keys(PROF).forEach(n=>{if(['박팀장','김대리','오사원','이주임','정인턴'].includes(n))addAff(n,f.all)}),msg.push('팀 전체 ♥'+(f.all>0?'+':'')+f.all);
      logSp(ic,fill(t)+' → '+fill(o[0]));gain({xp:10,pts:10});save();renderHud();
-     $('evO').innerHTML=`<div class="card" style="padding:14px;border-radius:16px"><b style="font-size:16px">${fill(o[2])}</b><div style="margin-top:6px;font-size:13px;color:var(--mute)">${msg.join(' · ')||'변화 없음'}</div></div><button class="pb" id="evOk">확인</button>`;$('evOk').onclick=closeX}})}
+     $('evO').innerHTML=`<div class="card" style="padding:14px;border-radius:16px"><b style="font-size:16px">${fill(o[2])}</b><div style="margin-top:6px;font-size:13px;color:var(--mute)">${msg.join(' · ')||'변화 없음'}</div></div><button class="pb" id="evOk">확인</button>`;$('evOk').onclick=closeX;revealSeq([...$('evO').children],{delay:40})}})}
 function efx(f){const s=[];if(f.c)s.push((f.c>0?'코인 +':'코인 −')+fmt(Math.abs(Math.round(per()*f.c/10)*10)));if(f.en)s.push('체력 '+(f.en>0?'+':'')+f.en);if(f.a)Object.entries(f.a).forEach(([n,d])=>s.push(n+' ♥'+(d>0?'+':'')+d));if(f.all)s.push('팀 전체 ♥'+(f.all>0?'+':'')+f.all);return s.join(' · ')||'아무 일 없음'}
 
 // ---------- 3. 월말 인사평가 ----------
@@ -3332,7 +3332,7 @@ function docPlay(m){const [t,f]=mdocGet(m),bad=f.findIndex(x=>x[2]);let left=30,
     fb().forEach(b=>{b.disabled=true;b.classList.remove('pick');if(f[+b.dataset.f][2])b.classList.add('ok')});
     $('dcD').insertAdjacentHTML('beforeend',`<span class="dstamp ${kind===dgA()?'dap':''}">${kind}</span>`);
     $('dcMsg').innerHTML=`<b style="color:${ok?'var(--teal)':'var(--red)'}">${ok?'✅ 정확해요!':'😅 아쉬워요.'}</b> ${why} · 코인 +${fmt(c)}${ok?' · 박팀장 ♥+2':''}`;
-    $('dcBtns').remove();$('dcX').outerHTML='<button class="pb" id="dcOk">우편함으로</button>';$('dcOk').onclick=mailSheet};
+    $('dcBtns').remove();$('dcX').outerHTML='<button class="pb" id="dcOk">우편함으로</button>';$('dcOk').onclick=mailSheet;revealSeq([$('dcMsg'),$('dcOk')],{delay:60})};
    $('dcA').onclick=()=>{if(mode)return;done(bad<0,dgA(),bad<0?'문제없는 서류였어요':'초록 칸에 이상한 점이 있었어요')};
    $('dcR').onclick=()=>{if(mode)return;if(bad<0){done(false,dgR(),'이 서류는 문제가 없었어요');return}mode='pick';$('dcMsg').innerHTML='<b style="color:var(--red)">어디가 이상한가요?</b> 문제 있는 칸을 눌러 주세요';$('dcBtns').style.display='none';fb().forEach(b=>{b.disabled=false;b.classList.add('pick')})};
    fb().forEach(b=>b.onclick=()=>{if(mode!=='pick')return;const ok=+b.dataset.f===bad;if(!ok)b.classList.add('no');done(ok,dgR(),ok?(st.rank>=3?'반려':'돌려보낸')+' 사유까지 정확해요':'틀린 곳은 초록 칸이었어요')});
@@ -4374,15 +4374,21 @@ function promoEtaHTML(nx){const e=promoEta(nx);if(!e)return'';
  <div style="display:flex;gap:6px"><button class="etaB" data-eta="prob">📚 문제 풀기<small>+3점씩</small></button><button class="etaB" data-eta="cert">📜 자격증<small>+40점~</small></button><button class="etaB" data-eta="shop">🪴 책상 꾸미기<small>수익 ↑</small></button></div></div>`}
 function bindEta(el){el.querySelectorAll('.etaB').forEach(b=>b.onclick=()=>{closeX();const k=b.dataset.eta;if(k==='shop'){filt='전체';go('sShop')}else{stMode=k==='cert'?'cert':'prob';go('sStudy')}})}
 // ===== 첫 퀘스트: 첫 장면은 바로 =====
-function dockToTip(run){const d=$('mDock');if(!d)return;const ks=[...d.children];const fast=!!(st.fx&&st.fx.fast),gap=fast?90:160,first=fast?80:140;
- const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let stop=false,anim=0;const halt=()=>{stop=true};d.addEventListener('pointerdown',halt,{once:true});d.addEventListener('wheel',halt,{once:true,passive:true});
- const off=el=>el.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop;
- const sc=goal=>{if(stop)return;goal=Math.max(0,Math.min(d.scrollHeight-d.clientHeight,goal));if(goal<=d.scrollTop+2)return;const s0=d.scrollTop,dist=goal-s0,t0=performance.now(),T=420,me=++anim;(function f(n){if(stop||me!==anim||run!==MI.run)return;const k=Math.min(1,(n-t0)/T);d.scrollTop=s0+dist*(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f)})(t0)};
- if(rm){setTimeout(()=>{const t=d.querySelector('.tip'),n=$('mNext');if(t&&n)sc(Math.min(off(t)-10,off(n)+n.offsetHeight-d.clientHeight+12))},300);return}
- ks.forEach(k=>{k.style.opacity=0;k.style.transform='translateY(22px)'});
- ks.forEach((k,i)=>setTimeout(()=>{if(run!==MI.run)return;k.style.transition='opacity .35s ease,transform .5s cubic-bezier(.2,1.4,.4,1)';k.style.opacity='';k.style.transform='';
-  setTimeout(()=>{k.style.transition=''},560);
-  const t=d.querySelector('.tip'),last=i===ks.length-1;let goal=off(k)+k.offsetHeight-d.clientHeight+12;if(last&&t)goal=Math.min(goal,off(t)-10);sc(goal)},first+i*gap))}
+// 답 고른 뒤: 차례로 등장하며 화면이 따라 내려가기 (모든 답변 공통)
+function scrollerOf(el){let p=el&&el.parentElement;while(p&&p!==document.body){const o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight+2)return p;p=p.parentElement}return document.scrollingElement||document.documentElement}
+function revealSeq(els,o){o=o||{};els=els.filter(Boolean);if(!els.length)return;const ok=o.ok||(()=>true),d=o.box||scrollerOf(els[0]);const fast=!!(st.fx&&st.fx.fast),gap=fast?90:160,first=o.delay!=null?o.delay:fast?80:140;
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let stop=false,anim=0;const halt=()=>{stop=true};const tgt=d===document.scrollingElement||d===document.documentElement?window:d;tgt.addEventListener('pointerdown',halt,{once:true});tgt.addEventListener('wheel',halt,{once:true,passive:true});tgt.addEventListener('touchmove',halt,{once:true,passive:true});
+ const isDoc=d===document.scrollingElement||d===document.documentElement;
+ const fixedEdge=(y,top)=>{let e=document.elementFromPoint(innerWidth/2,y);while(e&&e!==document.body){const cs=getComputedStyle(e);if(cs.position==='fixed'||cs.position==='sticky'){const r=e.getBoundingClientRect();return top?Math.max(0,r.bottom):Math.max(0,innerHeight-r.top)}e=e.parentElement}return 0};
+ const insT=fixedEdge(4,1),insB=fixedEdge(innerHeight-4,0);
+ const top0=()=>isDoc?insT:Math.max(d.getBoundingClientRect().top,insT),vh=()=>{if(isDoc)return innerHeight-insT-insB;const r=d.getBoundingClientRect();return Math.min(r.bottom,innerHeight-insB)-Math.max(r.top,insT)};
+ const off=el=>el.getBoundingClientRect().top-top0()+d.scrollTop;
+ const sc=goal=>{if(stop)return;goal=Math.max(0,Math.min(d.scrollHeight-(isDoc?innerHeight:d.clientHeight),goal));if(goal<=d.scrollTop+2)return;const s0=d.scrollTop,dist=goal-s0,t0=performance.now(),T=420,me=++anim;(function f(n){if(stop||me!==anim||!ok())return;const k=Math.min(1,(n-t0)/T);d.scrollTop=s0+dist*(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f)})(t0)};
+ const goalFor=(k,last)=>{let g=off(k)+k.offsetHeight-vh()+(o.pad||12);if(last&&o.tip){const gt=off(o.tip)-10;if(g-gt>90)g=gt}return g};
+ if(rm){setTimeout(()=>{if(ok())sc(goalFor(els[els.length-1],1))},300);return}
+ els.forEach(k=>{k.style.opacity=0;k.style.transform='translateY(22px)'});
+ els.forEach((k,i)=>setTimeout(()=>{if(!ok())return;k.style.transition='opacity .35s ease,transform .5s cubic-bezier(.2,1.4,.4,1)';k.style.opacity='';k.style.transform='';setTimeout(()=>{k.style.transition=''},560);sc(goalFor(k,i===els.length-1))},first+i*gap))}
+function dockToTip(run){const d=$('mDock');if(!d)return;revealSeq([...d.children],{box:d,tip:d.querySelector('.tip'),ok:()=>run===MI.run})}
 function firstFast(run){[60,300,700,1200].forEach(t=>setTimeout(()=>{if(run===MI.run&&MI.on&&MI.intro)mSkip()},t))}
 
 // 시작
