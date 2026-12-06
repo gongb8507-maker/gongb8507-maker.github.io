@@ -4374,11 +4374,15 @@ function promoEtaHTML(nx){const e=promoEta(nx);if(!e)return'';
  <div style="display:flex;gap:6px"><button class="etaB" data-eta="prob">📚 문제 풀기<small>+3점씩</small></button><button class="etaB" data-eta="cert">📜 자격증<small>+40점~</small></button><button class="etaB" data-eta="shop">🪴 책상 꾸미기<small>수익 ↑</small></button></div></div>`}
 function bindEta(el){el.querySelectorAll('.etaB').forEach(b=>b.onclick=()=>{closeX();const k=b.dataset.eta;if(k==='shop'){filt='전체';go('sShop')}else{stMode=k==='cert'?'cert':'prob';go('sStudy')}})}
 // ===== 첫 퀘스트: 첫 장면은 바로 =====
-function dockToTip(run){setTimeout(()=>{const d=$('mDock'),t=d&&d.querySelector('.tip'),n=$('mNext');if(run!==MI.run||!d||!t||!n)return;
- const dr=d.getBoundingClientRect(),tr=t.getBoundingClientRect(),nr=n.getBoundingClientRect();const want=Math.min(d.scrollTop+tr.top-dr.top-10,d.scrollTop+nr.bottom-dr.bottom+12);
- const goal=Math.max(0,Math.min(d.scrollHeight-d.clientHeight,want));if(goal<=d.scrollTop+4)return;
- const s0=d.scrollTop,dist=goal-s0,T=Math.min(900,350+dist*.9),t0=performance.now();let stop=false;const halt=()=>{stop=true};d.addEventListener('pointerdown',halt,{once:true});d.addEventListener('wheel',halt,{once:true,passive:true});
- const ease=x=>1-Math.pow(1-x,3);(function f(now){if(stop||run!==MI.run)return;const k=Math.min(1,(now-t0)/T);d.scrollTop=s0+dist*ease(k);if(k<1)requestAnimationFrame(f)})(t0)},1100)}
+function dockToTip(run){const d=$('mDock');if(!d)return;const ks=[...d.children];const fast=!!(st.fx&&st.fx.fast),gap=fast?90:160,first=fast?80:140;
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let stop=false,anim=0;const halt=()=>{stop=true};d.addEventListener('pointerdown',halt,{once:true});d.addEventListener('wheel',halt,{once:true,passive:true});
+ const off=el=>el.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop;
+ const sc=goal=>{if(stop)return;goal=Math.max(0,Math.min(d.scrollHeight-d.clientHeight,goal));if(goal<=d.scrollTop+2)return;const s0=d.scrollTop,dist=goal-s0,t0=performance.now(),T=420,me=++anim;(function f(n){if(stop||me!==anim||run!==MI.run)return;const k=Math.min(1,(n-t0)/T);d.scrollTop=s0+dist*(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f)})(t0)};
+ if(rm){setTimeout(()=>{const t=d.querySelector('.tip'),n=$('mNext');if(t&&n)sc(Math.min(off(t)-10,off(n)+n.offsetHeight-d.clientHeight+12))},300);return}
+ ks.forEach(k=>{k.style.opacity=0;k.style.transform='translateY(22px)'});
+ ks.forEach((k,i)=>setTimeout(()=>{if(run!==MI.run)return;k.style.transition='opacity .35s ease,transform .5s cubic-bezier(.2,1.4,.4,1)';k.style.opacity='';k.style.transform='';
+  setTimeout(()=>{k.style.transition=''},560);
+  const t=d.querySelector('.tip'),last=i===ks.length-1;let goal=off(k)+k.offsetHeight-d.clientHeight+12;if(last&&t)goal=Math.min(goal,off(t)-10);sc(goal)},first+i*gap))}
 function firstFast(run){[60,300,700,1200].forEach(t=>setTimeout(()=>{if(run===MI.run&&MI.on&&MI.intro)mSkip()},t))}
 
 // 시작
