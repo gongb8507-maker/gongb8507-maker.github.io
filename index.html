@@ -3378,7 +3378,7 @@ function homeChipList(){const L=[],t=tl();try{if(unl('tips')){const tn=tipNew();
   return L.slice(0,4)}
 function homeDoneList(){const D=[],t=tl();try{const P=pjInfo();if(pjOpen()&&P.cur){const d=pjDay();if(d<7&&P.cur.d[d])D.push(['📁','프로젝트 '+(d+1)+'일차 · 다음은 내일'])}}catch(e){}if(st.name&&t.free.snack===today())D.push(['☕','무료 커피']);if(dgLv().open&&dgInfo().n>=3)D.push(['🗂️',dgNm()+' 3판']);else if(!dgLv().open&&unl('quiz')&&qzInfo().n>=3)D.push(['⌨️','단축키 퀴즈']);if(unl('auto')&&t.free.auto===today()&&!boostOn())D.push(['🖨️','정리기 무료']);if(st.am)D.push(['☀️','출근 도장']);if(st.q&&st.q.claimed)D.push(['💬','오늘 퀘스트']);return D}
 function chipCompact(){return true}
-function renderChips(){const el=$('hChips');if(!el)return;const L=homeChipList(),cp=chipCompact(),sc=$('hScene');const old=sc&&sc.querySelector('.hcin');if(old)old.remove();
+function renderChips(){const el=$('hChips');if(!el)return;const L=homeChipList(),cp=chipCompact(),sc=$('hScene');try{const p=hstPick();if(p&&p.k!=='att')L.unshift([p.ic,'<b style="color:var(--teal)">'+String(p.h).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()+'</b>',p.go])}catch(e){}const old=sc&&sc.querySelector('.hcin');if(old)old.remove();
   const html=L.map(([ic,n],i)=>`<button data-hc="${i}"><span>${ic}</span>${n}</button>`).join('');
   if(cp){el.hidden=true;el.innerHTML='';const D=homeDoneList(),HX=$('hXT');HX.innerHTML='';if(sc&&st.name&&(L.length||D.length)){const dh=D.map(([ic,n])=>`<span class="hcd"><span>${ic}</span>${n}<em>✓</em></span>`).join('');HX.insertAdjacentHTML('beforeend',`<div class="hcin ${window.hcOpen?'open':''}${L.length?'':' all'}"><button class="hch" aria-expanded="${!!window.hcOpen}" aria-label="오늘의 업무 ${L.length?L.length+'개 남음':'완료'}"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11"/><path d="M4.5 7h.01M4.5 12h.01M4.5 17h.01" stroke-width="3"/></svg><b>${L.length?L.length:'✓'}</b></button><div class="hci">${html}${L.length?'':'<span class="hcok">오늘의 업무 끝! 👏</span>'}${dh}</div></div>`);const hc=HX.querySelector('.hcin');hc.querySelector('.hch').onclick=e=>{e.stopPropagation();window.hcOpen=!window.hcOpen;hc.classList.toggle('open',window.hcOpen);hc.querySelector('.hch').setAttribute('aria-expanded',window.hcOpen)}}}else{el.hidden=!L.length;el.innerHTML=html}
   document.querySelectorAll('#hChips [data-hc],.hcin [data-hc]').forEach(b=>b.onclick=e=>{e.stopPropagation();L[+b.dataset.hc][2]()})}
@@ -4393,6 +4393,10 @@ function firstFast(run){[60,300,700,1200].forEach(t=>setTimeout(()=>{if(run===MI
 // ===== 상단 v2: 출근 도장 버튼 =====
 (function(){const b=document.getElementById('hAtt');if(b)b.onclick=e=>{e.stopPropagation();try{attSheet()}catch(x){}}})();
 
+// ===== 상단 v3: 둘째 줄 없애고, 출근·업무·설정은 사무실 그림 오른쪽 위 동그란 버튼 =====
+(function(){const sc=document.getElementById('hScene');if(!sc)return;const wrap=sc.parentElement;const f=document.createElement('div');f.id='hFab';
+ ['hAtt','hXT','hSet'].forEach(id=>{const e=document.getElementById(id);if(e)f.appendChild(e)});wrap.appendChild(f)})();
+
 // 시작
 if(st.name&&st.tut&&st.gdx==null)st.gdx=99;
 if(!st.unlInit){st.unlInit=1;if(st.name){st.unl={};Object.keys(FEAT).forEach(k=>st.unl[k]=true)}}if(st.unlSeen==null)st.unlSeen=st.rank;
@@ -4762,6 +4766,20 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 #hud.v2 .hxT .hcin .hch i{display:none}#hud.v2 .hxT,#hud.v2 .hxT .hcin,#hud.v2 .hxT .hcin.open{width:38px!important;min-width:38px;max-width:38px;flex:none}
 #hud.v2 .hxT .hcin .hci{right:-40px}
 @media (max-width:374px){#hud.v2 .h2a{gap:5px}#hud.v2 .hav{width:38px;height:38px}#hud.v2 .hc .n{font-size:16px}#hud.v2 .hen{padding:3px 8px 3px 5px}#hud.v2 .hg{padding:0 3px 0 7px}}
+</style>
+<style id="hudv3">
+#hud.v2 .hx{display:none!important}
+#hud.v2{padding-bottom:2px}
+#hEco{display:none!important}
+#hFab{position:absolute;right:10px;top:10px;z-index:4;display:flex;flex-direction:column;gap:8px}
+#hFab .hib,#hFab .hset,#hFab .hxT .hcin .hch{width:40px;height:40px;min-height:40px;border-radius:50%!important;background:var(--card)!important;border:1.5px solid var(--ink)!important;box-shadow:0 2px 0 var(--ink)!important;color:var(--ink);display:grid;place-items:center;padding:0;position:relative;opacity:1}
+#hFab .hib svg,#hFab .hset svg,#hFab .hch svg{width:20px;height:20px}
+#hFab .hidot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:var(--red);border:1.5px solid var(--card)}
+#hFab .hxT{display:block;position:relative;width:40px}#hFab .hxT .hcin{position:relative!important;top:0!important;right:0!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;width:40px!important;min-width:40px}
+#hFab .hxT .hcin .hch b{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:800 10.5px/15px Pretendard,sans-serif;border:1.5px solid var(--card);text-align:center}
+#hFab .hxT .hcin.all .hch b{background:var(--teal)}#hFab .hxT .hcin .hch i{display:none}
+#hFab .hxT .hcin .hci{position:absolute;right:calc(100% + 8px);left:auto;top:-2px;min-width:200px}
+#hFab .hset{opacity:1}
 </style>
 </body>
 </html>
