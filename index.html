@@ -4407,7 +4407,7 @@ function pbDraw(){const F=$('pbFill');if(!F||!st.name)return;const L=$('pbL'),D=
  const nx=st.rank+1,R=promoReqs(nx),todo=R.map((x,i)=>i).filter(i=>!R[i].ok);$('pbFrom').textContent=RANKS[st.rank];$('pbTo').textContent=RANKS[nx];
  let i=-1;if(todo.length){if(!todo.includes(PB_I))PB_I=todo[0];i=PB_I;const x=R[i];F.style.width=pbPct(x)+'%';F.className='';L.innerHTML=pbName(x)+' <b>'+pbVal(x)+'</b>'}
  else{F.style.width='100%';F.className='ok';L.innerHTML='<b class="okt">승진 준비 완료! 눌러서 확인</b>'}
- D.innerHTML=R.length>1?R.map((x,k)=>`<i class="${x.ok?'ok':k===i?'on':''}" aria-hidden="true">${x.ok?'✓':''}</i>`).join(''):'';
+ D.innerHTML=R.length>1?R.map((x,k)=>`<i class="${x.ok?'ok':k===i?'on':''}" aria-hidden="true">${x.ok?'<svg viewBox="0 0 12 12" width="8" height="8"><path d="M2.6 6.3l2.2 2.2 4.6-4.9" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</i>`).join(''):'';
  $('hPromo').setAttribute('aria-label',RANKS[nx]+' 승진 조건 '+(R.length-todo.length)+'/'+R.length+' · 눌러서 승진 심사 보기')}
 setInterval(()=>{try{if(cur!=='sHome'||!st.name||st.rank>=6||document.hidden)return;const R=promoReqs(st.rank+1),todo=R.map((x,i)=>i).filter(i=>!R[i].ok);if(todo.length<2)return;PB_I=todo[(todo.indexOf(PB_I)+1)%todo.length];const L=$('pbL');if(L){L.classList.remove('pbsw');void L.offsetWidth;L.classList.add('pbsw')}pbDraw()}catch(e){}},3000);
 
@@ -4808,7 +4808,7 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 #hPromo .pbL.pbsw{animation:pbsw .4s ease}@keyframes pbsw{from{opacity:0;transform:translateY(4px)}}
 #hPromo .pbD{display:flex;gap:4px;flex:none}
 #hPromo .pbD i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);display:grid;place-items:center;font:900 7px/1 Pretendard,sans-serif;color:#fff;font-style:normal;transition:background .3s}
-#hPromo .pbD i.on{background:#1F6F78}#hPromo .pbD i.ok{background:#5DBB7C}
+#hPromo .pbD i.on{background:#1F6F78}#hPromo .pbD i.ok{background:#3FA866;border-color:#2C7A4A}#hPromo .pbD i svg{display:block}
 </style>
 </body>
 </html>
