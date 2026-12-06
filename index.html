@@ -2281,8 +2281,8 @@ async function choose(k){MI.tmTok=null;clearInterval(MI.tiv);try{tmEnd(false)}ca
   const pm=(s.rc!=null&&g===0?2:1)*(MI.pr?.1:1)*(aff(who)>=90?1.2:1)*(1+cardB(who)+(moodOf(who)==='good'?.1:0)),base=Math.round([per(),per()*.4,0,0][g]*pm),qb=quick?Math.round(per()*.2*pm):0,key=(p.role==='mate'||p.role==='junior')?'like':'trust',dl=[6,2,0,-5][g];
   MI.earn+=base+qb;if(MI.seq[MI.i].s===1)MI.flag=g<=1;
   if(isSk(s)){st.sk=st.sk||{};if(g===0){if(st.sk[s[7]]!==1)st.sk[s[7]]=3}else st.sk[s[7]]=2}const md=moodOf(who),ad=addAff(who,[5,2,-3,-6][g]*(g===0&&(md==='bad'||md==='sad')?2:1));gain({scenes:1,best:g===0?1:0,pts:[30,15,5,0][g],xp:10+(g===0?5:0)});collectTip(s);cardDrop(who,g);MI.res[MI.i]={t:now,who,g,pts:base+qb,tip:s[5],key,dl,ad,quick:qb>0,cat:s[6]||''};save();
-  await sleep(450);if(run!==MI.run)return;mHead(who,MOOD[g]);showSheet(s,o,g,base,qb,key,dl,'all')}
-function showSheet(s,o,g,base,qb,key,dl,tab){$('mDock').classList.remove('ans');$('sMis').classList.remove('tight','tight2');const r=ratio(s,tab),mine=s[4].indexOf(o);
+  await sleep(450);if(run!==MI.run)return;mHead(who,MOOD[g]);showSheet(s,o,g,base,qb,key,dl,'all',1)}
+function showSheet(s,o,g,base,qb,key,dl,tab,auto){$('mDock').classList.remove('ans');$('sMis').classList.remove('tight','tight2');const r=ratio(s,tab),mine=s[4].indexOf(o);
   const gauge=(nm,k)=>{const v=st[k],d=k===key?dl:0,col=k==='trust'?'#1F6F78':'#E07B1F';return `<div><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:13px"><b>${nm}</b><span><b class="j" style="font-size:18px">${v}</b> <span style="font-weight:900;color:${d>0?col:d<0?'var(--red)':'var(--mute)'}">${d>0?'+'+d:d<0?d:'±0'}</span></span></div><div class="bar"><i style="width:${v}%;background:${col}"></i><u></u></div></div>`};
   const order=s[4].map((x,i)=>[x,r[i],i]);
   $('mDock').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="gt" style="background:${GL(s,g)[1]}">${GL(s,g)[0]}</span><span class="j" style="font-size:24px">${base+qb>0?'+'+fmt(base+qb)+'코인':'코인 없음'}</span>${qb?'<span class="chip" style="font-size:12px;padding:3px 10px">빠른 답장 +'+fmt(qb)+'</span>':''}</div>
@@ -2292,7 +2292,7 @@ function showSheet(s,o,g,base,qb,key,dl,tab){$('mDock').classList.remove('ans');
   <div style="display:flex;flex-direction:column;gap:6px">${order.map(([x,pc,i])=>`<div class="rt" style="${i===mine?'border-width:2px':''}"><i style="width:${pc}%;background:${i===0?'#BFE5E1':i===mine?'#FFE08A':'#EDE6DA'}"></i><div><span style="flex:1">${fill(x[0])} ${i===0?'<span class="tg" style="background:#1F6F78;color:var(--onA)">'+(isSk(s)?'정답':'최선')+'</span>':''} ${i===mine?'<span class="tg" style="background:var(--ink);color:#FFD84D">내 선택</span>':''}</span><b>${pc}%</b></div></div>`).join('')}</div>
   <div class="tip"><span class="lb">${isSk(s)?s[6]+' 실무 팁':'실무 팁'}</span>${isSk(s)&&SKV[s[7]]?(SKV[s[7]].a?'<div style="margin:4px 0 6px">'+mock(SKV[s[7]].a)+'</div>':'')+kcaps(SKV[s[7]].k):''}<p style="margin:0;font-size:14px;line-height:1.55">${s[5]}</p></div>
   <button class="pb" id="mNext">${MI.i<MI.seq.length-1?'다음 장면':'퇴근하기'}</button>`;
-  $('mDock').scrollTop=0;fitQ();if($('mAffC'))$('mAffC').onclick=()=>openMate(s[2]);
+  $('mDock').scrollTop=0;fitQ();if(auto)dockToTip(MI.run);if($('mAffC'))$('mAffC').onclick=()=>openMate(s[2]);
   $('mDock').querySelectorAll('.rtab button').forEach(b=>b.onclick=()=>{const st0=$('mDock').scrollTop;showSheet(s,o,g,base,qb,key,dl,b.dataset.t);$('mDock').scrollTop=st0});
   $('mNext').onclick=()=>{MI.i++;MI.i<MI.seq.length?playScene():endMission()}}
 $('mX').onclick=()=>{clearInterval(MI.tiv);MI.run++;MI.on=false;go('sHome');flushPromo()};
@@ -4374,6 +4374,11 @@ function promoEtaHTML(nx){const e=promoEta(nx);if(!e)return'';
  <div style="display:flex;gap:6px"><button class="etaB" data-eta="prob">📚 문제 풀기<small>+3점씩</small></button><button class="etaB" data-eta="cert">📜 자격증<small>+40점~</small></button><button class="etaB" data-eta="shop">🪴 책상 꾸미기<small>수익 ↑</small></button></div></div>`}
 function bindEta(el){el.querySelectorAll('.etaB').forEach(b=>b.onclick=()=>{closeX();const k=b.dataset.eta;if(k==='shop'){filt='전체';go('sShop')}else{stMode=k==='cert'?'cert':'prob';go('sStudy')}})}
 // ===== 첫 퀘스트: 첫 장면은 바로 =====
+function dockToTip(run){setTimeout(()=>{const d=$('mDock'),t=d&&d.querySelector('.tip'),n=$('mNext');if(run!==MI.run||!d||!t||!n)return;
+ const dr=d.getBoundingClientRect(),tr=t.getBoundingClientRect(),nr=n.getBoundingClientRect();const want=Math.min(d.scrollTop+tr.top-dr.top-10,d.scrollTop+nr.bottom-dr.bottom+12);
+ const goal=Math.max(0,Math.min(d.scrollHeight-d.clientHeight,want));if(goal<=d.scrollTop+4)return;
+ const s0=d.scrollTop,dist=goal-s0,T=Math.min(900,350+dist*.9),t0=performance.now();let stop=false;const halt=()=>{stop=true};d.addEventListener('pointerdown',halt,{once:true});d.addEventListener('wheel',halt,{once:true,passive:true});
+ const ease=x=>1-Math.pow(1-x,3);(function f(now){if(stop||run!==MI.run)return;const k=Math.min(1,(now-t0)/T);d.scrollTop=s0+dist*ease(k);if(k<1)requestAnimationFrame(f)})(t0)},1100)}
 function firstFast(run){[60,300,700,1200].forEach(t=>setTimeout(()=>{if(run===MI.run&&MI.on&&MI.intro)mSkip()},t))}
 
 // 시작
