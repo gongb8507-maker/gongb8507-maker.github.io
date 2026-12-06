@@ -71,15 +71,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .hen .pl{flex:none;width:26px;height:26px;border-radius:8px;background:var(--yel);border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:17px;line-height:1}
 .hdy span{font-size:17px;color:var(--onA);margin-top:2px;white-space:nowrap}.hr small{display:block;font-size:11px;color:var(--mute);font-weight:500;line-height:1.1}
 </style>
-<header class="hud" id="hud" hidden>
-  <div class="hc" aria-live="off"><span class="coin" style="width:28px;height:28px"></span><div><span class="j n" id="hCoins">0</span><small id="hRate">+0 / 초</small></div></div>
-  <div style="display:flex;align-items:center;gap:6px">
-  <button class="hset" id="hSet" aria-label="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div class="hdy" id="hDay" aria-label="근무 일차"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="j" id="hDayN">1일차</span></div>
-  <div class="hr" id="hRank" aria-label="직급"><svg width="30" height="36" viewBox="0 0 30 36" aria-hidden="true"><rect x="1" y="3" width="28" height="32" rx="4" fill="#fff" stroke="#1E1B16" stroke-width="1.5"/><path d="M1.75 7a4 4 0 0 1 4-3.25h18.5a4 4 0 0 1 4 3.25V12H1.75z" fill="#D2382D"/><rect x="11" y="6" width="8" height="2.4" rx="1.2" fill="#fff"/><circle cx="15" cy="19" r="4.5" fill="#FFE3C8" stroke="#1E1B16" stroke-width="1.2"/><path id="hShirt" d="M10 29c0-3 2.2-5 5-5s5 2 5 5z" fill="#2E7DD7" stroke="#1E1B16" stroke-width="1.2"/></svg><div><span class="j r" id="hRk">인턴</span><small id="hNm"></small></div></div>
+<header class="hud v2" id="hud" hidden>
+  <div class="h2a">
+  <div class="hr" id="hRank" aria-label="직급"><span class="hav"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#DCEEF0"/><path id="hShirt" d="M6 42c1-9 6.5-13 14-13s13 4 14 13z" fill="#2E7DD7" stroke="#1E1B16" stroke-width="1.4"/><path d="M16.5 29.5l3.5 6 3.5-6" fill="#fff" stroke="#1E1B16" stroke-width="1.1"/><path d="M18.3 30.2l1.7 5 1.7-5" fill="none" stroke="#D2382D" stroke-width="1.5"/><circle cx="20" cy="18" r="8" fill="#FFE3C8" stroke="#1E1B16" stroke-width="1.4"/><path d="M11.8 16.5c0-8.6 16.4-8.6 16.4 0-3.2-3-13.2-3-16.4 0z" fill="#2E2B26"/><circle cx="17" cy="19" r="1.1" fill="#1E1B16"/><circle cx="23" cy="19" r="1.1" fill="#1E1B16"/><path d="M17.5 22.3q2.5 1.8 5 0" fill="none" stroke="#1E1B16" stroke-width="1.1" stroke-linecap="round"/></svg></span><span class="j r" id="hRk">인턴</span></div>
+  <div class="hc" aria-live="off"><span class="coin" style="width:26px;height:26px"></span><div><span class="j n" id="hCoins">0</span><small id="hRate">+0 / 초</small></div></div>
+  <button class="hen" id="hEn" aria-label="체력"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#FFD84D" stroke="#1E1B16" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="enw"><b class="j" id="hEnN">3</b><small>/<span id="hEnM">3</span></small><span class="tm" id="hEnT"></span></span><span class="es" id="hEs" hidden></span></button>
+  <button class="hg" id="hGold" aria-label="황금 도장 · 충전"><span id="hGoldI"></span><span id="hGoldN">0</span><span class="hgP" aria-hidden="true">+</span></button>
   </div>
-  <button class="hen" id="hEn" aria-label="체력"><span class="lb"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#FFD84D" stroke="#1E1B16" stroke-width="1.6" stroke-linejoin="round"/></svg>체력</span><span class="es" id="hEs"></span><span class="tm" id="hEnT"></span><span class="pl" aria-hidden="true">+</span></button>
-  <button class="hg" id="hGold" aria-label="상점 열기"><span id="hGoldI"></span><span id="hGoldN">0</span><span class="hgP" aria-hidden="true">+</span></button>
-  <div class="hx" id="hX"><button class="hst" id="hSt" hidden></button><div class="hxT" id="hXT"></div></div>
+  <div class="hx" id="hX"><span class="hwho"><span class="hdy" id="hDay" aria-label="근무 일차"><span id="hDayN">1일차</span></span> · <span id="hNm"></span></span><button class="hst" id="hSt" hidden></button><span class="hico"><button class="hib" id="hAtt" aria-label="출근 도장"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><i class="hidot" id="hAttDot" hidden></i></button><div class="hxT" id="hXT"></div><button class="hset" id="hSet" aria-label="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span></div>
 </header>
 
 <!-- 01 타이틀 -->
@@ -2093,8 +2092,8 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const k=TABL
 let tt;function toast(s){if($('tut')&&!$('tut').hidden&&st.name){setTimeout(()=>toast(s),700);return}const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 
 // ===== HUD =====
-function renderEn(){enTick();const es=$('hEs');if(!es)return;let s='';for(let k=0;k<EN_MAX;k++){const full=k<st.en,ch=k===st.en;const pct=full?100:ch?Math.round((Date.now()-st.enT)/EN_T*100):0;s+=`<i class="${ch?'ch':''}"><b style="width:${pct}%"></b></i>`}if(!(FXA&&FXA.eL>performance.now()&&FXA.e===st.en))es.innerHTML=s;try{enFx(es)}catch(e){}$('hEnT').textContent=st.en>=EN_MAX?'가득 참':enLeft()+' 후 +1';$('hEn').setAttribute('aria-label','체력 '+st.en+' / '+EN_MAX+(st.en<EN_MAX?', '+enLeft()+' 후 1칸 충전':'')+'. 눌러서 충전')}
-function renderHud(){renderEn();tabLocks();$('hDayN').textContent=dayNum()+'일차';$('hDay').setAttribute('aria-label','근무 '+dayNum()+'일차');const qa=st.name&&!(st.q&&st.q.claimed)&&st.q.day===today();$('qDot').hidden=!qa;try{const tn=unl('tips')?tipNew().all:0;$('tpDot').hidden=!tn}catch(e){}hudCoins();if($('hGoldN')){hudGold();if(!$('hGoldI').innerHTML)$('hGoldI').innerHTML=GI(18)}$('hRate').textContent='+'+f1(rate())+' / 초';$('hRk').textContent=RANKS[st.rank];$('hNm').textContent=st.name;$('hShirt').setAttribute('fill',st.shirt);$('hRank').setAttribute('aria-label','직급 '+RANKS[st.rank]+', '+st.name);$('mRk').textContent=RANKS[st.rank]}
+function renderEn(){enTick();const es=$('hEs');if(!es)return;let s='';for(let k=0;k<EN_MAX;k++){const full=k<st.en,ch=k===st.en;const pct=full?100:ch?Math.round((Date.now()-st.enT)/EN_T*100):0;s+=`<i class="${ch?'ch':''}"><b style="width:${pct}%"></b></i>`}if(!(FXA&&FXA.eL>performance.now()&&FXA.e===st.en))es.innerHTML=s;try{enFx(es)}catch(e){}$('hEnT').textContent=st.en>=EN_MAX?'':enLeft().replace(/^0:/,'');if($('hEnN')){$('hEnN').textContent=st.en;$('hEnM').textContent=EN_MAX}$('hEn').setAttribute('aria-label','체력 '+st.en+' / '+EN_MAX+(st.en<EN_MAX?', '+enLeft()+' 후 1칸 충전':'')+'. 눌러서 충전')}
+function renderHud(){renderEn();tabLocks();$('hDayN').textContent=dayNum()+'일차';$('hDay').setAttribute('aria-label','근무 '+dayNum()+'일차');const qa=st.name&&!(st.q&&st.q.claimed)&&st.q.day===today();$('qDot').hidden=!qa;try{const tn=unl('tips')?tipNew().all:0;$('tpDot').hidden=!tn}catch(e){}hudCoins();if($('hGoldN')){hudGold();if(!$('hGoldI').innerHTML)$('hGoldI').innerHTML=GI(18)}$('hRate').textContent='+'+f1(rate())+' / 초';$('hRk').textContent=RANKS[st.rank];$('hNm').textContent=st.name;$('hShirt').setAttribute('fill',st.shirt);$('hRank').setAttribute('aria-label','직급 '+RANKS[st.rank]+', '+st.name+' · 마이페이지');try{$('hAttDot').hidden=!st.name||attState().done}catch(e){}$('mRk').textContent=RANKS[st.rank]}
 
 // ===== 타이틀 / 입사 =====
 function renderTitle(){setTimeout(()=>{try{refreshCloudUI()}catch(e){}},0);const ta=$('titleArt');ta.innerHTML=titleArt();ta.classList.toggle('id',!!st.name);ta.setAttribute('aria-label',st.name?st.name+' '+RANKS[st.rank|0]+' 사원증':'신입사관학교 합격 통지서');if(st.name){$('tCont').hidden=false;$('tContN').textContent='이어하기 · '+st.name+' '+RANKS[st.rank]+' · '+dayNum()+'일차';const d=new Date(st.last);$('tContT').textContent='마지막 접속 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('tStart').textContent='새로 입사하기';{const s=$('tStart'),c=$('tCont'),w=s.parentNode;w.insertBefore(c,w.firstChild);w.appendChild(s);c.className='pb';c.style.color='#fff';$('tContT').style.color='rgba(255,255,255,.8)';s.className='sb';s.style.fontSize='15px'}}}
@@ -3381,7 +3380,7 @@ function homeDoneList(){const D=[],t=tl();try{const P=pjInfo();if(pjOpen()&&P.cu
 function chipCompact(){return true}
 function renderChips(){const el=$('hChips');if(!el)return;const L=homeChipList(),cp=chipCompact(),sc=$('hScene');const old=sc&&sc.querySelector('.hcin');if(old)old.remove();
   const html=L.map(([ic,n],i)=>`<button data-hc="${i}"><span>${ic}</span>${n}</button>`).join('');
-  if(cp){el.hidden=true;el.innerHTML='';const D=homeDoneList(),HX=$('hXT');HX.innerHTML='';if(sc&&st.name&&(L.length||D.length)){const dh=D.map(([ic,n])=>`<span class="hcd"><span>${ic}</span>${n}<em>✓</em></span>`).join('');HX.insertAdjacentHTML('beforeend',`<div class="hcin ${window.hcOpen?'open':''}${L.length?'':' all'}"><button class="hch" aria-expanded="${!!window.hcOpen}">오늘의 업무 <b>${L.length?L.length:'✓'}</b><i>▾</i></button><div class="hci">${html}${L.length?'':'<span class="hcok">오늘의 업무 끝! 👏</span>'}${dh}</div></div>`);const hc=HX.querySelector('.hcin');hc.querySelector('.hch').onclick=e=>{e.stopPropagation();window.hcOpen=!window.hcOpen;hc.classList.toggle('open',window.hcOpen);hc.querySelector('.hch').setAttribute('aria-expanded',window.hcOpen)}}}else{el.hidden=!L.length;el.innerHTML=html}
+  if(cp){el.hidden=true;el.innerHTML='';const D=homeDoneList(),HX=$('hXT');HX.innerHTML='';if(sc&&st.name&&(L.length||D.length)){const dh=D.map(([ic,n])=>`<span class="hcd"><span>${ic}</span>${n}<em>✓</em></span>`).join('');HX.insertAdjacentHTML('beforeend',`<div class="hcin ${window.hcOpen?'open':''}${L.length?'':' all'}"><button class="hch" aria-expanded="${!!window.hcOpen}" aria-label="오늘의 업무 ${L.length?L.length+'개 남음':'완료'}"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11"/><path d="M4.5 7h.01M4.5 12h.01M4.5 17h.01" stroke-width="3"/></svg><b>${L.length?L.length:'✓'}</b></button><div class="hci">${html}${L.length?'':'<span class="hcok">오늘의 업무 끝! 👏</span>'}${dh}</div></div>`);const hc=HX.querySelector('.hcin');hc.querySelector('.hch').onclick=e=>{e.stopPropagation();window.hcOpen=!window.hcOpen;hc.classList.toggle('open',window.hcOpen);hc.querySelector('.hch').setAttribute('aria-expanded',window.hcOpen)}}}else{el.hidden=!L.length;el.innerHTML=html}
   document.querySelectorAll('#hChips [data-hc],.hcin [data-hc]').forEach(b=>b.onclick=e=>{e.stopPropagation();L[+b.dataset.hc][2]()})}
 setInterval(()=>{const a=$('hcAuto');if(a&&boostOn())a.textContent=mmss(tl().boost-Date.now());else if(a&&cur==='sHome')renderChips()},1000);
 
@@ -4298,7 +4297,7 @@ function capCheck(){const C=CAP;if(!C||C.opened<C.R.length||C.fin)return;C.fin=t
 function capEnd(silent){const C=CAP;if(!C)return;CAP=null;cancelAnimationFrame(C.raf);C.tm.forEach(clearTimeout);window.removeEventListener('resize',capFit);C.el.classList.remove('on');C.el.innerHTML='';if(!silent&&C.onDone)C.onDone()}
 // ===== 캡슐 뽑기 끝 =====
 
-(function(){const x=document.getElementById('hX'),e=document.getElementById('hEco');if(x&&e)x.insertBefore(e,document.getElementById('hXT'));const sh=document.getElementById('sHome');if(x&&sh){const f=()=>{x.hidden=!sh.classList.contains('on')};f();new MutationObserver(f).observe(sh,{attributes:true,attributeFilter:['class']})}})();
+(function(){const x=document.getElementById('hX'),e=document.getElementById('hEco');{const t=document.getElementById('hXT');if(x&&e&&t)t.after(e)}const sh=document.getElementById('sHome');if(x&&sh){const f=()=>{x.hidden=!sh.classList.contains('on')};f();new MutationObserver(f).observe(sh,{attributes:true,attributeFilter:['class']})}})();
 
 // 사무실 상단 상태 칸: 그때그때 가장 중요한 것 하나
 function hstPick(){try{const t=tl(),now=Date.now();
@@ -4390,6 +4389,9 @@ function revealSeq(els,o){o=o||{};els=els.filter(Boolean);if(!els.length)return;
  els.forEach((k,i)=>setTimeout(()=>{if(!ok())return;k.style.transition='opacity .35s ease,transform .5s cubic-bezier(.2,1.4,.4,1)';k.style.opacity='';k.style.transform='';setTimeout(()=>{k.style.transition=''},560);sc(goalFor(k,i===els.length-1))},first+i*gap))}
 function dockToTip(run){const d=$('mDock');if(!d)return;revealSeq([...d.children],{box:d,tip:d.querySelector('.tip'),ok:()=>run===MI.run})}
 function firstFast(run){[60,300,700,1200].forEach(t=>setTimeout(()=>{if(run===MI.run&&MI.on&&MI.intro)mSkip()},t))}
+
+// ===== 상단 v2: 출근 도장 버튼 =====
+(function(){const b=document.getElementById('hAtt');if(b)b.onclick=e=>{e.stopPropagation();try{attSheet()}catch(x){}}})();
 
 // 시작
 if(st.name&&st.tut&&st.gdx==null)st.gdx=99;
@@ -4730,6 +4732,36 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 </style>
 <style id="tabdotfix">
 .tabs .dot{z-index:2;top:1px;right:calc(50% - 25px);min-width:19px;width:auto;height:19px;padding:0 5px;border-radius:10px;border:2px solid var(--card,#fff);display:flex;align-items:center;justify-content:center;font:800 11px/1 Pretendard,sans-serif;letter-spacing:-.2px;box-shadow:0 1px 0 rgba(0,0,0,.18);font-variant-numeric:tabular-nums}
+</style>
+<style id="hudv2">
+#hud.v2{display:block;padding:12px 16px 4px}
+#hud.v2 .h2a{display:flex;align-items:center;gap:7px}
+#hud.v2 .hr{flex:none;position:relative;background:none!important;border:0!important;box-shadow:none!important;padding:0 0 8px;display:block;cursor:pointer}
+#hud.v2 .hav{display:block;width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid var(--ink);background:#DCEEF0}.hav svg{display:block;width:100%;height:100%}
+#hud.v2 .hr .r{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:10.5px!important;line-height:1;color:#fff!important;background:var(--red);padding:3px 7px 2px;border-radius:7px;border:1.5px solid var(--ink);white-space:nowrap;letter-spacing:0}
+#hud.v2 .hc{flex:1 1 auto;min-width:0;padding:4px 10px 4px 5px;gap:6px;border-radius:999px;box-shadow:none;border-width:2px}
+#hud.v2 .hc .n{font-size:18px}#hud.v2 .hc small{font-size:10.5px}
+#hud.v2 .hen{order:0;width:auto;flex:none;height:auto;min-height:40px;padding:3px 10px 3px 7px;border-radius:999px;box-shadow:none;border-width:2px;gap:4px}
+#hud.v2 .hen .enw{display:flex;flex-direction:column;align-items:flex-start;line-height:1}#hud.v2 .hen .enw b{font-size:16px}#hud.v2 .hen .enw small{font-size:10.5px;color:var(--mute);font-weight:800;display:inline}
+#hud.v2 .hen .enw b+small{margin-left:1px}#hud.v2 .hen .enw{display:grid;grid-template-columns:auto auto;align-items:baseline}#hud.v2 .hen .tm{grid-column:1/3;font-size:9.5px;min-width:0;text-align:left;margin-top:1px}#hud.v2 .hen .tm:empty{display:none}
+#hud.v2 .hen .pl{display:none}
+#hud.v2 .hg{order:0;height:40px;border-radius:999px;box-shadow:none;border-width:2px;padding:0 4px 0 9px;gap:5px;font-size:16px;font-weight:900}
+#hud.v2 .hgP{width:24px!important;height:24px!important;border-radius:8px!important;font-size:16px!important}
+#hud.v2 .hx{display:flex!important;align-items:center;gap:8px;margin-top:8px;padding:0 2px;width:100%;flex:none}
+#hud.v2 .hx[hidden]{display:none!important}
+#hud.v2 .hwho{font-size:12.5px;font-weight:800;color:var(--mute);white-space:nowrap;flex:none}
+#hud.v2 .hdy{all:unset;display:inline}#hud.v2 .hdy span{all:unset}
+#hud.v2 .hst{flex:0 1 auto;min-width:0;overflow:hidden;height:28px;font-size:11.5px;padding:0 9px;border-radius:999px;box-shadow:none}
+#hud.v2 .hico{margin-left:auto;display:flex;align-items:center;gap:4px;flex:none}
+#hud.v2 .hib,#hud.v2 .hset,#hud.v2 #hEco,#hud.v2 .hxT .hcin .hch{width:38px;height:38px;min-height:38px;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink);display:grid;place-items:center;padding:0;border-radius:12px;position:relative;opacity:1}
+#hud.v2 #hEco{font-size:0;gap:0;animation:none;transform:none;margin:0;align-self:center;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important}#hud.v2 #hEco span{display:none}#hud.v2 #hEco svg{width:22px;height:22px;display:block}
+#hud.v2 .hidot{position:absolute;top:6px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--red);border:1.5px solid var(--paper)}
+#hud.v2 .hxT{display:block}#hud.v2 .hxT .hcin{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+#hud.v2 .hxT .hcin .hch b{position:absolute;top:2px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:800 10.5px/17px Pretendard,sans-serif;border:1.5px solid var(--paper);text-align:center}
+#hud.v2 .hxT .hcin.all .hch b{background:var(--teal)}
+#hud.v2 .hxT .hcin .hch i{display:none}#hud.v2 .hxT,#hud.v2 .hxT .hcin,#hud.v2 .hxT .hcin.open{width:38px!important;min-width:38px;max-width:38px;flex:none}
+#hud.v2 .hxT .hcin .hci{right:-40px}
+@media (max-width:374px){#hud.v2 .h2a{gap:5px}#hud.v2 .hav{width:38px;height:38px}#hud.v2 .hc .n{font-size:16px}#hud.v2 .hen{padding:3px 8px 3px 5px}#hud.v2 .hg{padding:0 3px 0 7px}}
 </style>
 </body>
 </html>
