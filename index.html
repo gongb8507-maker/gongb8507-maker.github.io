@@ -4570,7 +4570,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261207194031';
+const BUILD='20261207194714';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -4592,20 +4592,22 @@ function polArt(py){const P=st.pol||{},t=(P.t||'').trim()||'오늘도 화이팅'
 function polSheet(){const P=st.pol||{};let col='#1E1B16',w=5,dirty=false,cleared=false;
  const C=[['#1E1B16'],['#D2382D'],['#2E7DD7'],['#2E8A4E'],['#fff']];
  openX(`${shead('🖼️','폴라로이드 꾸미기','노란 칸엔 그림, 아래엔 한마디')}
- <div class="polEd"><canvas id="polC" width="390" height="200"></canvas><input id="polT" maxlength="12" placeholder="오늘도 화이팅" value="${esc(P.t||'')}"></div>
- <div class="polTl">${C.map(([c],i)=>`<button data-pc="${c}" class="${i?'':'on'}" style="background:${c}"></button>`).join('')}<button id="polE" class="polTx">지우개</button><button id="polR" class="polTx">다 지우기</button></div>
+ <div class="polEd"><div class="polCw"><canvas id="polC" width="390" height="200"></canvas><i id="polRing"></i></div><input id="polT" maxlength="12" placeholder="오늘도 화이팅" value="${esc(P.t||'')}"></div>
+ <div class="polTl">${C.map(([c],i)=>`<button data-pc="${c}" class="${i?'':'on'}" style="background:${c}"></button>`).join('')}<button id="polE" class="polTx"><span class="polEi"></span>지우개</button><button id="polR" class="polTx">다 지우기</button></div>
  <div style="display:flex;gap:8px"><button class="sb" id="polD" style="flex:1">기본으로</button><button class="pb" id="polS" style="flex:2;min-height:50px">책상에 걸기</button></div>`,el=>{
   const cv=$('polC'),g=cv.getContext('2d');g.lineCap=g.lineJoin='round';
   if(P.img){const im=new Image();im.onload=()=>g.drawImage(im,0,0,cv.width,cv.height);im.src=P.img}
   const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
   let dn=false,lx,ly;
   cv.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
-  cv.onpointerdown=e=>{e.preventDefault();e.stopPropagation();cv.setPointerCapture(e.pointerId);dn=true;[lx,ly]=pt(e);g.globalCompositeOperation=col?'source-over':'destination-out';g.strokeStyle=col||'#000';g.lineWidth=col?w:22;g.beginPath();g.arc(lx,ly,g.lineWidth/2,0,7);g.fillStyle=g.strokeStyle;g.fill();dirty=true};
+  cv.onpointerdown=e=>{e.preventDefault();e.stopPropagation();cv.setPointerCapture(e.pointerId);dn=true;[lx,ly]=pt(e);g.globalCompositeOperation=col?'source-over':'destination-out';g.strokeStyle=col||'#000';g.lineWidth=col?w:34;g.beginPath();g.arc(lx,ly,g.lineWidth/2,0,7);g.fillStyle=g.strokeStyle;g.fill();dirty=true};
+  const ring=$('polRing'),showR=e=>{if(col){ring.style.display='none';return}const r=cv.getBoundingClientRect(),d=34*r.width/cv.width;ring.style.cssText=`display:block;width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`};
+  cv.addEventListener('pointermove',showR);cv.addEventListener('pointerdown',showR);cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')ring.style.display='none'});
   cv.onpointermove=e=>{if(!dn)return;const[x,y]=pt(e);g.beginPath();g.moveTo(lx,ly);g.lineTo(x,y);g.stroke();lx=x;ly=y};
   cv.onpointerup=cv.onpointercancel=()=>{dn=false};
   const sel=b=>{el.querySelectorAll('.polTl button').forEach(x=>x.classList.toggle('on',x===b))};
-  el.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{col=b.dataset.pc;sel(b)});
-  $('polE').onclick=()=>{col=null;sel($('polE'))};
+  el.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{col=b.dataset.pc;sel(b);ring.style.display='none'});
+  $('polE').onclick=()=>{col=null;sel($('polE'));const r=cv.getBoundingClientRect();showR({clientX:r.left+r.width/2,clientY:r.top+r.height/2})};
   $('polR').onclick=()=>{g.clearRect(0,0,cv.width,cv.height);dirty=true;cleared=true};
   $('polD').onclick=()=>{delete st.pol;save();closeX();renderHome();toast('기본 폴라로이드로 돌려놨어요')};
   $('polS').onclick=()=>{const o=document.createElement('canvas');o.width=156;o.height=80;o.getContext('2d').drawImage(cv,0,0,156,80);
@@ -5074,8 +5076,11 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 <style>.polEd{background:#fff;border:2px solid var(--ink,#1E1B16);border-radius:6px;padding:10px 10px 6px;transform:rotate(-1.5deg);margin:4px 6px 14px;box-shadow:3px 3px 0 rgba(0,0,0,.12)}
 #polC{display:block;width:100%;aspect-ratio:78/40;background:#FFD84D;border:1.5px solid #1E1B16;touch-action:none;cursor:crosshair}
 #polT{display:block;width:100%;border:0;border-bottom:1.5px dashed #C9C2B6;background:transparent;text-align:center;font:500 20px Pretendard,sans-serif;padding:10px 0 6px;outline:none;color:#1E1B16}
-.polTl{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
-.polTl button{width:32px;height:32px;border-radius:50%;border:2px solid #1E1B16;padding:0}
+.polTl{display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.polTl button{width:30px;height:30px;border-radius:50%;border:2px solid #1E1B16;padding:0}
 .polTl button.on{box-shadow:0 0 0 3px #FFD84D,0 0 0 5px #1E1B16}
-.polTl .polTx{width:auto;border-radius:16px;padding:0 12px;background:#fff;font-size:13px;font-weight:600}</style></body>
+.polTl .polTx.on{background:#1E1B16;color:#fff}
+.polCw{position:relative}#polRing{display:none;position:absolute;pointer-events:none;border:2px solid #1E1B16;border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 0 0 1.5px #fff}
+.polEi{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.polTl .polTx{width:auto;border-radius:16px;padding:0 10px;background:#fff;font-size:13px;font-weight:600}</style></body>
 </html>
