@@ -2856,7 +2856,7 @@ const cCoin=c=>['가격',`<span class="coin" style="width:16px;height:16px"></sp
 
 // ===== 몰입 효과: 소리 · 진동 · 화면 =====
 const fxOn=k=>{st.fx=st.fx||{snd:true,vib:true};return st.fx[k]!==false};
-let AC=null;function ac(){if(!fxOn('snd'))return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+let AC=null;function ac(){if(!fxOn('snd'))return null;try{try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,vol,f2){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.18,t+.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function thump(){const a=ac();if(!a)return;const n=a.sampleRate*.12,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=900;g.gain.value=.55;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start();tone(110,0,.12,'sine',.25,60)}
 function sfx(k,n){if(k==='ok'){tone(880,0,.09,'triangle',.16);tone(1320,.07,.14,'triangle',.14)}
@@ -4410,6 +4410,17 @@ function pbDraw(){const F=$('pbFill');if(!F||!st.name)return;const L=$('pbL'),D=
  D.innerHTML=R.length>1?R.map((x,k)=>`<i class="${x.ok?'ok':k===i?'on':''}" aria-hidden="true">${x.ok?'<svg viewBox="0 0 12 12" width="8" height="8"><path d="M2.6 6.3l2.2 2.2 4.6-4.9" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</i>`).join(''):'';
  $('hPromo').setAttribute('aria-label',RANKS[nx]+' 승진 조건 '+(R.length-todo.length)+'/'+R.length+' · 눌러서 승진 심사 보기')}
 setInterval(()=>{try{if(cur!=='sHome'||!st.name||st.rank>=6||document.hidden)return;const R=promoReqs(st.rank+1),todo=R.map((x,i)=>i).filter(i=>!R[i].ok);if(todo.length<2)return;PB_I=todo[(todo.indexOf(PB_I)+1)%todo.length];const L=$('pbL');if(L){L.classList.remove('pbsw');void L.offsetWidth;L.classList.add('pbsw')}pbDraw()}catch(e){}},3000);
+
+// ===== 아이폰 브라우저(사파리·홈 화면 앱)에서 무음 스위치 때문에 소리가 안 나는 문제 =====
+(function(){let done=false;const SIL='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQQAAAAAAAAA';
+ function unlock(){if(done)return;done=true;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!navigator.audioSession){const el=document.createElement('audio');el.src=SIL;el.loop=true;el.setAttribute('playsinline','');el.setAttribute('x-webkit-airplay','deny');el.volume=0.01;el.play().catch(()=>{});window.__silentEl=el}}catch(e){}
+  try{const a=ac();if(a){if(a.state!=='running')a.resume();const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}}catch(e){}
+  try{if(typeof bgAC==='function'){const b=bgAC();if(b&&b.state!=='running')b.resume()}}catch(e){}}
+ ['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,{capture:true,passive:true}));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{AC&&AC.state!=='running'&&AC.resume()}catch(e){}try{window.__silentEl&&window.__silentEl.play().catch(()=>{})}catch(e){}}});
+})();
 
 // 시작
 if(st.name&&st.tut&&st.gdx==null)st.gdx=99;
