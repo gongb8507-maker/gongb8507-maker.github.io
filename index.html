@@ -2865,7 +2865,7 @@ const tstr=t=>{if(!t)return'-';const d=new Date(t);return (d.getMonth()+1)+'월 
   catch(e){CL.state='none';CL.msg=String(e&&e.code||'')}finally{clearTimeout(to);refreshCloudUI()}})();
 const remoteNewer=()=>CL.remote&&CL.remote.at&&CL.remote.at>(st.cloudAt||0)+1000;
 function refreshCloudUI(){const b=$('tCloud');if(b){const has=!!(CL.remote&&CL.remote.s),w=b.parentNode,t=$('tStart'),nm=(CL.remote&&CL.remote.nm)||'',rk=CL.remote?(RANKS[CL.remote.rk]||''):'';
-  if(has&&!st.name){b.hidden=false;b.className='pb tc2';b.style.cssText='';b.innerHTML=`<b>출근하기 · ${esc(nm)} ${rk}</b><small>☁️ 클라우드에 저장된 기록 이어서${CL.remote.at?' · '+tstr(CL.remote.at):''}</small>`;w.insertBefore(b,w.firstChild);t.className='sb';t.style.fontSize='15px';t.textContent='새로 입사하기 (처음부터)';w.appendChild(t)}
+  if(has&&!st.name){b.hidden=false;b.className='pb tc2';b.style.cssText='';b.innerHTML=`<b>출근하기</b><small>${CL.remote.at?'☁️ 마지막 접속 '+tstr(CL.remote.at):'☁️ 저장된 기록 이어서'}</small>`;w.insertBefore(b,w.firstChild);t.className='sb';t.style.fontSize='15px';t.textContent='새로 입사하기';w.appendChild(t)}
   else if(has&&remoteNewer()){b.hidden=false;b.className='sb';b.style.cssText='font-size:13px;min-height:44px;background:var(--avbg)';b.textContent='☁️ 다른 기기 기록이 더 최신이에요 · 불러오기';w.insertBefore(b,t)}
   else{b.hidden=true;if(!st.name){t.className='pb';t.style.fontSize='';t.textContent='입사하기'}}
   if(cur==='sTitle')try{const ta=$('titleArt');if(has&&!st.name){const R=JSON.parse(CL.remote.s);ta.innerHTML=titleId(R);ta.classList.add('id')}}catch(e){}}if(cur==='sMy')renderMy()}
