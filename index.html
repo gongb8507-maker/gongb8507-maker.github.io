@@ -2218,7 +2218,7 @@ function renderQuest(){qReset();const ep=curEp(),q=st.q,mm=mo(),E=evalOf(mm),don
   bindQuest($('qtCard'));
   if($('qtPs'))$('qtPs').onclick=()=>psSheet();if($('qtEv'))$('qtEv').onclick=()=>evalSheet(false);if($('qtMail'))$('qtMail').onclick=()=>mailSheet();
   if($('qtDg'))$('qtDg').onclick=()=>{gmMode='doc';go('sGame')};if($('qtQz'))$('qtQz').onclick=()=>{gmMode='quiz';go('sGame')};if($('qtSc'))$('qtSc').onclick=scoutSheet;bindLocks($('qtBody'))}
-function bindQuest(el){el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const a=b.dataset.q;if(a==='claim'){if(st.q.claimed||!qDone())return;st.q.claimed=true;st.coins+=qReward();try{wqDone()}catch(e){}save();renderHud();toast('퀘스트 완료! +'+fmt(qReward())+'코인');checkPromo();if(cur==='sHome')renderHome();else if(cur==='sQuest')renderQuest();else if(cur==='sRes'){el.innerHTML=questHTML();bindQuest(el)}}else tryMission()})}
+function bindQuest(el){el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const a=b.dataset.q;if(a==='claim'){if(st.q.claimed||!qDone())return;st.q.claimed=true;st.coins+=qReward();try{wqDone()}catch(e){}save();renderHud();toast('퀘스트 완료! +'+fmt(qReward())+'코인');checkPromo();if(cur==='sHome')renderHome();else if(cur==='sQuest')renderQuest();else if(cur==='sRes'){el.innerHTML=qStrip();bindQuest(el)}}else tryMission()})}
 
 function flyCoin(){if(cur!=='sHome'||document.hidden)return;const sc=$('hScene');const f=document.createElement('span');f.className='fly j';f.innerHTML='<span class="coin" style="width:18px;height:18px"></span>+'+f1(rate()*2);f.style.left=(36+Math.random()*14)+'%';f.style.top='40%';sc.appendChild(f);setTimeout(()=>f.remove(),2300)}
 
@@ -2358,19 +2358,18 @@ function endMission(){MI.on=false;if($('mSkipH'))$('mSkipH').hidden=true;clearIn
   const d=new Date(),b=bestItem(),nx=st.rank<6?RTn(st.rank+1):null,need=nx?Math.max(0,nx-promoRate()):0,boss=MI.ep.s[0][2];
   const learn=MI.res.filter(r=>r.g>0).concat(MI.res.filter(r=>r.g===0)).slice(0,3);
   const dlt=(k)=>{const v=st[k]-MI.t0[k];return `<b class="j" style="font-size:20px">${st[k]}</b> <span style="font-weight:900;font-size:13px;color:${v>0?'var(--teal)':v<0?'var(--red)':'var(--mute)'}">${v>0?'+'+v:v<0?v:'±0'}</span>`};
-  $('rBody').innerHTML=`<div class="card" style="position:relative;border-radius:6px;padding:18px 18px 16px">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:12px"><div><span style="font-size:12px;color:var(--mute)">${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} · ${MI.ep.title}</span><h1 class="j" style="margin:2px 0 0;font-size:30px;line-height:1.1">퇴근 보고서</h1></div>
+  const grd=r=>(r.cat?GL([0,0,0,0,0,0,1],r.g):GRADE[r.g]),hm={};MI.res.forEach(r=>{hm[r.who]=(hm[r.who]||0)+(r.ad||0)});
+  $('rBody').innerHTML=`<div class="card rcp">
+  <div class="rcpH"><div><span class="rcpD">${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} · ${MI.ep.title}</span><h1 class="j">퇴근 보고서${best>=4?`<span class="rcpS">${all?'완벽한<br>하루':'참<br>잘했어요'}</span>`:''}</h1></div>
   <table class="ap"><tr><th>담당</th><th>${esc(PPL[boss].t)}</th></tr><tr><td>${stamp(st.name,-12)}</td><td>${best>=4?stamp(boss,8):''}</td></tr></table></div>
-  <div style="padding-top:4px">${MI.res.map(r=>`<div class="row" style="align-items:center"><span><b class="j" style="color:var(--ink);font-size:16px">${r.t}</b> ${r.cat?'<span class="tg" style="background:#D2382D;color:var(--onA)">'+r.cat+'</span>':esc(r.who)}</span><span style="display:flex;align-items:center;gap:8px"><span class="gt" style="background:${(r.cat?GL([0,0,0,0,0,0,1],r.g):GRADE[r.g])[1]}">${(r.cat?GL([0,0,0,0,0,0,1],r.g):GRADE[r.g])[0]}</span><b style="min-width:52px;text-align:right">${r.pts?'+'+fmt(r.pts):'0'}</b></span></div>`).join('')}
-  ${all?`<div class="row"><span>완벽한 하루 보너스</span><b>+${fmt(bonus)}</b></div>`:''}</div>
-  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px"><span style="font-size:15px;font-weight:700">받은 코인</span><span class="j" style="display:flex;align-items:center;gap:6px;font-size:36px;color:var(--teal)"><span class="coin" style="width:30px;height:30px"></span>+${fmt(MI.earn)}</span></div>
-  <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:10px">${(()=>{const m={};MI.res.forEach(r=>{if(!r.cat||true)m[r.who]=(m[r.who]||0)+(r.ad||0)});return Object.entries(m).map(([w,d])=>`<span class="chip" style="font-size:12px;display:flex;align-items:center;gap:4px">${esc(w)} <b style="color:${d>0?'#F06C8A':d<0?'var(--red)':'var(--mute)'}">♥${d>0?'+'+d:d<0?d:'±0'}</b></span>`).join('')})()}</div>
-  ${best>=4?`<div aria-hidden="true" style="position:absolute;left:86px;bottom:44px;width:66px;height:66px;border:3px double var(--red);border-radius:50%;display:grid;place-items:center;transform:rotate(-16deg);color:var(--red);background:rgba(255,255,255,.8)"><span class="j" style="font-size:14px;line-height:1.05;text-align:center">${all?'완벽한<br>하루':'참<br>잘했어요'}</span></div>`:''}</div>
-  <div class="card quest" id="rQuest"></div>
-  <div class="tip"><span class="lb">오늘 배운 실무 팁</span><ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.6">${learn.map(r=>'<li>'+r.tip+'</li>').join('')}</ul></div>
-  <button class="card" id="rRec" style="border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;width:100%"><span style="flex:none;width:52px;height:52px;border-radius:12px;background:var(--avbg);border:1.5px solid var(--ink);display:grid;place-items:center"><svg class="ic60" width="36" height="36" viewBox="0 0 60 60" aria-hidden="true">${IART[b.id]}</svg></span><span style="flex:1;min-width:0"><span style="display:block;font-size:12px;font-weight:900;color:var(--teal)">다음 추천</span><span style="display:block;font-size:15px;font-weight:700">${b.n}: 1초 수익 +${b.e}</span><span style="display:block;font-size:12px;color:var(--mute)">${fmt(cost(b))}코인 · ${nx?RANKS[st.rank+1]+'까지 +'+f1(need)+' / 초 남음':'최고 직급'}</span></span></button>
-  <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px"><button class="pb" id="rShop">책상 꾸미러 가기</button><button class="sb" id="rAgain" style="display:flex;align-items:center;justify-content:center;gap:8px">새 장면으로 한 판 더 ${EI(20)}<b>1</b></button></div>`;
-  logRun();save();setTimeout(()=>autoCloud(true),800);go('sRes');{const el=$('rQuest');el.innerHTML=questHTML();bindQuest(el)}if(MI.newTips){const nt=MI.newTips;setTimeout(()=>toast('팁 도감에 새 카드 '+nt+'장!'),600);MI.newTips=0}$('rShop').onclick=()=>{go('sShop');flushPromo()};$('rRec').onclick=$('rShop').onclick;$('rAgain').onclick=()=>tryMission();flushPromo()}
+  <div class="rcpL">${MI.res.map(r=>`<div class="rcpR"><span><b>${r.t}</b> ${r.cat?'<span class="tg" style="background:#D2382D;color:var(--onA)">'+r.cat+'</span>':esc(r.who)}</span><span><i style="background:${grd(r)[1]}"></i>${grd(r)[0]}<b>${r.pts?'+'+fmt(r.pts):'0'}</b></span></div>`).join('')}
+  ${all?`<div class="rcpR"><span>완벽한 하루 보너스</span><span><b>+${fmt(bonus)}</b></span></div>`:''}</div>
+  <div class="rcpT"><span>합계</span><span class="j"><span class="coin" style="width:26px;height:26px"></span>+${fmt(MI.earn)}</span></div>
+  <div class="rcpHs">${Object.entries(hm).map(([w,dd])=>`<span>${esc(w)} <b style="color:${dd>0?'#F06C8A':dd<0?'var(--red)':'var(--mute)'}">♥${dd>0?'+'+dd:dd<0?dd:'±0'}</b></span>`).join('')}</div></div>
+  <div class="card rcpQ" id="rQuest"></div>
+  ${learn[0]?`<div class="rcpTip">💡 ${learn[0].tip}</div>`:''}
+  <div class="rcpB"><button class="sb" id="rShop"><span>🪑 책상 꾸미기</span><small>추천 · ${b.n} +${b.e}/초</small></button><button class="pb" id="rAgain">한 판 더 ${EI(18)}<b>1</b></button></div>`;
+  logRun();save();setTimeout(()=>autoCloud(true),800);go('sRes');{const el=$('rQuest');el.innerHTML=qStrip();bindQuest(el)}if(MI.newTips){const nt=MI.newTips;setTimeout(()=>toast('팁 도감에 새 카드 '+nt+'장!'),600);MI.newTips=0}$('rShop').onclick=()=>{go('sShop');flushPromo()};$('rAgain').onclick=()=>tryMission();flushPromo()}
 // ===== 꾸미기 =====
 let filt='전체';
 function renderShop(){$('sLeft').innerHTML='';$('sLeft').hidden=true;if(filt!=='내 모습'&&filt!=='스페셜')filt='전체';
@@ -4580,7 +4579,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208001919';
+const BUILD='20261208010753';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -4757,6 +4756,13 @@ function wxSheet(){const w=wxToday(),W=WX[w],done=st.wxd===today(),rw=objRew(150
 function eqHTML(){const A=ITEMS.filter(i=>lv(i.id)>0),G=GITEMS.filter(i=>st.gi&&st.gi[i.id]),n=A.length+G.length,gx=Object.keys(tl().gx||{}).filter(k=>GX[k]);
  const chip=(svg,nm,sub,gold)=>`<span class="eqC${gold?' g':''}"><span class="eqI"><svg viewBox="0 0 60 60" aria-hidden="true">${svg}</svg></span><b>${nm}</b><small>${sub}</small></span>`;
  return `<div class="card eqBox"><div class="eqH"><b>책상에 놓인 소품</b><span>${n}개 · 1초 +${A.reduce((a,i)=>a+i.e*lv(i.id),0)}</span></div>${n?`<div class="eqL">${G.map(i=>chip(GART2[i.id],i.n,'+'+Math.round(i.m*100)+'%',1)).join('')}${A.map(i=>chip(IART[i.id],i.n,'Lv.'+lv(i.id))).join('')}</div>`:'<div class="eqE">아직 놓인 소품이 없어요 · 아래에서 골라 보세요</div>'}${st.pol&&(st.pol.img||st.pol.t)?`<div class="eqX">🖼️ 폴라로이드 · "${esc(st.pol.t||'오늘도 화이팅')}"</div>`:''}${gx.length?`<div class="eqX">🎁 뽑기 소품 ${gx.length}개 · 수익 +${Math.round(gxB()*100)}% <span style="opacity:.75">${gx.map(k=>GX[k][0]).join(' ')}</span></div>`:''}</div>`}
+
+// 퇴근 보고서 아래 퀘스트 한 줄
+function qStrip(){qReset();const q=st.q,done=qDone(),ob=qObj(),w=wkKey(),W=st.wq&&st.wq.w===w?st.wq:{n:0,got:0};
+ return `<div class="rcpQh"><b>${q.claimed?'오늘의 퀘스트 완료 ✓':done?'퀘스트 달성! 보상 받으세요':'오늘의 퀘스트'}</b><span>${q.claimed?'보상 받음 ':'보상 '}<span class="coin" style="width:14px;height:14px"></span>${fmt(qReward())}</span></div>
+ <div class="rcpQc">${ob.map(o=>{const ok=o[1]>=o[2];return `<span class="${ok?'ok':''}">${ok?'✓ ':''}${o[0].replace(/ (끝내기|고르기|맞히기)$/,'')} ${Math.min(o[1],o[2])}/${o[2]}</span>`}).join('')}</div>
+ <div class="rcpQw">📅 이번 주 업무 ${Math.min(5,W.n)}/5일 · ${W.got?'도장 2개 받음 ✓':'5일 채우면 도장 2개'}</div>
+ ${!q.claimed&&done?`<button class="pb" data-q="claim" style="background:var(--teal);min-height:44px;margin-top:8px">보상 받기 +${fmt(qReward())}</button>`:''}`}
 
 // 시작
 if(st.name&&st.tut&&st.gdx==null)st.gdx=99;
@@ -5257,5 +5263,18 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .wxR{animation:wxR .6s linear infinite}@keyframes wxR{to{transform:translate(-4px,10px)}}.wxS{animation:wxS 4s linear infinite}@keyframes wxS{to{transform:translateY(12px)}}</style><style>.eqBox{padding:10px 12px;border-radius:16px;margin-top:10px}.eqH{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.eqH b{font-size:15px}.eqH span{font-size:12px;color:var(--teal,#1F6F78);font-weight:700}
 .eqL{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.eqL::-webkit-scrollbar{display:none}
 .eqC{flex:none;width:66px;border:1.5px solid #1E1B16;border-radius:12px;background:#fff;padding:5px 3px 6px;text-align:center;display:flex;flex-direction:column;align-items:center}.eqC.g{background:#FFF4D6}.eqI{width:36px;height:36px}.eqI svg{width:100%;height:100%}.eqC b{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.eqC small{font-size:10px;color:var(--mute)}
-.eqE{font-size:13px;color:var(--mute);text-align:center;padding:8px}.eqX{font-size:12.5px;margin-top:6px;padding-top:6px;border-top:1px dashed #D9D1C3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><style>.obWhy{background:#fff;border:2px solid #1E1B16;border-radius:14px;padding:10px 12px;font-size:13px}.obWhy summary{font-weight:800;cursor:pointer}.obWhy ul{margin:8px 0 0;padding-left:18px;line-height:1.6;color:#4a4438}</style></body>
+.eqE{font-size:13px;color:var(--mute);text-align:center;padding:8px}.eqX{font-size:12.5px;margin-top:6px;padding-top:6px;border-top:1px dashed #D9D1C3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><style>.obWhy{background:#fff;border:2px solid #1E1B16;border-radius:14px;padding:10px 12px;font-size:13px}.obWhy summary{font-weight:800;cursor:pointer}.obWhy ul{margin:8px 0 0;padding-left:18px;line-height:1.6;color:#4a4438}</style><style>.rcp{border-radius:6px;padding:14px 16px 12px;background:#FFFDF6;position:relative}
+.rcpH{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:8px}.rcpD{font-size:11.5px;color:var(--mute)}
+.rcpH h1{margin:2px 0 0;font-size:25px;line-height:1.1;display:flex;align-items:center;gap:8px}
+.rcpS{display:inline-grid;place-items:center;width:44px;height:44px;border:2.5px double var(--red);border-radius:50%;color:var(--red);font-size:9.5px;line-height:1.05;text-align:center;transform:rotate(-14deg);font-weight:900}
+.rcp .ap{transform:scale(.82);transform-origin:top right;margin-bottom:-12px}
+.rcpL{padding-top:2px}.rcpR{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed #E2DACB;font-size:13.5px}
+.rcpR>span{display:flex;align-items:center;gap:5px}.rcpR>span:last-child{gap:5px;font-size:12.5px;color:#4a4438}.rcpR i{width:9px;height:9px;border-radius:50%;display:inline-block}.rcpR>span:last-child b{min-width:48px;text-align:right;font-size:13.5px;color:var(--ink)}
+.rcpT{display:flex;justify-content:space-between;align-items:center;border-top:2px dashed var(--ink);margin-top:4px;padding-top:8px}.rcpT>span:first-child{font-weight:800;font-size:15px}.rcpT .j{display:flex;align-items:center;gap:6px;font-size:30px;color:var(--teal)}
+.rcpHs{display:flex;gap:5px;overflow-x:auto;padding-top:8px;scrollbar-width:none}.rcpHs::-webkit-scrollbar{display:none}.rcpHs>span{flex:none;border:1.5px solid var(--ink);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;background:#fff}
+.rcpQ{background:#FFF1B8;border-radius:16px;padding:10px 14px}.rcpQh{display:flex;justify-content:space-between;align-items:center;font-size:14.5px}.rcpQh>span{display:flex;align-items:center;gap:4px;font-size:12px;color:#7a6a3a;font-weight:700}
+.rcpQc{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.rcpQc>span{border:1.5px solid var(--ink);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:700;background:#fff;color:var(--mute)}.rcpQc>span.ok{color:var(--ink)}
+.rcpQw{font-size:11.5px;color:#7a6a3a;margin-top:6px}
+.rcpTip{font-size:13px;line-height:1.5;background:#fff;border:1.5px dashed #C9A93B;border-radius:12px;padding:8px 12px}
+.rcpB{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}.rcpB .sb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:56px}.rcpB .sb small{font-size:10.5px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rcpB .pb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:56px}</style></body>
 </html>
