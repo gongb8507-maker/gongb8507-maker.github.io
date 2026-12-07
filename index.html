@@ -3282,7 +3282,7 @@ const shead=(ic,t,d)=>`<div style="display:flex;align-items:center;gap:10px"><sp
 let invSel='glass';
 function invSheet(sel){if(sel)invSel=sel;const it=TIM[invSel]||TI[0],have=inv(it.id),gxs=Object.keys(tl().gx);invSel=it.id;
   openX(`${shead('🎒','내 가방','가지고 있는 아이템을 꺼내 쓰는 곳 · 사는 곳은 탕비실 매점')}
-  <div class="tlinv">${TI.map(x=>`<button data-i="${x.id}" class="${x.id===invSel?'sel':''} ${inv(x.id)?'':'zero'}" aria-label="${x.n} ${inv(x.id)}개"><i>${x.ic}</i><span>${x.n}</span><em>${inv(x.id)}</em></button>`).join('')}<button data-i="gx" aria-label="책상 소품"><i>🪴</i><span>책상 소품</span><em>${gxs.length}</em></button></div>
+  <div class="tlinv">${TI.map(x=>`<button data-i="${x.id}" class="${x.id===invSel?'sel':''} ${inv(x.id)?'':'zero'}" aria-label="${x.n} ${inv(x.id)}개"><i>${x.ic}</i><span>${x.n}</span><em>${inv(x.id)}</em></button>`).join('')}</div>
   <div class="card" style="padding:14px;border-radius:16px;background:var(--soft);display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:30px">${it.ic}</span><div><b style="font-size:17px">${it.n}</b> <span style="font-size:13px;color:var(--mute)">· ${have}개 있음</span><div style="font-size:13px;line-height:1.45">${it.d}</div></div></div>
    ${!have?`<div style="display:flex;gap:8px;align-items:center"><span style="flex:1;font-size:13px;color:var(--mute)">지금은 없어요. ${it.u==='g'?'출석·우편 보상이나 ':''}매점에서 살 수 있어요</span><button class="sb" id="ivShop" style="width:auto;min-height:44px;padding:0 14px;font-size:14px">🏪 매점 가기</button></div>`
     :it.u==='now'?`<button class="pb" id="ivUse" style="min-height:48px;font-size:16px">${it.ic} 지금 쓰기</button>`
