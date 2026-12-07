@@ -2707,10 +2707,13 @@ function certExam(c){const NQ=c.q||5,NP=c.p||4,qs=shuffle(SK.map((s,i)=>i).filte
 // ---------- 6. 주간 동기 리그 ----------
 const LG_T=['신입 리그','대리 리그','과장 리그','임원 리그'],LG_C=['#1E1B16','#1F6F78','#8E6CD8','#B8860B'];
 const LGN='강다은 윤재민 이도윤 박하린 최지호 정서아 한유준 오지민 신예린 조하준 임수아 장민서 배도현 권나연 송지후 홍채원 문시우 양서진 노하은 류건우 백지안 남궁현 서다인 황준서 안소율 전하람 구민재 유나래 차은호'.split(' ');
-const wkKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return dKey(d)};
+const wkKey=()=>{const k=new Date(Date.now()+9*36e5);const day=(k.getUTCDay()+6)%7;k.setUTCDate(k.getUTCDate()-day);return k.getUTCFullYear()+'-'+(k.getUTCMonth()+1)+'-'+k.getUTCDate()};
+// 한국시간 월요일 0시 기준 주 시작/끝
+const wkStartMs=()=>{const[y,m,d]=wkKey().split('-').map(Number);return Date.UTC(y,m-1,d)-9*36e5};
+const wkLeftTxt=()=>{const ms=Math.max(0,wkStartMs()+7*864e5-Date.now()),m=Math.floor(ms/6e4),h=Math.floor(m/60),dd=Math.floor(h/24);return dd>0?dd+'일 '+(h%24)+'시간 남음':h>0?h+'시간 '+(m%60)+'분 남음':Math.max(1,m)+'분 남음'};
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h}
 function lgBots(wk,tier,hrs){return LGN.map((n,i)=>{const h=hash(wk+n+tier),r=(4+(h%1000)/1000*12)*(1+tier*.35),j=((h>>>10)%100)/100;return{n,r:RANKS[Math.min(6,tier+((h>>>4)%3))],sh:['#F06C8A','#3A3F48','#1F6F78','#FFD84D','#8E6CD8','#2E7DD7','#D2382D','#5DBB7C','#F5A623'][i%9],p:Math.round(r*hrs*(.85+j*.3))}})}
-const lgHrs=()=>{const[y,m,d]=wkKey().split('-').map(Number);return Math.min(168,(Date.now()-new Date(y,m-1,d))/36e5)};
+const lgHrs=()=>Math.min(168,Math.max(0,(Date.now()-wkStartMs())/36e5));
 function lgWeek(){ext();const L=st.lg,wk=wkKey();if(L.wk===wk)return;if(L.wk&&L.pts>0){const bots=lgBots(L.wk,L.tier,168),rank=bots.filter(b=>b.p>L.pts).length+1,old=L.tier;
    let nt=L.tier;if(rank<=5)nt=Math.min(3,L.tier+1);else if(rank>=26)nt=Math.max(0,L.tier-1);const g=rank===1?6:rank<=5?4:rank<=15?2:1;st.gold+=g;L.last={wk:L.wk,rank,from:old,to:nt,g};logSp('🏁','동기 리그 '+rank+'위 · '+(nt>old?LG_T[nt]+' 승급':nt<old?LG_T[nt]+' 강등':'리그 유지'));L.tier=nt}
   L.wk=wk;L.pts=0;save()}
@@ -3479,7 +3482,7 @@ function dgInfo(){st.dg=st.dg||{day:'',n:0,best:0};if(st.dg.day!==today()){st.dg
 function dgWeek(){const d=dgInfo(),wk=wkKey();if(d.wk!==wk){d.wk=wk;d.wb=0;d.cl=false}return d}
 function dgBoard(){const d=dgWeek(),dn=(new Date().getDay()+6)%7+1,L=['김대리','오사원','이주임','정인턴','박과장','한차장'].map(n=>{let x=0;for(const c of n+d.wk)x=(x*31+c.charCodeAt(0))>>>0;return{n,v:Math.max(2,Math.round((4+x%15)*Math.min(1,.35+dn*.1)))}});L.push({n:st.name+' (나)',v:d.wb||0,me:1});L.sort((a,b)=>b.v-a.v||(a.me?-1:1));return L}
 const DG_SP=[10,6,4];
-function dgBoardHTML(){const d=dgWeek(),L=dgBoard(),r=L.findIndex(x=>x.me);return `<div class="card" style="padding:10px 14px;border-radius:16px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">🏆 이번 주 최고 콤보 순위</b><span style="font-size:12px;color:var(--mute)">월요일마다 새로</span></div>
+function dgBoardHTML(){const d=dgWeek(),L=dgBoard(),r=L.findIndex(x=>x.me);return `<div class="card" style="padding:10px 14px;border-radius:16px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">🏆 이번 주 최고 콤보 순위</b><span class="wkLeft" style="font-size:12px;color:var(--mute);font-weight:700">⏳ ${wkLeftTxt()}</span></div>
   ${L.slice(0,5).concat(r>=5?[L[r]]:[]).map(x=>{const i=L.indexOf(x),p=PPL[x.n];return `<div class="dgrk ${x.me?'me':''}"><b class="rn">${i+1}</b><span class="tlav sm">${x.me?mePortrait('smile'):portrait(p.sh,p.hr,'smile')}</span><span style="flex:1">${esc(x.n)}${i<3?` <small>보상 <span class="coin" style="width:11px;height:11px"></span>${fmt(TP(DG_SP[i]))}</small>`:''}</span><b>${x.v}콤보</b></div>`}).join('')}
   <div style="font-size:12px;color:var(--mute);padding:6px 0 4px;line-height:1.4">3위 안에 들면 순위 보상 코인을 받아요.</div>
   ${r<3&&d.wb>0?(d.cl?'<button class="sb" disabled style="min-height:44px;font-size:14px">이번 주 보상 받았어요 ✓</button>':`<button class="pb" id="dgSp" style="min-height:48px;font-size:15px;background:var(--teal)">🎁 순위 보상 받기 · ${fmt(TP(DG_SP[r]))} 코인</button>`):''}</div>`}
@@ -4421,6 +4424,9 @@ setInterval(()=>{try{if(cur!=='sHome'||!st.name||st.rank>=6||document.hidden)ret
  ['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,{capture:true,passive:true}));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{AC&&AC.state!=='running'&&AC.resume()}catch(e){}try{window.__silentEl&&window.__silentEl.play().catch(()=>{})}catch(e){}}});
 })();
+
+// 주간 순위 남은 시간 실시간 갱신
+setInterval(()=>{try{document.querySelectorAll('.wkLeft').forEach(e=>e.textContent='⏳ '+wkLeftTxt())}catch(e){}},30000);
 
 // 시작
 if(st.name&&st.tut&&st.gdx==null)st.gdx=99;
