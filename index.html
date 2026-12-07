@@ -4560,6 +4560,15 @@ function gpSheet(){const t=tl();
     const desc=x[0]==='coin'?'코인 +'+fmt(TP(10)):(TIM[x[0]]?TIM[x[0]].d:'');
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
+// ---- 새 버전 자동 반영 (깃허브 페이지)
+const BUILD='20261207182955';
+(function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
+ const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
+ const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
+ const chk=()=>{if(pend){if(safe())go_(pend);return}if(busy||document.hidden)return;busy=1;
+  fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&+m[1]>+BUILD){pend=m[1];if(safe()){try{toast('새 버전으로 업데이트할게요')}catch(e){}setTimeout(()=>go_(pend),900)}}}).catch(()=>{}).finally(()=>{busy=0})};
+ setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,60e3)})();
+
 // 시작
 if(st.name&&st.tut&&st.gdx==null)st.gdx=99;
 if(!st.unlInit){st.unlInit=1;if(st.name){st.unl={};Object.keys(FEAT).forEach(k=>st.unl[k]=true)}}if(st.unlSeen==null)st.unlSeen=st.rank;
