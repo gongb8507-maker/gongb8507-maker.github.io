@@ -2332,7 +2332,7 @@ function renderShop(){$('sLeft').innerHTML='';$('sLeft').hidden=true;if(filt!=='
     if(lk)return `<button class="card shc lk" data-lk="${i.id}"><span class="shi"><svg viewBox="0 0 60 60" aria-hidden="true">${IART[i.id]}</svg></span><b>${i.n}</b><small class="lkt">${lockS}${RANKS[i.u]}</small></button>`;
     return `<button class="card shc${i===best?' best':''}" data-id="${i.id}" aria-label="${i.n} ${fmt(c)}코인">${i===best?'<em class="shrec">추천</em>':''}${l?`<em class="shlv">Lv.${l}</em>`:''}<span class="shi"><svg viewBox="0 0 60 60" aria-hidden="true">${IART[i.id]}</svg></span><b>${i.n}</b><small>+${i.e}/초</small><span class="shp ${ok?'ok':''}"><span class="coin" style="width:15px;height:15px"></span>${fmt(c)}</span></button>`}).join('')}</div>`;
   $('sList').querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{const i=ITEMS.find(x=>x.id===b.dataset.lk);toast('🔒 '+jo(RANKS[i.u],'이','가')+' 되면 살 수 있어요')});
-  $('sList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const i=ITEMS.find(x=>x.id===b.dataset.id),c=cost(i);if(st.coins<c){toast('코인이 '+fmt(Math.ceil(c-st.coins))+' 모자라요');return}ask('🛒',(lv(i.id)?i.n+' 업그레이드할까요?':jo(i.n,'을','를')+' 설치할까요?'),'1초 수익 +'+i.e,lv(i.id)?'업그레이드':'설치하기',()=>{if(st.coins<c)return;st.coins-=c;st.lv[i.id]=lv(i.id)+1;guideNext(2);save();renderHud();toast(i.n+' 설치 완료! 1초 수익 +'+i.e);checkPromo();renderShop()},cCoin(c))})}
+  $('sList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const i=ITEMS.find(x=>x.id===b.dataset.id),c=cost(i);if(st.coins<c){toast('코인이 '+fmt(Math.ceil(c-st.coins))+' 모자라요');return}const up=lv(i.id)>0;ask('🛒',(up?i.n+' 업그레이드할까요?':jo(i.n,'을','를')+' 설치할까요?'),(up?'Lv.'+lv(i.id)+' → Lv.'+(lv(i.id)+1)+' · ':'')+'1초 수익 +'+i.e,up?'업그레이드':'설치하기',()=>{if(st.coins<c)return;st.coins-=c;st.lv[i.id]=lv(i.id)+1;guideNext(2);save();renderHud();toast(up?i.n+' Lv.'+lv(i.id)+' 업그레이드 완료! 1초 수익 +'+i.e:i.n+' 설치 완료! 1초 수익 +'+i.e);checkPromo();renderShop()},cCoin(c))})}
 
 // ===== 실무 공부 =====
 // st.sk[i]: 1 공부 칸에서 맞힘 · 2 틀림(오답 노트) · 3 퀘스트에서 맞힘
@@ -2348,26 +2348,30 @@ function renderStudy(){if(stMode==='doc'||stMode==='quiz'||(stMode==='tips'||stM
   else{const T={tips:'실무 팁 도감',quiz:'단축키 퀴즈',cert:'퇴근 후 자격증',doc:dgNm()}[stMode];$('stBody').innerHTML=`<h1 class="j" style="margin:0;font-size:30px;line-height:1.1">${T}</h1>${seg}`+(stMode==='tips'?tipHTML():stMode==='quiz'?qzHTML():stMode==='doc'?dgHTML():certHTML());
     const el=$('stBody');if(stMode==='tips')bindTip(el,renderStudy);if(stMode==='quiz')bindQz(el,renderStudy);if(stMode==='doc'){bindDg();if(st.rank>=DG_OPEN){dgInfo().seen=true;save()}}if(stMode==='cert')bindCert(el)}
   $('stBody').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if((m==='tips'||m==='cert')&&!unl(m)){lockSheet(m);return}stMode=m;renderStudy()})}
-function renderStudyProb(){st.sk=st.sk||{};st.skU=st.skU||{};const wr=wrongs();
-  const tabs=SKC.concat(['오답']).map(c=>`<button class="fch" aria-pressed="${c===stCat}" data-c="${c}">${c==='오답'?'오답 노트 '+wr.length:c}</button>`).join('');
+const SK_IC={엑셀:'<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="5" fill="#2E8A4E" stroke="#1E1B16" stroke-width="1.6"/><path d="M11 10l10 12M21 10L11 22" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+ 한글:'<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="5" fill="#2E7DD7" stroke="#1E1B16" stroke-width="1.6"/><path d="M10 11h7M13.5 11v3M10 20a3.5 3 0 1 0 7 0a3.5 3 0 1 0-7 0M21 9v14M21 16h3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
+ PC:'<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="3" y="6" width="26" height="17" rx="3" fill="#8E6CD8" stroke="#1E1B16" stroke-width="1.6"/><path d="M12 27h8M16 23v4" stroke="#1E1B16" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11h10M8 15h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'};
+function renderStudyProb(){st.sk=st.sk||{};st.skU=st.skU||{};const wr=wrongs(),okI=i=>st.sk[i]===1||st.sk[i]===3;
+  const lockS='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const subj=`<div class="stSub">${SKC.map(c=>`<button class="${c===stCat?'on':''}" data-c="${c}">${SK_IC[c]||''}${c}</button>`).join('')}</div>`;
   let body='';
-  if(stCat==='오답'){body=wr.length?`<p style="margin:0;font-size:13px;color:var(--mute)">퀘스트와 공부에서 틀린 문제가 모여요. 다시 맞히면 빠져요.</p><div style="display:flex;flex-direction:column;gap:8px">${wr.map((i,k)=>row(i,k,wr)).join('')}</div>`
-    :`<div class="card" style="padding:22px;text-align:center;border-radius:18px"><div class="j" style="font-size:22px">오답 노트가 비어 있어요</div><p style="margin:6px 0 0;font-size:14px;color:var(--mute)">퀘스트의 돌발 질문이나 공부에서 틀린 문제가 여기 모여요.</p></div>`}
-  else{const bs=skIdx(stCat,0),ad=skIdx(stCat,1),all=bs.concat(ad),ok=all.filter(i=>st.sk[i]===1||st.sk[i]===3).length,un=!!st.skU[stCat];
-    body=`<div class="card" style="padding:12px 14px;border-radius:16px;display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font-size:13px;font-weight:700">${stCat} 진도</div><div class="pbar" style="height:12px;margin-top:6px"><span style="width:${ok/all.length*100}%"></span></div></div><div class="j" style="font-size:22px">${ok}<span style="font-size:14px;color:var(--mute)"> / ${all.length}</span></div></div>
-    <h2 class="j" style="margin:4px 0 0;font-size:20px">기본 · 자주 묻는 질문 ${bs.length}개</h2>
-    <div style="display:flex;flex-direction:column;gap:8px">${bs.map((i,k)=>row(i,k,bs)).join('')}</div>
-    <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><h2 class="j" style="margin:0;font-size:20px;flex:1">심화 과정 ${ad.length}개</h2>${un?'<span class="chip" style="background:var(--teal);color:var(--onA)">열림</span>':''}</div>
-    ${un?`<div style="display:flex;flex-direction:column;gap:8px">${ad.map((i,k)=>row(i,k,ad)).join('')}</div>`
-    :`<div class="card" style="border-radius:18px;padding:14px;background:linear-gradient(135deg,#FFF6CC,#FFE58A);display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;align-items:center"><span style="flex:none;width:46px;height:46px;border-radius:14px;background:var(--card);border:1.5px solid var(--ink);display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div style="flex:1"><b style="font-size:15px">${stCat} 심화 ${ad.length}문제</b><div style="font-size:12px">한 번 열면 계속 풀 수 있어요. 처음 맞힐 때마다 코인 2배</div></div></div>
-      <div style="display:flex;flex-direction:column;gap:6px">${ad.slice(0,2).map(i=>`<div style="font-size:13px;color:#6B5A1E;filter:blur(2.5px);user-select:none" aria-hidden="true">${esc(SK[i][2])}</div>`).join('')}</div>
-      <button class="pb" id="stUn" style="background:var(--ink);color:var(--yel);min-height:52px;font-size:19px">${GI(24)} ${UNL[stCat]}개로 심화 과정 열기</button></div>`}`}
-  $('stBody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><h1 class="j" style="margin:0;font-size:30px;line-height:1.1">실무 공부</h1><span class="chip">실무 점수 <b style="color:var(--red)">${skScore()}</b></span></div>
-  <p style="margin:-4px 0 0;font-size:14px;color:var(--mute)">직장인이 인터넷에 자주 묻는 엑셀·한글·PC 질문이에요. 처음 맞히면 코인을 받아요.</p>
-  <div class="sct" role="tablist">${tabs}</div>${body}`;
-  $('stBody').querySelectorAll('.sct button').forEach(b=>b.onclick=()=>{stCat=b.dataset.c;renderStudy()});
-  $('stBody').querySelectorAll('.lr').forEach(b=>b.onclick=()=>openLesson(+b.dataset.i,JSON.parse(b.dataset.l)));
-  if($('stUn'))$('stUn').onclick=()=>{const n=UNL[stCat];if((st.gold||0)<n){toast('황금 도장이 '+(n-(st.gold||0))+'개 모자라요');goldSheet('shop',null);return}ask('📘',stCat+' 심화 과정을 열까요?','어려운 실무 문제가 열려요','열기',()=>{st.gold-=n;st.skU[stCat]=true;save();toast(stCat+' 심화 과정이 열렸어요!');renderStudy()},cGold(n))}}
+  if(stCat==='오답'){body=`<div class="stSec"><b>오답 노트</b><small>${wr.length}문제</small></div>`+(wr.length?`<div style="display:flex;flex-direction:column;gap:8px">${wr.map((i,k)=>row(i,k,wr)).join('')}</div>`:`<div class="card" style="padding:22px;text-align:center;border-radius:18px"><div class="j" style="font-size:20px">오답 노트가 비어 있어요</div></div>`)}
+  else{const bs=skIdx(stCat,0),ad=skIdx(stCat,1),un=!!st.skU[stCat];
+    const nx=bs.find(i=>!okI(i))??(un?ad.find(i=>!okI(i)):undefined),nxL=nx==null?null:bs.includes(nx)?bs:ad;
+    const tile=(i,k,list)=>{const ok=okI(i),w=st.sk[i]===2,now=i===nx;return `<button class="stT${ok?' ok':w?' ng':''}${now?' now':''}" data-i="${i}" data-l="${JSON.stringify(list)}" aria-label="${k+1}번 ${ok?'맞힘':w?'다시':'새 문제'}">${ok?CK:`<b>${k+1}</b>`}</button>`};
+    body=`<div class="stSec"><b>기본</b><small>${bs.filter(okI).length} / ${bs.length}</small></div><div class="stG">${bs.map((i,k)=>tile(i,k,bs)).join('')}</div>
+    <div class="stSec"><b>심화</b>${un?`<small>${ad.filter(okI).length} / ${ad.length}</small>`:`<button class="stUnB" id="stUn">${lockS}${GI(16)} ${UNL[stCat]}개로 열기</button>`}</div>
+    <div class="stG">${un?ad.map((i,k)=>tile(i,k,ad)).join(''):ad.map(()=>`<button class="stT lk" data-un="1">${lockS}</button>`).join('')}</div>
+    ${nx!=null?`<button class="pb stGo" id="stGo">${nxL===ad?'심화 ':''}${nxL.indexOf(nx)+1}번 풀기</button>`:`<button class="sb stGo" disabled>${stCat} ${un?'전부':'기본'} 다 풀었어요 ✓</button>`}`}
+  $('stBody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 class="j" style="margin:0;font-size:30px;line-height:1.1">공부</h1><span class="chip">실무 점수 <b style="color:var(--red)">${skScore()}</b></span></div>
+  ${stCat==='오답'?`<button class="sb stBack" id="stBk">‹ ${SKC[0]} · ${SKC[1]} · ${SKC[2]}로 돌아가기</button>`:subj}${body}
+  ${stCat!=='오답'&&wr.length?`<button class="card stWr" id="stWr"><b class="j">${wr.length}</b><span>오답 노트</span><i>›</i></button>`:''}`;
+  $('stBody').querySelectorAll('.stSub button').forEach(b=>b.onclick=()=>{stCat=b.dataset.c;renderStudy()});
+  if($('stWr'))$('stWr').onclick=()=>{stCat='오답';renderStudy()};if($('stBk'))$('stBk').onclick=()=>{stCat=SKC[0];renderStudy()};
+  $('stBody').querySelectorAll('.lr,.stT[data-i]').forEach(b=>b.onclick=()=>openLesson(+b.dataset.i,JSON.parse(b.dataset.l)));
+  if($('stGo'))$('stGo').onclick=()=>{const t=$('stBody').querySelector('.stT.now');t&&t.click()};
+  const unF=()=>{const n=UNL[stCat];if((st.gold||0)<n){toast('황금 도장이 '+(n-(st.gold||0))+'개 모자라요');goldSheet('shop',null);return}ask('📘',stCat+' 심화 과정을 열까요?','어려운 실무 문제 '+skIdx(stCat,1).length+'개가 열려요','열기',()=>{st.gold-=n;st.skU[stCat]=true;save();toast(stCat+' 심화 과정이 열렸어요!');renderStudy()},cGold(n))};
+  if($('stUn'))$('stUn').onclick=unF;$('stBody').querySelectorAll('[data-un]').forEach(b=>b.onclick=unF)}
 function row(i,k,list){return `<button class="card lr" data-i="${i}" data-l="${JSON.stringify(list)}"><span class="no"${SK[i][1]?' style="background:#FFE58A"':''}>${k+1}</span><span class="qt">${esc(SK[i][2])}</span>${skPill(i)}</button>`}
 function openLesson(i,list){window.LSTAB='sStudy';go('sLesson');const s=SK[i],v=SKV[i]||{},pos=list.indexOf(i),opts=shuffle(s[3].map((o,k)=>[o,s[4][k]]));
   $('lsBody').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><button class="ib" id="lsB" aria-label="목록으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="chip">${s[0]}${s[1]?' · 심화':' · 기본'}</span><span style="margin-left:auto;font-size:13px;font-weight:700;color:var(--mute)">${pos+1} / ${list.length}</span></div>
@@ -4468,6 +4472,16 @@ function bindLgClaim(){const b=$('lgClB');if(!b)return;b.onclick=()=>{const l=st
   setTimeout(()=>{renderHud();try{popTxt($('hGold'),'+'+l.g,'#B7860B',1)}catch(e){};const g=$('hGold');g&&g.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:320})},900+n*90);
   b.innerHTML='받았어요 ✓';setTimeout(()=>{if(cur==='sTeam'&&tmMode==='league')renderTeam()},1900)}}
 
+// ---- 아래 시트: 아래로 밀어서 닫기
+(function(){[['oX','xBody'],['oGold','gBody'],['oMate','mtBody'],['oAsk','askBody']].forEach(([o,b])=>{const ov=document.getElementById(o),sh=document.getElementById(b);if(!ov||!sh)return;let y0=0,dy=0,t0=0,drag=false,ok=false,lastY=0,lastT=0,vel=0;
+  sh.addEventListener('touchstart',e=>{if(e.touches.length>1){ok=false;return}ok=sh.scrollTop<=0;y0=lastY=e.touches[0].clientY;dy=0;t0=lastT=Date.now();vel=0;drag=false},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(!ok)return;const y=e.touches[0].clientY,d=y-y0;if(!drag){if(d>6&&sh.scrollTop<=0){drag=true;y0=y;sh.style.animation='none';sh.style.transition='none'}else{if(d<-4)ok=false;return}}
+   dy=Math.max(0,y-y0);dy=dy<0?0:dy;const now=Date.now();vel=(y-lastY)/Math.max(1,now-lastT);lastY=y;lastT=now;sh.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
+  const end=()=>{if(!drag)return;drag=false;ok=false;const H=sh.offsetHeight;if(dy>Math.min(150,H*.28)||(vel>.5&&dy>30)){sh.style.transition='transform .2s cubic-bezier(.4,0,1,1)';sh.style.transform=`translateY(${H+60}px)`;
+     setTimeout(()=>{ov.dispatchEvent(new MouseEvent('click',{bubbles:true}));setTimeout(()=>{sh.style.transition='';sh.style.transform='';sh.style.animation=''},60)},190)}
+   else{sh.style.transition='transform .32s cubic-bezier(.2,1.25,.4,1)';sh.style.transform='';setTimeout(()=>{sh.style.transition='';sh.style.animation=''},340)}dy=0};
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end)})})();
+
 // 시작
 if(st.name&&st.tut&&st.gdx==null)st.gdx=99;
 if(!st.unlInit){st.unlInit=1;if(st.name){st.unl={};Object.keys(FEAT).forEach(k=>st.unl[k]=true)}}if(st.unlSeen==null)st.unlSeen=st.rank;
@@ -4900,5 +4914,13 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .shc.lk{background:var(--dim);border-style:dashed;box-shadow:none;color:var(--mute)}.shc.lk .shi{filter:grayscale(1);opacity:.5;background:var(--card)}.shc.lk small{color:var(--mute)}
 .shc.sp .shi{background:var(--soft2)}.shc.own{background:#E6F4EC}
 .shSeg{margin:0}</style>
+<style id="stCss">.stSub{display:flex;gap:8px}.stSub button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border:1.5px solid var(--ink);border-radius:14px;background:var(--card);font:inherit;font-weight:800;font-size:16px;color:var(--ink);box-shadow:0 3px 0 var(--ink)}.stSub button.on{background:var(--ink);color:#fff}
+.stSec{display:flex;justify-content:space-between;align-items:center;margin-top:2px}.stSec b{font-size:19px}.stSec small{font-size:13.5px;font-weight:800;color:var(--mute)}
+.stG{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.stT{aspect-ratio:1;border:1.5px solid var(--ink);border-radius:14px;background:var(--card);box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;font:inherit;color:var(--ink);padding:0}.stT b{font-size:21px}.stT svg{width:24px;height:24px}
+.stT.ok{background:#2E8A4E;color:#fff}.stT.ok svg path{stroke:#fff}.stT.ng{background:var(--pinkS)}.stT.now{background:var(--yel);transform:scale(1.07);box-shadow:0 0 0 4px rgba(255,216,77,.4),0 3px 0 var(--ink)}.stT.lk{background:var(--dim);border-style:dashed;box-shadow:none;color:var(--mute)}
+.stUnB{display:inline-flex;align-items:center;gap:4px;background:var(--ink);color:var(--yel);border:1.5px solid var(--ink);border-radius:99px;padding:4px 12px 4px 10px;font:inherit;font-size:13px;font-weight:900}
+.stGo{min-height:58px;margin-top:4px}.stGo:disabled{opacity:.7}
+.stWr{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;font:inherit;color:var(--ink);background:var(--pinkS)}.stWr b{font-size:22px;color:var(--red);min-width:24px}.stWr span{flex:1;text-align:left;font-weight:800}.stWr i{font-style:normal;font-size:20px;color:var(--mute)}
+.stBack{min-height:44px;font-size:15px;justify-content:flex-start;padding:0 14px}</style>
 </body>
 </html>
