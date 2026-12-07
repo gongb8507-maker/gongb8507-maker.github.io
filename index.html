@@ -2376,7 +2376,7 @@ let filt='전체';
 function renderShop(){$('sLeft').innerHTML='';$('sLeft').hidden=true;if(filt!=='내 모습'&&filt!=='스페셜')filt='전체';
   $('sF').className='seg shSeg';$('sF').removeAttribute('style');$('sF').innerHTML=[['전체','가구'],['내 모습','내 모습'],['스페셜','스페셜']].map(([c,n])=>`<button aria-pressed="${c===filt}" data-c="${c}">${n}</button>`).join('');
   $('sF').querySelectorAll('button').forEach(b=>b.onclick=()=>{filt=b.dataset.c;renderShop()});
-  const pv=`<div class="card shDesk" aria-label="내 책상 미리보기">${scene({items:myItems(),window:st.rank>=2,seat:SEATK[st.rank],shirt:st.shirt,hair:meLook().hair,acc:meLook().acc,h:196,label:'내 책상'})}</div>`;
+  const pv=`<div class="card shDesk" aria-label="내 책상 미리보기">${scene({items:myItems(),window:st.rank>=2,seat:SEATK[st.rank],shirt:st.shirt,hair:meLook().hair,acc:meLook().acc,h:196,label:'내 책상'})}</div>`+eqHTML();
   if(filt==='내 모습'){$('sList').innerHTML=lookHTML();bindLook($('sList'),renderShop);$('sList').insertAdjacentHTML('afterbegin','');return}
   const lockS=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
   if(filt==='스페셜'){$('sList').innerHTML=pv+`<div class="shg3">${GITEMS.map(i=>{const own=st.gi&&st.gi[i.id];return `<button class="card shc sp${own?' own':''}" ${own?'':`data-g="${i.id}"`}><span class="shi"><svg viewBox="0 0 60 60" aria-hidden="true">${GART2[i.id]}</svg></span><b>${i.n}</b><small>수익 +${Math.round(i.m*100)}%</small>${own?'<span class="shp own">설치됨 ✓</span>':`<span class="shp gd ${(st.gold||0)>=i.g?'ok':''}">${GI(16)}${i.g}</span>`}</button>`}).join('')}</div>`;
@@ -4573,7 +4573,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261207211227';
+const BUILD='20261207211604';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -4624,7 +4624,7 @@ function polSheet(){const P=st.pol||{};let col='#1E1B16',w=5,dirty=false,cleared
  openX(`${shead('🖼️','폴라로이드 꾸미기','노란 칸엔 그림, 아래엔 한마디')}
  <div class="polEd"><div class="polCw"><canvas id="polC" width="390" height="200"></canvas><i id="polRing"></i></div><input id="polT" maxlength="12" placeholder="오늘도 화이팅" value="${esc(P.t||'')}"></div>
  <div class="polTl">${C.map(([c],i)=>`<button data-pc="${c}" class="${i?'':'on'}" style="background:${c}"></button>`).join('')}<button id="polE" class="polTx"><span class="polEi"></span>지우개</button><button id="polR" class="polTx">다 지우기</button></div>
- <div style="display:flex;gap:8px"><button class="sb" id="polD" style="flex:1">기본으로</button><button class="pb" id="polS" style="flex:2;min-height:50px">책상에 걸기</button></div>`,el=>{
+ <div style="display:flex;gap:8px"><button class="sb" id="polD" style="flex:1">기본으로</button><button class="pb" id="polS" style="flex:2;min-height:50px">벽에 걸기</button></div>`,el=>{
   const cv=$('polC'),g=cv.getContext('2d');g.lineCap=g.lineJoin='round';
   if(P.img){const im=new Image();im.onload=()=>g.drawImage(im,0,0,cv.width,cv.height);im.src=P.img}
   const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
@@ -4643,7 +4643,7 @@ function polSheet(){const P=st.pol||{};let col='#1E1B16',w=5,dirty=false,cleared
   $('polS').onclick=()=>{const o=document.createElement('canvas');o.width=156;o.height=80;o.getContext('2d').drawImage(cv,0,0,156,80);
    const d=g.getImageData(0,0,cv.width,cv.height).data;let any=false;for(let i=3;i<d.length;i+=16)if(d[i]){any=true;break}
    st.pol={t:$('polT').value.trim().slice(0,12)};if(any)st.pol.img=o.toDataURL('image/png');
-   save();closeX();renderHome();buzz(15);toast('🖼️ 책상에 걸었어요')};
+   save();closeX();renderHome();buzz(15);toast('🖼️ 벽에 걸었어요')};
  })}
 
 // ===== 책상 물건 기능 =====
@@ -4745,6 +4745,11 @@ function wxSheet(){const w=wxToday(),W=WX[w],done=st.wxd===today(),rw=objRew(150
  <div class="obWx obWx-${w}"><div class="obBig">${W[0]}</div><b style="font-size:20px">${W[1]} · ${W[2]}</b><div style="font-size:13px;margin-top:4px">오늘의 창밖 선물: ${W[3]} ${W[4]==='coin'?'코인 +'+fmt(rw):TIM[W[4]].n+' 1개'}</div></div>
  <div class="card" style="padding:4px 14px;border-radius:16px;font-size:13px">${Object.entries(WX).map(([k,x],i,a)=>`<div class="row"${i===a.length-1?' style="border:0"':''}><span>${x[0]} ${x[1]}</span><span>${x[3]} ${x[4]==='coin'?'코인':TIM[x[4]].n}${k==='snow'?' (겨울만)':''}</span></div>`).join('')}</div>
  <button class="pb" id="obC" ${done?'disabled':''}>${done?'오늘 선물 받았어요 · 내일 날씨는?':'창밖 선물 받기'}</button><button class="sb" id="obX">닫기</button>`,()=>{$('obX').onclick=closeX;if(!done)$('obC').onclick=()=>{st.wxd=today();let m;if(W[4]==='coin'){st.coins+=rw;m='💰 +'+fmt(rw)}else{addInv(W[4]);m=W[3]+' '+TIM[W[4]].n+' 1개'}save();renderHud();buzz(12);toast(W[0]+' '+m);wxSheet()}})}
+
+// 꾸미기 탭: 장착 중인 소품
+function eqHTML(){const A=ITEMS.filter(i=>lv(i.id)>0),G=GITEMS.filter(i=>st.gi&&st.gi[i.id]),n=A.length+G.length,gx=Object.keys(tl().gx||{}).filter(k=>GX[k]);
+ const chip=(svg,nm,sub,gold)=>`<span class="eqC${gold?' g':''}"><span class="eqI"><svg viewBox="0 0 60 60" aria-hidden="true">${svg}</svg></span><b>${nm}</b><small>${sub}</small></span>`;
+ return `<div class="card eqBox"><div class="eqH"><b>책상에 놓인 소품</b><span>${n}개 · 1초 +${A.reduce((a,i)=>a+i.e*lv(i.id),0)}</span></div>${n?`<div class="eqL">${G.map(i=>chip(GART2[i.id],i.n,'+'+Math.round(i.m*100)+'%',1)).join('')}${A.map(i=>chip(IART[i.id],i.n,'Lv.'+lv(i.id))).join('')}</div>`:'<div class="eqE">아직 놓인 소품이 없어요 · 아래에서 골라 보세요</div>'}${st.pol&&(st.pol.img||st.pol.t)?`<div class="eqX">🖼️ 폴라로이드 · "${esc(st.pol.t||'오늘도 화이팅')}"</div>`:''}${gx.length?`<div class="eqX">🎁 뽑기 소품 ${gx.length}개 · 수익 +${Math.round(gxB()*100)}% <span style="opacity:.75">${gx.map(k=>GX[k][0]).join(' ')}</span></div>`:''}</div>`}
 
 // 시작
 if(st.name&&st.tut&&st.gdx==null)st.gdx=99;
@@ -5242,5 +5247,8 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .obRec{background:#FFFBEA;border:2px solid #1E1B16;border-radius:16px;padding:14px;box-shadow:inset 0 0 0 5px #F5D27A}.obRec .row{padding:9px 0}.obTg{display:inline-block;font-size:12px;border-radius:8px;padding:3px 8px;background:#E8F4EC;margin:2px}
 .obTank{border:2px solid #1E1B16;border-radius:16px;background:#7FD3E8;height:150px;position:relative;overflow:hidden}.obTank span{position:absolute;font-size:28px;transition:all 1s ease}.obTank .sand{position:absolute;bottom:0;left:0;right:0;height:22px;background:#E3D5BD;border-top:2px solid #1E1B16}.obTank.feed span{left:44%!important;top:22%!important}.obTank .fd{position:absolute;left:46%;top:4px;font-size:14px;animation:obFd 1s ease forwards}@keyframes obFd{to{top:30%}}
 .obWx{border:2px solid #1E1B16;border-radius:16px;padding:16px;text-align:center;background:linear-gradient(#BFE3F4,#E9F6FC)}.obWx-cloud{background:linear-gradient(#C9D1DA,#EEF1F4)}.obWx-rain{background:linear-gradient(#8C9BAB,#D5DDE5)}.obWx-snow{background:linear-gradient(#DDE8F3,#fff)}
-.wxR{animation:wxR .6s linear infinite}@keyframes wxR{to{transform:translate(-4px,10px)}}.wxS{animation:wxS 4s linear infinite}@keyframes wxS{to{transform:translateY(12px)}}</style></body>
+.wxR{animation:wxR .6s linear infinite}@keyframes wxR{to{transform:translate(-4px,10px)}}.wxS{animation:wxS 4s linear infinite}@keyframes wxS{to{transform:translateY(12px)}}</style><style>.eqBox{padding:10px 12px;border-radius:16px;margin-top:10px}.eqH{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.eqH b{font-size:15px}.eqH span{font-size:12px;color:var(--teal,#1F6F78);font-weight:700}
+.eqL{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.eqL::-webkit-scrollbar{display:none}
+.eqC{flex:none;width:66px;border:1.5px solid #1E1B16;border-radius:12px;background:#fff;padding:5px 3px 6px;text-align:center;display:flex;flex-direction:column;align-items:center}.eqC.g{background:#FFF4D6}.eqI{width:36px;height:36px}.eqI svg{width:100%;height:100%}.eqC b{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.eqC small{font-size:10px;color:var(--mute)}
+.eqE{font-size:13px;color:var(--mute);text-align:center;padding:8px}.eqX{font-size:12.5px;margin-top:6px;padding-top:6px;border-top:1px dashed #D9D1C3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style></body>
 </html>
