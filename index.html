@@ -736,7 +736,7 @@ const pick=a=>a[Math.random()*a.length|0];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
 // ===== 데이터 =====
-const RANKS=['인턴','사원','주임','대리','과장','차장','부장'],RT=[0,4,12,26,50,85,140];
+const RANKS=['인턴','사원','주임','대리','과장','차장','부장'],RT=[0,5,15,32,62,105,175];
 const SEATS=['프린터 옆 자리','프린터 옆 자리','창가 자리','창가 자리','명당 자리','명당 자리','부장석'];
 const SHIRTS=[['#2E7DD7','파랑'],['#D2382D','빨강'],['#5DBB7C','초록'],['#F5A623','주황'],['#8B6FD6','보라'],['#3A3F48','먹색']];
 const ITEMS=[
@@ -2972,7 +2972,7 @@ function prInfo(){st.pr=st.pr||{n:0,co:''};return st.pr}
 const COS={startup:['🚀','스타트업','승진 기준 20% 낮음'],big:['🏢','대기업','1초 수익 +10%'],public:['🏛️','공기업','체력 칸 +1']};
 const promoRate=()=>rate()/(boostOn()?2:1);
 function RTn(i){return RT[i]*(prInfo().co==='startup'?.8:1)}
-const PROMO_SK=[0,0,40,90,150,220,300],PROMO_EV=[null,null,'B','B','A','A','A'];
+const PROMO_SK=[0,0,60,140,230,330,450],PROMO_EV=[null,null,'B','B','A','A','A'];
 const GORD={S:4,A:3,B:2,C:1};
 function prevEvG(){mo();if(!st.evPrev&&st.mo.prev)try{st.evPrev={k:st.mo.prev.k,G:evalOf(st.mo.prev).G[1]}}catch(e){}const e=st.evPrev;if(!e)return null;const d=new Date(),pk=new Date(d.getFullYear(),d.getMonth()-1,1);return e.k===pk.getFullYear()+'-'+(pk.getMonth()+1)?e.G:null}
 function promoReqs(nx){const r=[],rt=promoRate(),need=RTn(nx);r.push({k:'rate',ok:rt>=need,t:'1초 수익'+(boostOn()?' <small style="color:var(--mute);font-weight:600">(정리기 2배 제외)</small>':''),v:f1(rt)+' / '+f1(need),go:'책상 꾸미러 가기',fn:()=>{filt='전체';go('sShop')}});
