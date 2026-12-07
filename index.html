@@ -2436,7 +2436,7 @@ function openLesson(i,list){window.LSTAB='sStudy';go('sLesson');const s=SK[i],v=
     $('lsO').querySelectorAll('.op').forEach(x=>{x.disabled=true;const og=opts[+x.dataset.k][1];if(og===0)x.classList.add('ok')});if(!ok)b.classList.add('no');
     st.sk=st.sk||{};let rw=0;if(ok){if(prev!==1&&prev!==3){rw=per()*(s[1]?2:1);gain({study:1,pts:10,xp:5})}st.sk[i]=1}else if(prev!==1&&prev!==3)st.sk[i]=2;else st.sk[i]=2;
     if(rw){st.coins+=rw;renderHud()}save();
-    const nx=list[pos+1];
+    let nx=null;{const okJ=j=>st.sk[j]===1||st.sk[j]===3;for(let k=1;k<list.length;k++){const j=list[(pos+k)%list.length];if(!okJ(j)){nx=j;break}}if(nx==null&&list.length>1)nx=list[(pos+1)%list.length]}
     $('lsR').innerHTML=`<div class="tip" style="margin-top:4px"><span class="lb" style="background:${ok?'var(--teal)':'var(--red)'};color:var(--onA)">${ok?'정답!':'아쉬워요'}${rw?' · +'+fmt(rw)+'코인':''}</span>${v.a?'<div style="margin:6px 0">'+mock(v.a)+'</div>':''}${kcaps(v.k)}<p style="margin:6px 0 0;font-size:14px;line-height:1.55">${esc(s[5])}</p></div>
     <div style="display:flex;gap:10px;margin-top:12px"><button class="sb" id="lsL" style="flex:1">목록으로</button>${nx!=null?'<button class="pb" id="lsN" style="flex:1.4">다음 문제</button>':''}</div>`;
     $('lsL').onclick=()=>go('sStudy');if($('lsN'))$('lsN').onclick=()=>openLesson(nx,list);
