@@ -2936,7 +2936,10 @@ function sfx(k,n){if(k==='ok'){tone(880,0,.09,'triangle',.16);tone(1320,.07,.14,
   else if(k==='coin'){tone(1568,0,.07,'square',.06);tone(2093,.06,.12,'square',.05)}
   else if(k==='win'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.09,.2,'triangle',.14))}
   else if(k==='tick')tone(1200,0,.03,'square',.03)}
-function buzz(p){if(!fxOn('vib'))return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const __hapL=(()=>{let l=null;return()=>{if(l&&l.isConnected)return l;l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);l.addEventListener('click',e=>e.stopPropagation());i.addEventListener('click',e=>e.stopPropagation());document.body.appendChild(l);return l}})();
+function iosTap(){try{__hapL().click()}catch(e){}}
+function buzz(p){if(!fxOn('vib'))return;try{if(navigator.vibrate&&navigator.vibrate(p))return}catch(e){}
+  if(!/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)||!('ontouchend' in document))return;const a=Array.isArray(p)?p:[p];let t=0;for(let k=0;k<a.length;k+=2){const d=t;if(d===0)iosTap();else if(d<600)setTimeout(iosTap,d);t+=(a[k]||0)+(a[k+1]||0)}}
 function flash(c){const d=document.createElement('div');d.className='fxflash';d.style.background=c;document.body.appendChild(d);setTimeout(()=>d.remove(),380)}
 function popTxt(el,t,c,big){if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='fxpop'+(big?' big':'');d.textContent=t;d.style.color=c||'var(--teal)';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/3)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),900)}
 function shakeScr(){const a=$('app')||document.body;a.classList.remove('fxshake');void a.offsetWidth;a.classList.add('fxshake');setTimeout(()=>a.classList.remove('fxshake'),400)}
