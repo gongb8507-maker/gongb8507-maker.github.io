@@ -1923,7 +1923,7 @@ let CGR=2.2;const cost=i=>Math.round(i.c*Math.pow(CGR,lv(i.id))/10)*10;
 const OFF=.15,OPEN_FULL=2*3600;
 const per=()=>150*(st.rank+1);
 let EN_MAX=3;const EN_T=2*3600*1000;
-function enTick(){if(st.en>=EN_MAX){st.en=EN_MAX;st.enT=Date.now();return}const n=Math.floor((Date.now()-st.enT)/EN_T);if(n>0){st.en=Math.min(EN_MAX,st.en+n);st.enT=st.en>=EN_MAX?Date.now():st.enT+n*EN_T}}
+function enTick(){if(st.en>=EN_MAX){st.enT=Date.now();return}const n=Math.floor((Date.now()-st.enT)/EN_T);if(n>0){st.en=Math.min(EN_MAX,st.en+n);st.enT=st.en>=EN_MAX?Date.now():st.enT+n*EN_T}}
 function enLeft(){const ms=Math.max(0,EN_T-(Date.now()-st.enT)),s=Math.ceil(ms/1000);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function EI(s){s=s||18;return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#FFD84D" stroke="#1E1B16" stroke-width="1.6" stroke-linejoin="round"/></svg>`}
 function hourNow(){const d=new Date();return d.getHours()+d.getMinutes()/60}
@@ -2484,7 +2484,7 @@ function closeX(){if($('oX').classList.contains('on'))try{sheetOut()}catch(e){}$
 const meLook=()=>({hair:(st.look&&st.look.hair)||'#2B2420',acc:[(st.look&&st.look.acc)||'none',(st.look&&st.look.hat)||'none',(st.look&&st.look.sp)||'',(st.look&&st.look.g)||'m'].join('|')});
 const mePortrait=(mood)=>portrait(st.shirt,meLook().hair,mood||'smile',meLook().acc);
 function reward(r){if(!r)return'';const[t,v]=r;if(t==='c'){const c=Math.round(per()*v/10)*10;st.coins+=c;return'코인 +'+fmt(c)}
-  if(t==='en'){st.en=Math.min(EN_MAX,st.en+v);return'체력 +'+v}if(t==='g'){st.gold=(st.gold||0)+v;return'황금 도장 +'+v}
+  if(t==='en'){enTick();st.en=Math.min(EN_MAX+9,st.en+v);if(st.en>=EN_MAX)st.enT=Date.now();return'체력 +'+v+(st.en>EN_MAX?' (최대 넘어서 보관)':'')}if(t==='g'){st.gold=(st.gold||0)+v;return'황금 도장 +'+v}
   if(t==='lk'){st.lo[v]=true;const L=LOOKS.find(x=>x.id===v);return(L?L.n:'의상')+' 획득'}return''}
 const rlabel=r=>{const[t,v]=r;return t==='c'?fmt(Math.round(per()*v/10)*10):t==='en'?'체력 +'+v:t==='g'?'도장 '+v:(LOOKS.find(x=>x.id===v)||{}).n||''};
 const ricon=r=>{const[t]=r;return t==='c'?'<span class="coin" style="width:16px;height:16px"></span>':t==='en'?EI(16):t==='g'?GI(16):'<span style="font-size:14px">👔</span>'};
