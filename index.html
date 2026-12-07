@@ -2374,7 +2374,7 @@ function endMission(){MI.on=false;if($('mSkipH'))$('mSkipH').hidden=true;clearIn
 // ===== 꾸미기 =====
 let filt='전체';
 function renderShop(){$('sLeft').innerHTML='';$('sLeft').hidden=true;if(filt!=='내 모습'&&filt!=='스페셜')filt='전체';
-  $('sF').className='seg shSeg';$('sF').removeAttribute('style');$('sF').innerHTML=[['전체','가구'],['내 모습','내 모습'],['스페셜','스페셜']].map(([c,n])=>`<button aria-pressed="${c===filt}" data-c="${c}">${n}</button>`).join('');
+  $('sF').className='seg shSeg';$('sF').removeAttribute('style');$('sF').innerHTML=[['전체','가구'],['내 모습','옷장'],['스페셜','스페셜']].map(([c,n])=>`<button aria-pressed="${c===filt}" data-c="${c}">${n}</button>`).join('');
   $('sF').querySelectorAll('button').forEach(b=>b.onclick=()=>{filt=b.dataset.c;renderShop()});
   const pv=`<div class="card shDesk" aria-label="내 책상 미리보기">${scene({items:myItems(),window:st.rank>=2,seat:SEATK[st.rank],shirt:st.shirt,hair:meLook().hair,acc:meLook().acc,h:196,label:'내 책상'})}</div>`+eqHTML();
   if(filt==='내 모습'){$('sList').innerHTML=lookHTML();bindLook($('sList'),renderShop);$('sList').insertAdjacentHTML('afterbegin','');return}
@@ -4573,7 +4573,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261207211604';
+const BUILD='20261207223326';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
