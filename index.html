@@ -4217,7 +4217,7 @@ function subHTML(){const on=subOn(),d=on?Math.ceil((st.sub.until-Date.now())/864
 function starterOK(){ext();st.pk=st.pk||{};return !st.pk.starter&&!!st.start&&dNum(today())-dNum(st.start)<=2}
 function starterHTML(){if(!starterOK())return '';const left=3-(dNum(today())-dNum(st.start));return `<div class="stPack"><div class="stHd"><span class="adTag" style="background:var(--ink);color:var(--yel)">입사 ${left}일 남음 · 한 번만</span><b>입사 축하 선물</b><em>혜택 2배+</em></div>
  <div class="stIt"><div>${GI(30)}<b>×10</b><small>황금 도장</small></div><div><span style="font-size:30px;line-height:1">☕</span><b>한정</b><small>신입 머그컵 · 1초 수익 +5%</small></div></div>
- <div class="stPr"><s>₩2,500 상당</s><b>₩1,100</b></div><button class="pb" id="bmSt">한 번만 받기</button></div>`}
+ <div class="stPr"><s>₩2,500 상당</s><b>₩1,100</b></div><button class="pb" id="bmSt">입사 선물 받기</button></div>`}
 function bindBM(re){if($('bmSt'))$('bmSt').onclick=()=>ask(GI(30),'입사 축하 선물을 살까요?','황금 도장 10개 + 한정 신입 머그컵'+dm(),'결제하기',()=>{if(!starterOK())return;pay('starter',()=>{st.pk.starter=today();st.gold=(st.gold||0)+10;tl().gx.smug=true;afterTool();toast('결제 완료'+dm()+' · 도장 +10 · 신입 머그컵을 책상에 놓았어요');re&&re()})},['결제 금액','₩1,100']);
  if($('bmSub'))$('bmSub').onclick=()=>ask(GI(30),'사원 복지카드를 신청할까요?','30일 동안 매일 도장 2개 · 체력 +1칸 · 광고 없이 보상'+dm(),'신청하기',()=>pay('welfare',()=>{st.sub={until:Date.now()+30*864e5,last:''};syncEn();subDaily();afterTool();toast('복지카드 신청 완료'+dm()+' · 오늘 도장 +2');re&&re()}),['결제 금액','₩3,300 / 월'])}
 function starterSheet(){openX(`${starterHTML()}<button class="sb" id="stX">나중에</button>`,()=>{bindBM(()=>closeX());$('stX').onclick=closeX})}
@@ -4561,7 +4561,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261207182955';
+const BUILD='20261207184149';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -4631,7 +4631,7 @@ new MutationObserver(()=>{document.querySelectorAll('svg.ic60:not([data-fit])').
 .stPack{border:2.5px solid var(--ink);border-radius:22px;overflow:hidden;background:var(--card);box-shadow:0 5px 0 var(--ink);display:flex;flex-direction:column}
 .stHd{background:linear-gradient(135deg,#D2382D,#F06B5B);color:#fff;padding:12px 16px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden}.stHd .adTag{align-self:flex-start}.stHd b{font-size:22px;letter-spacing:-.02em}.stHd em{position:absolute;right:-30px;top:14px;transform:rotate(35deg);background:#FFD84D;color:#1E1B16;font-style:normal;font-weight:900;font-size:11px;padding:3px 36px;border:1.5px solid #1E1B16}
 .stIt{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 4px}.stIt div{border:1.5px solid var(--ink);border-radius:14px;background:var(--soft,#FFF6E0);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}.stIt b{font-size:18px}.stIt small{font-size:11.5px;color:var(--mute);font-weight:700}
-.stPr{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px}.stPr s{color:var(--mute);font-size:14px}.stPr b{font-size:26px;font-weight:900}.stPack .pb{margin:0 14px 14px;min-height:48px}
+.stPr{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px}.stPr s{color:var(--mute);font-size:14px}.stPr b{font-size:26px;font-weight:900}.stPack .pb{margin:0 14px 14px;min-height:48px;width:auto;align-self:stretch}
 </style><style>.psPerk{flex:none;border:1.5px solid var(--ink);border-radius:16px;background:#FFF6CC;padding:10px 14px;display:flex;flex-direction:column;gap:5px;font-size:13px}.psPerk>b{font-size:14px;color:#8A6D00}.psPerk div{display:flex;align-items:center;gap:8px}.psPerk svg{color:var(--ink)}.psPerk em{font-style:normal;color:var(--teal);font-weight:800}.psPerk.on{background:#E7F5EC}</style><style id="psCss">
 .psCard{flex:none;position:relative;overflow:hidden;border-radius:20px;border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink);color:#fff;padding:16px 18px 14px;background:linear-gradient(135deg,#1F6F78,#2E9AA6 60%,#7FD0C8);display:flex;flex-direction:column;gap:10px}
 .psCard::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%),radial-gradient(120px 90px at 92% 8%,rgba(255,255,255,.25),transparent 70%)}
@@ -5025,5 +5025,6 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .gpG{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.gpT{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px 6px;border:1.5px solid var(--ink);border-radius:12px;background:var(--card);box-shadow:0 2px 0 var(--ink);font:inherit;color:var(--ink)}
 .gpT i{font-style:normal;font-size:24px;line-height:1.15}.gpT b{font-size:11px;line-height:1.25;text-align:center;white-space:nowrap;margin:3px 0 2px}.gpT.ok{background:var(--yel)}.gpT.own{opacity:.5;box-shadow:none;border-style:dashed}
 .gpG.g3{grid-template-columns:repeat(3,1fr)}.gpG.g3 .gpT b{font-size:12px;min-height:0;white-space:nowrap}.gpG.g5{grid-template-columns:repeat(5,1fr);gap:5px}.gpG.g5 .gpT i{font-size:22px}.gpG.g5 .gpT b{font-size:10.5px}.gpC{font-size:11.5px;font-weight:900}.gpC.h{color:var(--teal);font-size:11px}</style>
+<style id="schipFix">#hScene .schip{right:auto;left:12px;top:56px;z-index:3}</style>
 </body>
 </html>
