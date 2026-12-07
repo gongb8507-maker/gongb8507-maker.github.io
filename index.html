@@ -4548,13 +4548,11 @@ function bindLgClaim(){const b=$('lgClB');if(!b)return;b.onclick=()=>{const l=st
 
 // ---- 조각 교환
 const GPS=['plant','lamp','clock','cat','mug'];
-const GPX=[['coin','💰','코인 주머니',5,'1초 수익 10분어치'],['glass','👓','눈치 안경',8,''],['choco','🍫','초코바',8,''],['coffee','☕','믹스커피',12,''],['auto','🖨️','자동 서류 정리기',15,''],['ticket','🎟️','뽑기권',20,'']];
+const GPX=[['coin','💰','코인 주머니',5,'1초 수익 10분어치'],['glass','👓','눈치 안경',8,''],['choco','🍫','초코바',8,''],['coffee','☕','믹스커피',12,''],['auto','🖨️','서류 정리기',15,''],['ticket','🎟️','뽑기권',20,'']];
 function gpSheet(){const t=tl();
-  openX(`${shead('🧩','조각 교환','중복 소품이 조각이 돼요 · 필요한 아이템으로 바꿔요')}
-  <div class="card gpTop"><span class="gpI">🧩</span><div><small>모은 조각</small><b class="j">${t.gp}<span>개</span></b></div><div class="gpR"><small>중복이 나오면</small><b>희귀 +5 · 한정 +10</b></div></div>
-  <div class="gpSec">아이템 <small>가방에 들어가요</small></div><div class="gpG">${GPX.map(([id,ic,n,c,d])=>{const ok=t.gp>=c;return `<button class="card gpT${ok?' ok':''}" data-x="${id}"><i>${ic}</i><b>${n}</b>${id==='coin'?`<small class="gpD">+${fmt(TP(10))}</small>`:`<small class="gpD">보유 ${inv(id)}</small>`}<span class="gpC">🧩 ${c}</span></button>`}).join('')}</div>
-  <div class="gpSec">책상 소품 <small>가지고만 있어도 1초 수익 UP</small></div><div class="gpG">${GPS.map(k=>{const g=GX[k],c=g[2]>=.03?40:30,h=t.gx[k],ok=!h&&t.gp>=c;return `<button class="card gpT${h?' own':ok?' ok':''}" ${h?'disabled':`data-s="${k}"`}><i>${g[0]}</i><b>${g[1]}</b><small class="gpD">수익 +${Math.round(g[2]*100)}%</small>${h?'<span class="gpC h">보유 ✓</span>':`<span class="gpC">🧩 ${c}</span>`}</button>`}).join('')}</div>
-  <p class="gpN">${t.gp>=5?'노랗게 빛나는 아이템을 눌러 바꿔요':'뽑기에서 중복 소품이 나오면 조각이 모여요'}</p>
+  openX(`${shead('🧩','조각 교환',`모은 조각 <b style="color:var(--ink);font-size:15px">${t.gp}개</b> · 중복 희귀 +5 · 한정 +10`)}
+  <div class="gpSec">아이템</div><div class="gpG g3">${GPX.map(([id,ic,n,c])=>{const ok=t.gp>=c;return `<button class="gpT${ok?' ok':''}" data-x="${id}"><i>${ic}</i><div><b>${n}</b><span class="gpC">🧩${c}</span></div></button>`}).join('')}</div>
+  <div class="gpSec">책상 소품 <small>1초 수익 UP</small></div><div class="gpG g5">${GPS.map(k=>{const g=GX[k],c=g[2]>=.03?40:30,h=t.gx[k],ok=!h&&t.gp>=c;return `<button class="gpT${h?' own':ok?' ok':''}" ${h?'disabled':`data-s="${k}"`}><i>${g[0]}</i><b>${g[1]}</b>${h?'<span class="gpC h">보유 ✓</span>':`<span class="gpC">🧩${c}</span>`}</button>`}).join('')}</div>
   <button class="sb" id="gpB">뒤로</button>`,()=>{$('gpB').onclick=()=>gachaSheet();
    $('xBody').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s,g=GX[k],c=g[2]>=.03?40:30;if(t.gp<c){toast('조각이 '+(c-t.gp)+'개 모자라요');return}
     ask(g[0],jo(g[1],'으로','로')+' 바꿀까요?','책상 소품 · 1초 수익 +'+Math.round(g[2]*100)+'% · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;t.gx[k]=true;afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(g[0]+' '+g[1]+' 획득! 1초 수익 +'+Math.round(g[2]*100)+'%');gpSheet()})});
@@ -5014,9 +5012,9 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .ceC.lk{background:var(--dim);border-style:dashed;box-shadow:none}.ceC.lk .ceR>i{filter:grayscale(1);opacity:.45}.ceC.lk>b{color:var(--mute)}.ceC.ps{background:#E6F4EC}.ceC.rd{background:var(--soft);border-width:2.5px}
 .ceOk{color:var(--teal)}.ceGo{background:var(--red);color:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:3px 12px}.ceL{display:inline-flex;align-items:center;gap:2px}
 .ceI{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;color:#fff;font-weight:900;font-size:15px}</style>
-<style id="gpCss">.gpTop{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px}.gpI{font-size:36px}.gpTop small{display:block;font-size:12px;font-weight:800;color:var(--mute)}.gpTop b.j{font-size:32px;line-height:1}.gpTop b.j span{font-size:16px;color:var(--mute);margin-left:2px}.gpR{margin-left:auto;text-align:right}.gpR b{font-size:12px}
-.gpG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gpT{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 4px 9px;border-radius:14px;font:inherit;color:var(--ink)}.gpT i{font-style:normal;font-size:30px;line-height:1.1}.gpT b{font-size:12.5px;word-break:keep-all;text-align:center}.gpT em{position:absolute;top:4px;left:6px;font-style:normal;font-size:10px;font-weight:900;color:var(--mute)}
-.gpT.r{background:#F1EAFF}.gpT.r em{color:#6B4FB0}.gpT.l{background:#FFE9E9}.gpT.l em{color:var(--red)}.gpT.own{opacity:.5;box-shadow:none;border-style:dashed}.gpT.ok{background:var(--yel);border-width:2.5px}
-.gpC{font-size:12px;font-weight:900}.gpC.h{color:var(--teal)}.gpD{font-size:11.5px;color:var(--mute);font-weight:700}.gpSec{font-weight:900;font-size:16px;margin-top:4px}.gpSec small{font-weight:700;font-size:12px;color:var(--mute);margin-left:4px}.gpN{margin:0;text-align:center;font-size:13px;color:var(--mute);font-weight:700}</style>
+<style id="gpCss">.gpSec{font-weight:900;font-size:14px;margin:2px 0 -4px}.gpSec small{font-weight:700;font-size:12px;color:var(--mute);margin-left:4px}
+.gpG{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.gpT{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px 6px;border:1.5px solid var(--ink);border-radius:12px;background:var(--card);box-shadow:0 2px 0 var(--ink);font:inherit;color:var(--ink)}
+.gpT i{font-style:normal;font-size:24px;line-height:1.15}.gpT b{font-size:11px;line-height:1.2;word-break:keep-all;text-align:center;min-height:26px;display:flex;align-items:center}.gpT.ok{background:var(--yel)}.gpT.own{opacity:.5;box-shadow:none;border-style:dashed}
+.gpG.g3{grid-template-columns:repeat(3,1fr)}.gpG.g3 .gpT{flex-direction:row;justify-content:center;gap:6px;padding:9px 4px}.gpG.g3 .gpT b{min-height:0;flex:0 1 auto}.gpG.g3 .gpT>div{display:flex;flex-direction:column;align-items:flex-start}.gpG.g5{grid-template-columns:repeat(5,1fr);gap:5px}.gpG.g5 .gpT i{font-size:22px}.gpG.g5 .gpT b{font-size:10.5px}.gpC{font-size:11.5px;font-weight:900}.gpC.h{color:var(--teal);font-size:11px}</style>
 </body>
 </html>
