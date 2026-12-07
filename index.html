@@ -2359,9 +2359,9 @@ function renderStudyProb(){st.sk=st.sk||{};st.skU=st.skU||{};const wr=wrongs(),o
   else{const bs=skIdx(stCat,0),ad=skIdx(stCat,1),un=!!st.skU[stCat];
     const nx=bs.find(i=>!okI(i))??(un?ad.find(i=>!okI(i)):undefined),nxL=nx==null?null:bs.includes(nx)?bs:ad;
     const tile=(i,k,list)=>{const ok=okI(i),w=st.sk[i]===2,now=i===nx;return `<button class="stT${ok?' ok':w?' ng':''}${now?' now':''}" data-i="${i}" data-l="${JSON.stringify(list)}" aria-label="${k+1}번 ${ok?'맞힘':w?'다시':'새 문제'}">${ok?CK:`<b>${k+1}</b>`}</button>`};
-    body=`<div class="stSec"><b>기본</b><small>${bs.filter(okI).length} / ${bs.length}</small></div><div class="stG">${bs.map((i,k)=>tile(i,k,bs)).join('')}</div>
+    const scol={엑셀:'#2E8A4E',한글:'#2E7DD7',PC:'#8E6CD8'}[stCat]||'#2E8A4E';body=`<div class="stSec"><b>기본</b><small>${bs.filter(okI).length} / ${bs.length}</small></div><div class="stG" style="--sc:${scol}">${bs.map((i,k)=>tile(i,k,bs)).join('')}</div>
     <div class="stSec"><b>심화</b>${un?`<small>${ad.filter(okI).length} / ${ad.length}</small>`:`<button class="stUnB" id="stUn">${lockS}${GI(16)} ${UNL[stCat]}개로 열기</button>`}</div>
-    <div class="stG">${un?ad.map((i,k)=>tile(i,k,ad)).join(''):ad.map(()=>`<button class="stT lk" data-un="1">${lockS}</button>`).join('')}</div>
+    <div class="stG" style="--sc:${scol}">${un?ad.map((i,k)=>tile(i,k,ad)).join(''):ad.map(()=>`<button class="stT lk" data-un="1">${lockS}</button>`).join('')}</div>
     ${nx!=null?`<button class="pb stGo" id="stGo">${nxL===ad?'심화 ':''}${nxL.indexOf(nx)+1}번 풀기</button>`:`<button class="sb stGo" disabled>${stCat} ${un?'전부':'기본'} 다 풀었어요 ✓</button>`}`}
   $('stBody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 class="j" style="margin:0;font-size:30px;line-height:1.1">공부</h1><span class="chip">실무 점수 <b style="color:var(--red)">${skScore()}</b></span></div>
   ${stCat==='오답'?`<button class="sb stBack" id="stBk">‹ ${SKC[0]} · ${SKC[1]} · ${SKC[2]}로 돌아가기</button>`:subj}${body}
@@ -4929,7 +4929,7 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 <style id="stCss">.stSub{display:flex;gap:8px}.stSub button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border:1.5px solid var(--ink);border-radius:14px;background:var(--card);font:inherit;font-weight:800;font-size:16px;color:var(--ink);box-shadow:0 3px 0 var(--ink)}.stSub button.on{background:var(--ink);color:#fff}
 .stSec{display:flex;justify-content:space-between;align-items:center;margin-top:2px}.stSec b{font-size:19px}.stSec small{font-size:13.5px;font-weight:800;color:var(--mute)}
 .stG{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.stT{aspect-ratio:1;border:1.5px solid var(--ink);border-radius:14px;background:var(--card);box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;font:inherit;color:var(--ink);padding:0}.stT b{font-size:21px}.stT svg{width:24px;height:24px}
-.stT.ok{background:#2E8A4E;color:#fff}.stT.ok svg path{stroke:#fff}.stT.ng{background:var(--pinkS)}.stT.now{background:var(--yel);transform:scale(1.07);box-shadow:0 0 0 4px rgba(255,216,77,.4),0 3px 0 var(--ink)}.stT.lk{background:var(--dim);border-style:dashed;box-shadow:none;color:var(--mute)}
+.stT.ok{background:var(--sc,#2E8A4E);color:#fff}.stT.ok svg path{stroke:#fff}.stT.ng{background:var(--pinkS)}.stT.now{background:var(--yel);transform:scale(1.07);box-shadow:0 0 0 4px rgba(255,216,77,.4),0 3px 0 var(--ink)}.stT.lk{background:var(--dim);border-style:dashed;box-shadow:none;color:var(--mute)}
 .stUnB{display:inline-flex;align-items:center;gap:4px;background:var(--ink);color:var(--yel);border:1.5px solid var(--ink);border-radius:99px;padding:4px 12px 4px 10px;font:inherit;font-size:13px;font-weight:900}
 .stGo{min-height:58px;margin-top:4px}.stGo:disabled{opacity:.7}
 .stWr{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;font:inherit;color:var(--ink);background:var(--pinkS)}.stWr b{font-size:22px;color:var(--red);min-width:24px}.stWr span{flex:1;text-align:left;font-weight:800}.stWr i{font-style:normal;font-size:20px;color:var(--mute)}
