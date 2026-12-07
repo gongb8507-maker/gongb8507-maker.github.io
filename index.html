@@ -2243,7 +2243,7 @@ function goldSheet(v,back){const g=st.gold||0,el=$('gBody'),close=()=>{$('oGold'
     if($('gBuy'))$('gBuy').onclick=()=>goldSheet('shop','en')}
   else{const pm=st.ps&&st.ps.prem;el.innerHTML=`<span class="grab"></span><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="j" style="margin:0;font-size:24px">상점</h2><button class="sb" id="gBack" style="height:38px;width:auto;padding:0 14px;font-size:14px">${gBack?'뒤로':'닫기'}</button></div>
     ${bal}
-    ${starterOK()?'<h3 class="shH">지금만 살 수 있어요</h3>'+starterHTML():''}
+    ${starterOK()||prPackOK()?'<h3 class="shH">지금만 살 수 있어요</h3>'+prPackHTML()+starterHTML():''}
     <h3 class="shH">월간 패스</h3>
     ${psMini().replace('id="qtPs"','id="shPs"')}
     ${pm?'':`<div class="shPm"><div class="shPmL"><span>매일 황금 도장 2개</span><span>체력 +1칸</span><span>광고 없이 보상</span><span>이번 달 의상 2종</span></div><button class="pb" id="shPsGo" style="background:var(--teal)">프리미엄 열기 · ₩5,900</button></div>`}
@@ -2251,7 +2251,7 @@ function goldSheet(v,back){const g=st.gold||0,el=$('gBody'),close=()=>{$('oGold'
     <div class="gpk">${GPK.map(([n,w,b],k)=>`<button data-k="${k}" aria-label="황금 도장 ${n}개 ${w.toLocaleString()}원">${b?`<span class="bd">${b}</span>`:''}<span style="display:flex">${GI(30)}${n>=12?GI(30):''}${n>=30?GI(30):''}</span><span class="j" style="font-size:22px">${n}개</span><span class="pr">₩${w.toLocaleString()}</span></button>`).join('')}</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"><small style="width:100%;text-align:center;font-size:12px;font-weight:800;color:var(--mute)">황금 도장은 이렇게 써요</small>${['체력 가득 채우기','선배 힌트','심화 과정 열기','황금 책상 아이템','테마'].map(t=>`<span class="chip" style="font-size:12px">${t}</span>`).join('')}</div>
     <div class="shFt"><button id="shRs">구매 복원</button><p>황금 도장은 현금으로만 살 수 있어요. 구매 후 7일 안에, 쓰지 않은 상품은 환불을 요청할 수 있어요.<br>${isApp()?'':'<b style="color:var(--red)">데모 버전이라 실제 결제는 일어나지 않아요.</b>'}</p></div>`;
-    $('gBack').onclick=()=>gBack?goldSheet(gBack):close();bindBM(()=>goldSheet('shop',gBack));
+    $('gBack').onclick=()=>gBack?goldSheet(gBack):close();bindBM(()=>goldSheet('shop',gBack));bindPR(()=>goldSheet('shop',gBack));
     const toPs=()=>{close();psSheet()};$('shPs').onclick=toPs;if($('shPsGo'))$('shPsGo').onclick=toPs;
     $('shRs').onclick=()=>{if(window.APP_RESTORE){window.APP_RESTORE();return}toast('복원할 구매 내역이 없어요')};
     el.querySelectorAll('.gpk button').forEach(b=>b.onclick=()=>{const [n,w]=GPK[+b.dataset.k];ask(GI(30),'황금 도장 '+n+'개를 살까요?','결제하면 바로 도장이 들어와요'+dm(),'결제하기',()=>pay('gold_'+n,()=>{st.gold=(st.gold||0)+n;save();toast('결제 완료'+dm()+' · 황금 도장 +'+n+'개');if(gBack)goldSheet(gBack);else{close();refreshAfterGold()}}),['결제 금액','₩'+w.toLocaleString()])})}
@@ -2824,6 +2824,7 @@ function homePop(){if(cur!=='sHome'||MI.on||!st.name||!st.tut||document.querySel
   if(unlockPop())return;
   try{subDaily()}catch(e){}
   if(starterOK()&&!st.pk.pop&&dNum(today())-dNum(st.start)>=1){st.pk.pop=today();save();starterSheet();return}
+  if(prPackOK()&&!(st.pk.prp&&st.pk.prp[st.rank])&&dNum(today())-dNum(st.pk.pr[st.rank])>=1){st.pk.prp=st.pk.prp||{};st.pk.prp[st.rank]=today();save();prPackSheet();return}
   if(st.rank>=6&&!prInfo().seen){prInfo().seen=today();save();scoutSheet();return}
   if(unl('eval')&&mo().prev&&!mo().prev.seen){mo().prev.seen=1;save();evalSheet(true);return}
   if(!attState().done&&st.att.pop!==today()){st.att.pop=today();if(!st.att.last){attFirst()}else{save();attSheet(true);return}}
@@ -3607,7 +3608,7 @@ function dgPlay(){const LV=dgLv(),POOL=(DG_POOL[st.rank]||DG_POOL[1]).map(k=>DGX
 
 // ===== 승진 =====
 let promoQ=null;
-function checkPromo(){if(!st.name||st.rank>=6||!promoOK(st.rank+1))return;const from=st.rank;st.rank++;logSp('🎉',RANKS[st.rank]+'(으)로 승진!');try{salOpen('r'+st.rank,'promo')}catch(e){}{const s=DG_STEP.find(x=>x[0]===st.rank);if(s)logSp('🗂️',dgNm()+' · '+s[2]);const nf=Object.values(FEAT).filter(f=>f[0]===st.rank).length;if(nf)unlWait(0)}save();renderHud();const moved=SEATS[st.rank]!==SEATS[from];
+function checkPromo(){if(!st.name||st.rank>=6||!promoOK(st.rank+1))return;const from=st.rank;st.rank++;st.pk=st.pk||{};st.pk.pr=st.pk.pr||{};st.pk.pr[st.rank]=today();logSp('🎉',RANKS[st.rank]+'(으)로 승진!');try{salOpen('r'+st.rank,'promo')}catch(e){}{const s=DG_STEP.find(x=>x[0]===st.rank);if(s)logSp('🗂️',dgNm()+' · '+s[2]);const nf=Object.values(FEAT).filter(f=>f[0]===st.rank).length;if(nf)unlWait(0)}save();renderHud();const moved=SEATS[st.rank]!==SEATS[from];
   promoQ=()=>showPromo(from,moved);if(!MI.on)flushPromo()}
 function flushPromo(){if(promoQ&&!MI.on){const f=promoQ;promoQ=null;f()}}
 function showPromo(from,moved){let cf='';for(let i=0;i<24;i++){const lx=i%3?(Math.random()<.5?6+Math.random()*60:330+Math.random()*80):Math.random()*100;cf+=`<span class="cf" aria-hidden="true" style="left:${i%3?lx+'px':lx+'%'};top:${i%3?16+Math.random()*240:8+Math.random()*36}px;width:${pick([8,10,12])}px;height:${pick([4,6,14])}px;background:${pick(['#FFD84D','#fff','#FFB3C1','#9EE0C0','#D2382D'])};animation-delay:-${Math.random()*3}s"></span>`}
@@ -4215,11 +4216,18 @@ function subHTML(){const on=subOn(),d=on?Math.ceil((st.sub.until-Date.now())/864
  <div class="subL"><div>${GI(20)}<span><b>매일 황금 도장 2개</b> · 한 달 60개</span></div><div>${EI(20)}<span><b>체력 최대 +1칸</b></span></div><div>${PLAYI}<span><b>광고 없이</b> 광고 보상 바로</span></div></div>
  ${on?`<small class="subNote">${st.sub.last===today()?'오늘 도장 2개 받았어요 ✓':'접속하면 도장 2개가 자동으로 들어와요'}</small>`:'<button class="pb" id="bmSub">복지카드 신청하기 · ₩3,300</button>'}</div>`}
 function starterOK(){ext();st.pk=st.pk||{};return !st.pk.starter&&!!st.start&&dNum(today())-dNum(st.start)<=2}
-function starterHTML(){if(!starterOK())return '';const left=3-(dNum(today())-dNum(st.start));return `<div class="stPack"><div class="stHd"><span class="adTag" style="background:var(--ink);color:var(--yel)">입사 ${left}일 남음 · 한 번만</span><b>입사 축하 선물</b><em>혜택 2배+</em></div>
+function starterHTML(){if(!starterOK())return '';const left=3-(dNum(today())-dNum(st.start));return `<div class="stPack"><div class="stHd"><span class="adTag" style="background:var(--ink);color:var(--yel)">입사 기념 · 3일만 판매</span><b>입사 축하 선물</b><em>혜택 2배+</em></div>
  <div class="stIt"><div>${GI(30)}<b>×10</b><small>황금 도장</small></div><div><span style="font-size:30px;line-height:1">☕</span><b>한정</b><small>신입 머그컵 · 1초 수익 +5%</small></div></div>
  <div class="stPr"><s>₩2,500 상당</s><b>₩1,100</b></div><button class="pb" id="bmSt">입사 선물 받기</button></div>`}
 function bindBM(re){if($('bmSt'))$('bmSt').onclick=()=>ask(GI(30),'입사 축하 선물을 살까요?','황금 도장 10개 + 한정 신입 머그컵'+dm(),'결제하기',()=>{if(!starterOK())return;pay('starter',()=>{st.pk.starter=today();st.gold=(st.gold||0)+10;tl().gx.smug=true;afterTool();toast('결제 완료'+dm()+' · 도장 +10 · 신입 머그컵을 책상에 놓았어요');re&&re()})},['결제 금액','₩1,100']);
  if($('bmSub'))$('bmSub').onclick=()=>ask(GI(30),'사원 복지카드를 신청할까요?','30일 동안 매일 도장 2개 · 체력 +1칸 · 광고 없이 보상'+dm(),'신청하기',()=>pay('welfare',()=>{st.sub={until:Date.now()+30*864e5,last:''};syncEn();subDaily();afterTool();toast('복지카드 신청 완료'+dm()+' · 오늘 도장 +2');re&&re()}),['결제 금액','₩3,300 / 월'])}
+const PRPK={1:[12,'ticket',3,'₩5,000','₩2,200',2200,'#D2382D'],2:[15,'auto',3,'₩7,000','₩3,300',3300,'#2E8A4E'],3:[20,'ticket',5,'₩9,900','₩4,400',4400,'#2E7DD7'],4:[25,'ticket',5,'₩12,000','₩5,500',5500,'#8E6CD8',['coffee',3]],5:[30,'auto',5,'₩15,000','₩6,600',6600,'#F5A623'],6:[40,'ticket',10,'₩22,000','₩9,900',9900,'#1E1B16']};
+function prPackOK(){ext();st.pk=st.pk||{};const r=st.rank,d=st.pk.pr&&st.pk.pr[r];return !!PRPK[r]&&!!d&&!(st.pk.prb&&st.pk.prb[r])&&dNum(today())-dNum(d)<=2}
+function prPackHTML(){if(!prPackOK())return '';const r=st.rank,P=PRPK[r],it=TIM[P[1]],ex=P[7];return `<div class="stPack"><div class="stHd" style="background:linear-gradient(135deg,${P[6]},${P[6]}cc)"><span class="adTag" style="background:var(--ink);color:var(--yel)">승진 기념 · 3일만 판매</span><b>${RANKS[r]} 승진 축하 선물</b><em>혜택 2배+</em></div>
+ <div class="stIt"><div>${GI(30)}<b>×${P[0]}</b><small>황금 도장</small></div><div><span style="font-size:30px;line-height:1">${it.ic}</span><b>×${P[2]}</b><small>${it.n}${ex?' + '+TIM[ex[0]].n+' '+ex[1]:''}</small></div></div>
+ <div class="stPr"><s>${P[3]} 상당</s><b>${P[4]}</b></div><button class="pb" id="bmPr" style="width:auto;align-self:stretch">승진 선물 받기</button></div>`}
+function bindPR(re){if(!$('bmPr'))return;$('bmPr').onclick=()=>{const r=st.rank,P=PRPK[r],it=TIM[P[1]],ex=P[7];ask(GI(30),RANKS[r]+' 승진 축하 선물을 살까요?','황금 도장 '+P[0]+'개 + '+it.n+' '+P[2]+'개'+(ex?' + '+TIM[ex[0]].n+' '+ex[1]+'개':'')+dm(),'결제하기',()=>{if(!prPackOK())return;pay('promo_'+r,()=>{st.pk.prb=st.pk.prb||{};st.pk.prb[r]=today();st.gold=(st.gold||0)+P[0];addInv(P[1],P[2]);if(ex)addInv(ex[0],ex[1]);afterTool();renderHud();toast('결제 완료'+dm()+' · 도장 +'+P[0]+' · '+it.n+' +'+P[2]);re&&re()})},['결제 금액',P[4]])}}
+function prPackSheet(){openX(`${prPackHTML()}<button class="sb" id="prX">나중에</button>`,()=>{bindPR(()=>closeX());$('prX').onclick=closeX})}
 function starterSheet(){openX(`${starterHTML()}<button class="sb" id="stX">나중에</button>`,()=>{bindBM(()=>closeX());$('stX').onclick=closeX})}
 
 function psPerkHTML(){const on=st.ps&&st.ps.prem;return `<div class="psPerk${on?' on':''}"><b>프리미엄 혜택 <small>${on?'이용 중':'이번 달 내내'}</small></b><div>${GI(18)}<span>매일 접속하면 <b>황금 도장 2개</b>${on&&st.ps.dly===today()?' <em>오늘 받음 ✓</em>':''}</span></div><div>${EI(18)}<span>체력 최대 <b>+1칸</b></span></div><div>${PLAYI}<span><b>광고 없이</b> 광고 보상 바로</span></div><div>${GI(18)}<span>패스 보상 도장 10개 + 이번 달 의상 2종</span></div></div>`}
@@ -4561,7 +4569,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261207184149';
+const BUILD='20261207184853';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
