@@ -2181,7 +2181,7 @@ function renderHome(){setTimeout(()=>{try{hstDraw()}catch(e){}},0);qReset();dayR
   if(cl){go_.className='sb';go_.style.background='';go_.innerHTML='새 장면으로 한 판 더 '+EI(20)+'<b>1</b>';go_.style.marginTop='auto'}
   else if(done){go_.className='pb';go_.style.background='var(--teal)';go_.textContent='퀘스트 보상 받기 +'+fmt(qReward())}
   else{go_.className='pb';go_.style.background='';go_.innerHTML=(st.q.scenes?'다시 도전하기 ':'답장하고 퀘스트 시작 ')+'<span style="display:inline-flex;align-items:center;gap:2px;background:rgba(0,0,0,.18);border-radius:10px;padding:2px 8px 2px 4px;font-size:17px">'+EI(20)+'1</span>'}
-  {const kh=$('hScene').querySelector('.clkhit');if(kh)kh.addEventListener('click',e=>{e.stopPropagation();clkM=null;clkSheet()})}{const ph=$('hScene').querySelector('.polhit');if(ph)ph.addEventListener('click',e=>{e.stopPropagation();polSheet()})}{const ch=$('hScene').querySelector('.calhit');if(ch)ch.addEventListener('click',e=>{e.stopPropagation();calM=null;calSel=null;calSheet()})}go_.onclick=$('hNtf').onclick=()=>{if(!cl&&done){if(st.q.claimed)return;st.q.claimed=true;st.coins+=qReward();try{wqDone()}catch(e){}save();renderHud();toast('퀘스트 완료! +'+fmt(qReward())+'코인');checkPromo();renderHome()}else tryMission()};$('hNtf').onclick=()=>{if(!cl&&done){go_.onclick();return}enTick();const ok=st.en>=1;ask('💬',jo(who,'과','와')+' 대화를 시작할까요?',ok?'새 장면이 시작되고 체력 1칸을 써요. (지금 체력 '+st.en+'칸)':'체력이 없어요. 체력을 채우면 바로 시작할 수 있어요.',ok?'대화 시작':'체력 채우러 가기',tryMission,ok?['체력',EI(16)+' 1칸']:null)};
+  {const kh=$('hScene').querySelector('.clkhit');if(kh)kh.addEventListener('click',e=>{e.stopPropagation();clkM=null;ckSel=null;clkSheet()})}{const ph=$('hScene').querySelector('.polhit');if(ph)ph.addEventListener('click',e=>{e.stopPropagation();polSheet()})}{const ch=$('hScene').querySelector('.calhit');if(ch)ch.addEventListener('click',e=>{e.stopPropagation();calM=null;calSel=null;calSheet()})}go_.onclick=$('hNtf').onclick=()=>{if(!cl&&done){if(st.q.claimed)return;st.q.claimed=true;st.coins+=qReward();try{wqDone()}catch(e){}save();renderHud();toast('퀘스트 완료! +'+fmt(qReward())+'코인');checkPromo();renderHome()}else tryMission()};$('hNtf').onclick=()=>{if(!cl&&done){go_.onclick();return}enTick();const ok=st.en>=1;ask('💬',jo(who,'과','와')+' 대화를 시작할까요?',ok?'새 장면이 시작되고 체력 1칸을 써요. (지금 체력 '+st.en+'칸)':'체력이 없어요. 체력을 채우면 바로 시작할 수 있어요.',ok?'대화 시작':'체력 채우러 가기',tryMission,ok?['체력',EI(16)+' 1칸']:null)};
   $('hScene').querySelectorAll('.schip').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(k==='am'){st.am=true;st.coins+=1000;toast('출근 도장 쾅! +1,000')}else{st.pm=true;st.coins+=2000;toast('퇴근 도장 쾅! 오늘도 수고했어요 +2,000')}save();renderHud();renderHome()});renderChips()}
 window.addEventListener('resize',()=>{if(cur==='sHome')renderHome()});
 $('hPromo').onclick=()=>promoSheet();
@@ -4570,7 +4570,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261207200911';
+const BUILD='20261207201326';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -4587,21 +4587,30 @@ function dclk(){const d=new Date(),h=String(d.getHours()).padStart(2,'0'),m=Stri
 setInterval(()=>{const k=dclk.k,v=dclk();if(v&&dclk.k!==k)document.querySelectorAll('.dclk').forEach(e=>e.innerHTML=v)},5000);
 
 // 시계 누르면: 오늘 날짜·시간 + 달력
-let clkM=null,clkIv=0;
-function clkSheet(){const now=new Date();if(!clkM)clkM=[now.getFullYear(),now.getMonth()];const[y,m]=clkM,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),t=today(),W='일월화수목금토';
+let clkM=null,clkIv=0,ckSel=null;
+const kShort=n=>n>=1e8?(n/1e8).toFixed(n<1e9?1:0).replace(/\.0$/,'')+'억':n>=1e4?(n/1e4).toFixed(n<1e5?1:0).replace(/\.0$/,'')+'만':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'천':String(n);
+function ckSum(k){const L=st.log&&st.log[k],[yy,mm,dd]=k.split('-'),wd='일월화수목금토'[new Date(+yy,mm-1,+dd).getDay()],head=`<div class="ckSh"><b class="j">${mm}월 ${dd}일 (${wd})</b>${L&&L.att?'<span>출근 '+L.att+'일 연속</span>':''}</div>`;
+ if(!L||(!L.r.length&&!L.sp.length))return head+`<div class="ckE">${dNum(k)>dNum(today())?'아직 오지 않은 날이에요':'이날은 퇴근 보고서가 없어요'}</div>`;
+ const tot=L.r.reduce((a,r)=>a+r.earn,0),all=L.r.flatMap(r=>r.res),best=all.filter(x=>x[2]===0).length;
+ return head+`<div class="ckS">${L.r.length?`<div class="ckK"><span><small>보고서</small><b>${L.r.length}판</b></span><span><small>번 돈</small><b style="color:var(--teal)">+${fmt(tot)}</b></span><span><small>최선 판단</small><b>${best}/${all.length}</b></span></div>`:''}
+ ${L.r.map(r=>{const b=r.res.filter(x=>x[2]===0).length,w=r.res.filter(x=>x[2]===3).length;return `<div class="ckR"><small>${r.at}</small><span><b>${esc(r.ti)}</b><em>${r.res.map(x=>`<i style="background:${(x[4]?GL([0,0,0,0,0,0,1],x[2]):GRADE[x[2]])[1]}"></i>`).join('')} 최선 ${b}${w?' · 위험 '+w:''}</em></span><b>+${kShort(r.earn)}</b></div>`}).join('')}
+ ${L.sp.length?`<div class="ckSp">${L.sp.slice(0,3).map(([ic,tx])=>`<span>${ic} ${tx}</span>`).join('')}${L.sp.length>3?'<span>외 '+(L.sp.length-3)+'개</span>':''}</div>`:''}</div>`+(L.r.length?`<button class="sb" id="ckMore">보고서 자세히 보기</button>`:'')}
+function clkSheet(){const now=new Date();if(!clkM)clkM=[now.getFullYear(),now.getMonth()];if(!ckSel)ckSel=today();const[y,m]=clkM,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),t=today(),W='일월화수목금토';
  let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
- for(let d=1;d<=dim;d++){const k=y+'-'+(m+1)+'-'+d,wd=(first+d-1)%7,att=st.log&&st.log[k]&&st.log[k].att;cells+=`<button class="ckd${k===t?' tdy':''}" data-k="${k}" style="${k===t?'':wd===0?'color:var(--red)':wd===6?'color:#2E6FB7':''}"><b>${d}</b>${att?'<i></i>':''}</button>`}
+ for(let d=1;d<=dim;d++){const k=y+'-'+(m+1)+'-'+d,wd=(first+d-1)%7,Lg=st.log&&st.log[k],att=Lg&&Lg.att,er=Lg&&Lg.r?Lg.r.reduce((a,r)=>a+r.earn,0):0;cells+=`<button class="ckd${k===t?' tdy':''}${k===ckSel?' sel':''}" data-k="${k}" style="${k===t?'':wd===0?'color:var(--red)':wd===6?'color:#2E6FB7':''}"><b>${d}</b>${er?`<em>+${kShort(er)}</em>`:att?'<i></i>':''}</button>`}
  const big=()=>{const n=new Date(),p=v=>String(v).padStart(2,'0');return[`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일 ${W[n.getDay()]}요일`,`${p(n.getHours())}<i>:</i>${p(n.getMinutes())}<small>${p(n.getSeconds())}</small>`,n.getHours()<12?'오전':'오후']};
  const[b0,b1,b2]=big();
  openX(`<div class="ckLed"><div class="ckTop"><span id="ckAp">${b2}</span><span id="ckD">${b0}</span></div><div class="ckT" id="ckT">${b1}</div></div>
  <div style="display:flex;align-items:center;justify-content:space-between"><button class="cnav" id="ckP" aria-label="이전 달">‹</button><h2 class="j" style="margin:0;font-size:22px">${y}년 ${m+1}월</h2><button class="cnav" id="ckN" aria-label="다음 달">›</button></div>
  <div class="ckG">${W.split('').map((w,i)=>`<span class="wd" style="${i===0?'color:var(--red)':i===6?'color:#2E6FB7':''}">${w}</span>`).join('')}${cells}</div>
+ <div id="ckSum">${ckSum(ckSel)}</div>
  ${y!==now.getFullYear()||m!==now.getMonth()?'<button class="sb" id="ckTd">오늘로</button>':''}
  <button class="sb" id="ckX">닫기</button>`,el=>{
   clearInterval(clkIv);clkIv=setInterval(()=>{const T=$('ckT');if(!T){clearInterval(clkIv);return}const[a,b,c]=big();T.innerHTML=b;$('ckD').textContent=a;$('ckAp').textContent=c},1000);
   $('ckP').onclick=()=>{clkM=m?[y,m-1]:[y-1,11];clkSheet()};$('ckN').onclick=()=>{clkM=m<11?[y,m+1]:[y+1,0];clkSheet()};
-  if($('ckTd'))$('ckTd').onclick=()=>{clkM=null;clkSheet()};$('ckX').onclick=closeX;
-  el.querySelectorAll('.ckd').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(dNum(k)>dNum(today())){toast('아직 오지 않은 날이에요');return}calM=[y,m];calSel=k;calSheet()});
+  if($('ckTd'))$('ckTd').onclick=()=>{clkM=null;ckSel=null;clkSheet()};$('ckX').onclick=closeX;
+  const more=()=>{const mb=$('ckMore');if(mb)mb.onclick=()=>{const[a,b2]=ckSel.split('-');calM=[+a,b2-1];calSel=ckSel;calSheet()}};more();
+  el.querySelectorAll('.ckd').forEach(b=>b.onclick=()=>{ckSel=b.dataset.k;el.querySelectorAll('.ckd').forEach(x=>x.classList.toggle('sel',x===b));$('ckSum').innerHTML=ckSum(ckSel);more()});
  })}
 
 // 폴라로이드 직접 꾸미기
@@ -5111,5 +5120,13 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .ckG .wd{font-size:12px;font-weight:700;color:var(--mute);padding:4px 0}
 .ckd{aspect-ratio:1;border:0;background:transparent;border-radius:12px;font-size:15px;position:relative;padding:0;color:var(--ink,#1E1B16)}
 .ckd.tdy{background:#1E1B16;color:#DCEBFA!important}
+.ckd em{position:absolute;left:0;right:0;bottom:3px;font-style:normal;font-size:9.5px;font-weight:700;color:var(--teal,#1F6F78);letter-spacing:-.3px}.ckd.tdy em{color:#9EE0C0}
+.ckd.sel:not(.tdy){box-shadow:inset 0 0 0 2px #1E1B16}.ckd b{display:block;margin-top:-8px}
+.ckSh{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid #1E1B16;padding-top:10px}.ckSh b{font-size:19px}.ckSh span{font-size:12px;color:var(--mute)}
+.ckE{padding:14px;text-align:center;color:var(--mute);font-size:14px}
+.ckS{background:#fff;border:2px solid #1E1B16;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ckK{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-bottom:1.5px dashed #D9D1C3;padding-bottom:8px}.ckK small{display:block;font-size:11px;color:var(--mute)}.ckK b{font-size:17px}
+.ckR{display:flex;gap:10px;align-items:center}.ckR>small{color:var(--mute);font-size:12px;min-width:36px}.ckR>span{flex:1;min-width:0}.ckR>span b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ckR em{font-style:normal;font-size:11px;color:var(--mute);display:flex;align-items:center;gap:2px}.ckR em i{width:8px;height:8px;border-radius:2px;display:inline-block}.ckR>b{color:var(--teal,#1F6F78);font-size:14px}
+.ckSp{display:flex;flex-wrap:wrap;gap:4px}.ckSp span{font-size:11.5px;background:#FFF4D6;border-radius:8px;padding:3px 7px}
 .ckd i{position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--red,#D2382D)}</style></body>
 </html>
