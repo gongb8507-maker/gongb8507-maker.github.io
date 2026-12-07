@@ -1980,7 +1980,7 @@ function enLeft(){const ms=Math.max(0,EN_T-(Date.now()-st.enT)),s=Math.ceil(ms/1
 function EI(s){s=s||18;return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#FFD84D" stroke="#1E1B16" stroke-width="1.6" stroke-linejoin="round"/></svg>`}
 function hourNow(){const d=new Date();return d.getHours()+d.getMinutes()/60}
 function phase(){const h=hourNow();if(h>=7&&h<10)return'am';if(h>=11.5&&h<13.5)return'lunch';if(h>=18&&h<21)return'pm';if(h>=10&&h<18)return'work';return'night'}
-function qReset(){if(!st.q||st.q.day!==today())st.q={day:today(),scenes:0,best:0,quick:0,skill:0,claimed:false}}
+function qReset(){if(st.q&&st.q.day!==today())st.qPrev={day:st.q.day,claimed:!!st.q.claimed,scenes:st.q.scenes||0};if(!st.q||st.q.day!==today())st.q={day:today(),scenes:0,best:0,quick:0,skill:0,claimed:false}}
 function dayNum(){if(!st.start)return 1;const [y,m,d]=st.start.split('-').map(Number),a=new Date(y,m-1,d),n=new Date(),b=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((b-a)/864e5)+1}
 function dayReset(){qReset();if(!st.start&&st.name)st.start=today();if(st.day!==today()){st.day=today();st.am=false;st.pm=false}if(st.giftDay!==today()){st.giftDay=today();st.giftLeft=3}}
 
@@ -2336,7 +2336,7 @@ async function choose(k){MI.tmTok=null;clearInterval(MI.tiv);try{tmEnd(false)}ca
   addB(reactFor(s,g,p.role),who,{mood:MOOD[g],big:true,time:now});mHead(who,MOOD[g]);stgReact(s,g);{const lb=$('mChat').lastElementChild;if(g===0)fxGood(lb,'최선의 답!');else if(g===1){sfx('coin');buzz(10)}else fxBad(lb,g===3?'앗…':'')}
   const pm=(s.rc!=null&&g===0?2:1)*(MI.pr?.1:1)*(aff(who)>=90?1.2:1)*(1+cardB(who)+(moodOf(who)==='good'?.1:0)),base=Math.round([per(),per()*.4,0,0][g]*pm),qb=quick?Math.round(per()*.2*pm):0,key=(p.role==='mate'||p.role==='junior')?'like':'trust',dl=[6,2,0,-5][g];
   MI.earn+=base+qb;if(MI.seq[MI.i].s===1)MI.flag=g<=1;
-  if(isSk(s)){st.sk=st.sk||{};if(g===0){if(st.sk[s[7]]!==1)st.sk[s[7]]=3}else st.sk[s[7]]=2}const md=moodOf(who),ad=addAff(who,[5,2,-3,-6][g]*(g===0&&(md==='bad'||md==='sad')?2:1));gain({scenes:1,best:g===0?1:0,pts:[30,15,5,0][g],xp:10+(g===0?5:0)});collectTip(s);cardDrop(who,g);MI.res[MI.i]={t:now,who,g,pts:base+qb,tip:s[5],key,dl,ad,quick:qb>0,cat:s[6]||''};save();
+  if(isSk(s)){st.sk=st.sk||{};if(g===0){if(st.sk[s[7]]!==1)st.sk[s[7]]=3}else st.sk[s[7]]=2}const md=moodOf(who),ad=addAff(who,[5,2,-4,-8][g]*(g===0&&(md==='bad'||md==='sad')?2:1));gain({scenes:1,best:g===0?1:0,pts:[30,15,5,0][g],xp:10+(g===0?5:0)});collectTip(s);cardDrop(who,g);MI.res[MI.i]={t:now,who,g,pts:base+qb,tip:s[5],key,dl,ad,quick:qb>0,cat:s[6]||''};save();
   await sleep(450);if(run!==MI.run)return;mHead(who,MOOD[g]);showSheet(s,o,g,base,qb,key,dl,'all',1)}
 function showSheet(s,o,g,base,qb,key,dl,tab,auto){$('mDock').classList.remove('ans');$('sMis').classList.remove('tight','tight2');const r=ratio(s,tab),mine=s[4].indexOf(o);
   const gauge=(nm,k)=>{const v=st[k],d=k===key?dl:0,col=k==='trust'?'#1F6F78':'#E07B1F';return `<div><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:13px"><b>${nm}</b><span><b class="j" style="font-size:18px">${v}</b> <span style="font-weight:900;color:${d>0?col:d<0?'var(--red)':'var(--mute)'}">${d>0?'+'+d:d<0?d:'±0'}</span></span></div><div class="bar"><i style="width:${v}%;background:${col}"></i><u></u></div></div>`};
@@ -2475,18 +2475,25 @@ const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<1117
 const aff=n=>{st.aff=st.aff||{};return st.aff[n]==null?30:st.aff[n]};
 const alv=v=>ALV.filter(x=>v>=x[0]).pop();
 const giftCost=g=>Math.round(per()*g.m/10)*10;
-// 호감도는 오를수록 천천히 · 한 사람당 하루 최대 +10 (40 이상 +8, 70 이상 +5)
-const affCap=n=>{const a=aff(n);return a>=70?5:a>=40?8:10};
+// 호감도는 오를수록 천천히 · 한 사람당 하루 최대 +8 (40 이상 +6, 70 이상 +4)
+const affCap=n=>{const a=aff(n);return a>=70?4:a>=40?6:8};
 function affLeft(n){const t=today();if(!st.afd||st.afd.d!==t)st.afd={d:t,g:{}};return Math.max(0,affCap(n)-(st.afd.g[n]||0))}
-function affEff(n,d){if(d<=0)return d;const a=aff(n),m=a>=90?.2:a>=70?.35:a>=40?.6:1;return Math.min(affLeft(n),Math.max(1,Math.round(d*m)))}
+function affEff(n,d){if(d<=0)return d;const a=aff(n),m=a>=90?.15:a>=70?.3:a>=40?.5:1;return Math.min(affLeft(n),Math.max(1,Math.round(d*m)))}
 function addAff(n,d){st.ac=st.ac||{};st.ac[n]=today();if(d>0){d=affEff(n,d);st.afd.g[n]=(st.afd.g[n]||0)+d}const a=aff(n),b=Math.max(0,Math.min(100,a+d));st.aff[n]=b;if(b>a)mo().aff+=b-a;const up=PERKS.find(p=>a<p[0]&&b>=p[0]);if(up)logSp('💗',n+' 호감도 '+up[0]+' 돌파 · '+up[1]);if(up)setTimeout(()=>toast(jo(n,'과','와')+' '+{40:'친해졌어요',70:'든든한 사이가 됐어요',90:'찐친이 됐어요'}[up[0]]+'! 이제 「'+up[1]+'」 혜택이 켜져요'),900);return b-a}
 const dNum=s=>{const [y,m,d]=String(s).split('-').map(Number);return Math.round(new Date(y,m-1,d)/864e5)};
 const idleDays=n=>{st.ac=st.ac||{};const l=st.ac[n]||st.start||today();return Math.max(0,dNum(today())-dNum(l))};
 // 연락이 없으면 하루 −2 (하루는 봐줌), 처음 호감도 30 아래로는 안 떨어져요
 function decayAff(){if(!st.name)return 0;const t=today();if(!st.adDay){st.adDay=t;return 0}if(st.adDay===t)return 0;
-  const gap=Math.min(30,dNum(t)-dNum(st.adDay));let lost=0;st.aff=st.aff||{};
-  Object.keys(PROF).forEach(n=>{const v=aff(n);if(v<=30)return;const idle=idleDays(n),days=Math.min(gap,Math.max(0,idle-1));const nv=Math.max(30,v-2*days);if(nv<v){st.aff[n]=nv;lost+=v-nv}});
-  st.adDay=t;save();if(lost)setTimeout(()=>toast('며칠 연락이 없던 동료들의 호감도가 조금 떨어졌어요 (♥ −'+lost+')'),1500);return lost}
+  const gap=Math.min(30,dNum(t)-dNum(st.adDay));let lost=0;const why=[];st.aff=st.aff||{};const hit=(n,d,r)=>{if(!PROF[n])return;const v=aff(n),nv=Math.max(0,v-d);if(nv<v){st.aff[n]=nv;lost+=v-nv;why.push(r+' ('+n+' ♥−'+(v-nv)+')');logSp('💔',n+' 호감도 −'+(v-nv)+' · '+r)}};
+  // ① 연락 없음: 하루는 봐주고, 친할수록 더 서운해해요 (30 아래로는 안 떨어짐)
+  let idleL=0;Object.keys(PROF).forEach(n=>{const v=aff(n);if(v<=30)return;const idle=idleDays(n),days=Math.min(gap,Math.max(0,idle-1));if(!days)return;const per=v>=70?4:v>=40?3:2,nv=Math.max(30,v-per*days);if(nv<v){st.aff[n]=nv;lost+=v-nv;idleL+=v-nv}});if(idleL)why.push('연락 없음 (♥−'+idleL+')');
+  // ② 결근: 출근 도장을 안 찍은 날마다 팀장 −3
+  const al=st.att&&st.att.last;if(al){const miss=Math.min(3,Math.max(0,dNum(t)-1-dNum(al)));if(miss)hit('박팀장',3*miss,'출근 도장 '+miss+'일 빠짐')}
+  // ③ 어제 출근은 했는데 퀘스트를 안 끝냄: 팀장 −2
+  if(st.qPrev&&dNum(t)-dNum(st.qPrev.day)===1&&!st.qPrev.claimed&&st.qPrev.scenes>0)hit('박팀장',2,'어제 업무 마무리 안 함');
+  // ④ 편애: 같은 사람에게만 3일 연속 선물하면 나머지 팀원이 수군거려요
+  if(st.gp&&st.gp.k>=3&&dNum(t)-dNum(st.gp.last)<=1){['김대리','오사원','이주임','정인턴'].filter(n=>n!==st.gp.n&&aff(n)>40).forEach(n=>hit(n,2,st.gp.n+'만 챙긴다고 서운함'));st.gp.k=0}
+  st.qPrev=null;st.adDay=t;save();if(lost)setTimeout(()=>toast('💔 호감도가 떨어졌어요 · '+why.slice(0,2).join(' · ')+(why.length>2?' 외 '+(why.length-2)+'건':'')),1500);return lost}
 function heartBar(v){return `<div class="hb" aria-hidden="true"><i style="width:${v}%"></i>${[40,70,90].map(x=>`<u style="left:${x}%"></u>`).join('')}</div>`}
 let tmMode='mates';
 function renderTeam(){if(tmMode==='league'&&!unl('league'))tmMode='mates';const seg=`<div class="seg">${[['mates','동료'],['league',unl('league')?'동기 리그':'🔒 동기 리그']].map(([k,n])=>`<button aria-pressed="${k===tmMode}" data-m="${k}">${n}</button>`).join('')}</div>`;
@@ -2502,7 +2509,7 @@ function renderTeamMates(){decayAff();const L=Object.keys(PROF);
   <div class="tmg">${L.map(n=>{const p=PPL[n],v=aff(n),lv=alv(v),fav=GIFT2.find(g=>g.id===PROF[n].fav);return `<button class="card pc" data-n="${n}" aria-label="${n} 프로필, 호감도 ${v}">
     <span class="bd" style="background:${p.sh}"></span><span class="av">${portrait(p.sh,p.hr,v>=70?'open':v>=40?'smile':'meh')}</span>
     <span class="nm">${n}</span><span style="font-size:12px;color:var(--mute);margin-top:-4px">${esc(p.t)}</span>
-    <span class="lv" style="background:${lv[2]}">${lv[1]} · ${v}</span>${heartBar(v)}${v>30&&idleDays(n)>=2?`<span style="font-size:11px;font-weight:800;color:var(--red)">${idleDays(n)}일째 연락 없음 · 하루 ♥−2</span>`:''}
+    <span class="lv" style="background:${lv[2]}">${lv[1]} · ${v}</span>${heartBar(v)}${v>30&&idleDays(n)>=2?`<span style="font-size:11px;font-weight:800;color:var(--red)">${idleDays(n)}일째 연락 없음 · 하루 ♥−${v>=70?4:v>=40?3:2}</span>`:''}
     <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--mute)"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">${fav.ic}</svg>${fav.n} 좋아해요</span></button>`}).join('')}</div>`;
   $('tmBody').querySelectorAll('.pc').forEach(b=>b.onclick=()=>openMate(b.dataset.n))}
 function openMate(n){const p=PPL[n],v=aff(n),lv=alv(v),pr=PROF[n],el=$('mtBody');st.gd=st.gd||{};const t=today();
@@ -2511,7 +2518,7 @@ function openMate(n){const p=PPL[n],v=aff(n),lv=alv(v),pr=PROF[n],el=$('mtBody')
    <div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><h2 class="j" style="margin:0;font-size:26px">${n}</h2><span class="chip" style="font-size:12px">${esc(p.t)}</span></div>
    <p style="margin:4px 0 0;font-size:14px;line-height:1.45">${pr.bio}</p></div></div>
   <div class="card" style="padding:12px 14px;border-radius:16px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">호감도</b><span><span class="lv" style="font-size:12px;font-weight:800;padding:2px 8px;border-radius:8px;border:1.5px solid var(--ink);background:${lv[2]}">${lv[1]}</span> <b class="j" style="font-size:24px">${v}</b><span style="color:var(--mute);font-size:13px"> / 100</span></span></div>${heartBar(v)}
-   ${v>30?`<div style="font-size:12px;color:${idleDays(n)>=2?'var(--red)':'var(--mute)'}">${idleDays(n)>=2?idleDays(n)+'일째 연락이 없어서 하루에 ♥2씩 떨어지고 있어요.':'답장이나 선물이 없는 날이 이틀째부터 하루에 ♥2씩 떨어져요.'} (30 아래로는 안 떨어져요)</div>`:''}
+   ${v>30?`<div style="font-size:12px;color:${idleDays(n)>=2?'var(--red)':'var(--mute)'}">${idleDays(n)>=2?idleDays(n)+'일째 연락이 없어서 하루에 ♥'+(v>=70?4:v>=40?3:2)+'씩 떨어지고 있어요.':'답장이나 선물이 없는 날이 이틀째부터 하루에 ♥2씩 떨어져요.'} (30 아래로는 안 떨어져요)</div>`:''}
    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mute)"><span>서먹</span><span style="margin-left:22%">40 친해요</span><span>70 든든</span><span>90 찐친</span></div></div>
   <div class="card" style="padding:2px 14px;border-radius:16px">${PERKS.map(k=>{const on=v>=k[0];return `<div class="pk${on?'':' off'}"><span class="ic" style="background:${on?k[3]:'#F3EEE5'}">${on?'✓':k[0]}</span><div style="flex:1"><b style="font-size:14px">${k[1]}</b> <span style="font-size:11px;color:var(--mute)">${on?'켜짐':'호감도 '+k[0]+'부터'}</span><div style="font-size:13px;color:var(--mute)">${k[2]}</div></div></div>`}).join('')}</div>
   <div><b style="font-size:15px">선물하기</b> <span style="font-size:12px;color:var(--mute)">· 한 사람에게 하루 한 번 · 좋아하는 선물은 2배 · 친할수록 잘 안 올라요</span></div>
@@ -2519,7 +2526,7 @@ function openMate(n){const p=PPL[n],v=aff(n),lv=alv(v),pr=PROF[n],el=$('mtBody')
   <button class="sb" id="mtX">닫기</button>`;
   $('mtX').onclick=()=>$('oMate').classList.remove('on');
   el.querySelectorAll('.gfb button').forEach(b=>b.onclick=()=>{const g=GIFT2.find(x=>x.id===b.dataset.g),c=giftCost(g);if(st.coins<c){toast('코인이 '+fmt(c-st.coins)+' 모자라요');return}
-    if(!affLeft(n)){toast('오늘은 '+n+'의 호감도를 충분히 올렸어요 · 내일 다시 와요');return}ask('🎁',n+'에게 '+g.n+' 선물할까요?','호감도 +'+affEff(n,pr.fav===g.id?g.a*2:g.a)+(pr.fav===g.id?' (최애 선물!)':''),'선물하기',()=>{st.coins-=c;st.gd[n+'|'+g.id]=t;const d=addAff(n,pr.fav===g.id?g.a*2:g.a);giftReply(n,g.id);save();renderHud();
+    if(!affLeft(n)){toast('오늘은 '+n+'의 호감도를 충분히 올렸어요 · 내일 다시 와요');return}st.gh=st.gh||{};const H=st.gh[n]||[],rp=H.length>=2&&H.slice(-2).every(x=>x===g.id)?2:H.length&&H[H.length-1]===g.id?1:0,base=(pr.fav===g.id?g.a*2:g.a),amt=rp===2?0:rp===1?Math.max(1,Math.floor(base/2)):base;ask('🎁',n+'에게 '+g.n+' 선물할까요?',rp===2?'⚠️ 세 번 연속 같은 선물이에요 · 호감도 −2':'호감도 +'+affEff(n,amt)+(rp===1?' (같은 선물 또… 효과 절반)':pr.fav===g.id?' (최애 선물!)':''),'선물하기',()=>{st.coins-=c;st.gd[n+'|'+g.id]=t;H.push(g.id);st.gh[n]=H.slice(-3);if(!st.gp||st.gp.n!==n){st.gp={n,k:1,last:t}}else if(st.gp.last!==t){st.gp.k=dNum(t)-dNum(st.gp.last)===1?st.gp.k+1:1;st.gp.last=t}const d=rp===2?addAff(n,-2):addAff(n,amt);if(rp===2){save();renderHud();toast(n+': '+pick(['또요…? 이제 좀 질려요','저 이거 어제도 받았는데요…'])+' (호감도 '+d+')');openMate(n);renderTeam();return}giftReply(n,g.id);save();renderHud();
     toast(n+': '+pick(pr.fav===g.id?['헉, 제가 제일 좋아하는 거예요! 고마워요!','어떻게 알았어요? 최고예요!']:['고마워요, 잘 먹을게요!','어머, 고마워요 ㅎㅎ'])+' (호감도 +'+d+')');openMate(n);renderTeam()},cCoin(c))});
   $('oMate').classList.add('on')}
 $('oMate').onclick=e=>{if(e.target.id==='oMate')$('oMate').classList.remove('on')};
@@ -4515,7 +4522,7 @@ function lgMyRank(){if(!unl('league'))return 0;lgWeek();const L=st.lg,b=lgBots(L
 function lgMini(){if(!unl('league'))return'';return `<button class="lgMini" data-golg="1">${SVI('cup',22)}<b>${RANKS[st.rank]} 동기 리그</b><em>${lgMyRank()}위</em><i>›</i></button>`}
 function lgRankUp(r0){if(!r0)return'';const r1=lgMyRank();return `<button class="lgMini" data-golg="1">${SVI('cup',22)}<b>${RANKS[st.rank]} 동기 리그</b><em>${r1}위${r1<r0?` <small>▲${r0-r1}</small>`:''}</em><i>›</i></button>`}
 const INFO={
- team:()=>[SVI('heart',30),'동료','호감도',`<div class="card setc"><div class="row"><span>좋은 답장 · 선물</span><b>♥ 올라요</b></div><div class="row"><span>연락 없음</span><b>하루 ♥−2</b></div>${PERKS.map(p=>`<div class="row"><span><b class="chip" style="font-size:12px;background:${p[3]}">${p[0]}+ ${p[1]}</b></span><b style="font-weight:600;font-size:13px;max-width:62%">${p[2]}</b></div>`).join('')}</div>`],
+ team:()=>[SVI('heart',30),'동료','호감도',`<div class="card setc"><div class="row"><span>좋은 답장 · 선물</span><b>♥ 올라요</b></div><div class="row"><span>연락 없음</span><b>하루 ♥−2~4</b></div><div class="row"><span>틀린 선택</span><b>♥−4 · 위험 −8</b></div><div class="row"><span>결근 · 업무 미완료</span><b>박팀장 ♥−3 · −2</b></div><div class="row"><span>같은 선물 반복</span><b>2번째 절반 · 3번째 ♥−2</b></div><div class="row"><span>한 사람만 3일 연속 선물</span><b>다른 팀원 ♥−2</b></div><div class="row"><span>하루 최대</span><b>+8 (40↑ +6 · 70↑ +4)</b></div>${PERKS.map(p=>`<div class="row"><span><b class="chip" style="font-size:12px;background:${p[3]}">${p[0]}+ ${p[1]}</b></span><b style="font-weight:600;font-size:13px;max-width:62%">${p[2]}</b></div>`).join('')}</div>`],
  league:()=>[SVI('cup',30),'동기 리그','같은 직급끼리 · 한국시간 월~일',`<div class="card setc"><b>점수</b>${[['최선의 답','+30'],['괜찮은 답','+15'],['출근 도장','+20'],['공부 정답','+10'],['미니게임','점수 ÷ 10']].map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div><div class="card setc"><b>주간 보상 · 황금 도장</b>${[['1위','6개'],['2~5위','4개'],['6~15위','2개'],['그 아래','1개']].map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div><div class="card setc"><div class="row"><span>상대</span><b>나와 같은 직급 동기 30명</b></div><div class="row"><span>승진하면</span><b>새 직급 리그로 이동</b></div></div>`],
  doc:()=>[SVI('folder',30),boxNm(),dgT()+'초 · 하루 무료 3판',`<div class="card setc"><b>방법</b><div class="row"><span>맞는 서류</span><b style="color:var(--teal)">${dgA()}</b></div><div class="row"><span>이상한 서류</span><b style="color:var(--red)">${dgR()}</b></div>${dgLv().hold?`<div class="row"><span>자료가 덜 옴</span><b>${dgH()}</b></div>`:''}<div class="row"><span>리그 점수</span><b>판 점수 ÷ 10</b></div></div><div class="card setc"><b>확인할 것</b>${dgRules().map(r=>`<div class="row"><span style="color:var(--ink)">${r}</span></div>`).join('')}</div>${dgStepHTML()}`],
  quest:()=>{const ob=qObj(),w=wkKey(),W=st.wq&&st.wq.w===w?st.wq:{n:0,got:0};return[SVI('chat',30),'오늘의 퀘스트','메신저 장면 7개 · 체력 1칸',`<div class="card setc"><b>오늘 목표</b>${ob.map(o=>`<div class="row"><span>${o[0]}</span><b style="color:${o[1]>=o[2]?'var(--teal)':'var(--ink)'}">${Math.min(o[1],o[2])} / ${o[2]}</b></div>`).join('')}</div><div class="card setc"><b>보상</b><div class="row"><span>목표 완료</span><b>${fmt(qReward())} 코인</b></div><div class="row"><span>장면마다</span><b>코인 · 동료 호감도</b></div><div class="row"><span>이번 주 5일 완료</span><b>황금 도장 2개 ${W.got?'✓':'('+Math.min(5,W.n)+'/5)'}</b></div></div><div class="card setc"><div class="row"><span>? 칸</span><b>돌발 실무 질문 (엑셀·한글·PC)</b></div><div class="row"><span>초기화</span><b>매일 자정</b></div></div>`]},
@@ -4573,7 +4580,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261207223326';
+const BUILD='20261208000120';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -4652,8 +4659,8 @@ function wxToday(d){const k=d||today(),[y,m,dd]=k.split('-').map(Number);let h=2
  return r<.45?'sun':r<.7?'cloud':r<.9?'rain':win?'snow':'sun'}
 const WX={sun:['☀️','맑음','출근하기 딱 좋은 날','💰','coin'],cloud:['☁️','흐림','눈치가 필요한 날','👓','glass'],rain:['🌧️','비','따뜻한 게 당기는 날','🍫','choco'],snow:['❄️','눈','첫눈 오면 뽑기 한 판','🎟️','ticket']};
 function winRect(SK,top){if(SK===1){const Y=-top+28;return[190,Y,158,120-Y]}if(SK===2){const Y=-top+28;return[186,Y,166,122-Y]}if(SK===3){const Y=-top+18;return[150,Y,208,126-Y]}return null}
-function moodOf(n){const v=aff(n),id=idleDays(n);return id>=3&&v>30?['😟','#FF9C9C','bad']:v>=70?['😊','#FFD84D','good']:v>=40?['🙂','#9EE0C0','ok']:['😐','#BFE3F4','meh']}
-function moodPick(){const L=Object.keys(PROF).filter(n=>n!=='대표님'&&(n!=='최부장'||st.rank>=4));return L.map(n=>[n,moodOf(n)]).sort((a,b)=>({bad:0,meh:1,ok:2,good:3}[a[1][2]]-{bad:0,meh:1,ok:2,good:3}[b[1][2]])||idleDays(b[0])-idleDays(a[0])).slice(0,3)}
+function deskMood(n){const v=aff(n),id=idleDays(n);return id>=3&&v>30?['😟','#FF9C9C','bad']:v>=70?['😊','#FFD84D','good']:v>=40?['🙂','#9EE0C0','ok']:['😐','#BFE3F4','meh']}
+function moodPick(){const L=Object.keys(PROF).filter(n=>n!=='대표님'&&(n!=='최부장'||st.rank>=4));return L.map(n=>[n,deskMood(n)]).sort((a,b)=>({bad:0,meh:1,ok:2,good:3}[a[1][2]]-{bad:0,meh:1,ok:2,good:3}[b[1][2]])||idleDays(b[0])-idleDays(a[0])).slice(0,3)}
 function objHits(o,items,top,SK){let h='';const wr=winRect(SK,top);
  if(wr){const w=wxToday(),[x,y,ww,hh]=wr;h+=`<clipPath id="wxc"><rect x="${x}" y="${y}" width="${ww}" height="${hh}" rx="6"/></clipPath><g clip-path="url(#wxc)" pointer-events="none">`+(w==='cloud'?`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="#8A97A6" opacity=".28"/>`:w==='rain'?`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="#5D6B7A" opacity=".3"/><g class="wxR" stroke="#E9F4FF" stroke-width="1.6" stroke-linecap="round" opacity=".85">${Array.from({length:18},(_,i)=>`<path d="M${x+8+i*ww/18} ${y+((i*37)%hh)} l-4 10"/>`).join('')}</g>`:w==='snow'?`<g class="wxS" fill="#fff">${Array.from({length:22},(_,i)=>`<circle cx="${x+6+(i*53)%ww}" cy="${y+((i*29)%hh)}" r="${1.4+(i%3)*.6}"/>`).join('')}</g>`:'')+`</g>`;h+=HR('window',x,y,ww,hh,'창밖 날씨')}
  if(SK!==0)h+=`<g pointer-events="none"><rect x="4" y="42" width="11" height="17" rx="2" fill="#F7F5F0" stroke="#1E1B16" stroke-width="1.2"/><rect x="7.5" y="${ltNight()?51:45}" width="4" height="5" rx="1" fill="#1E1B16"/></g>`+HR('light',0,34,19,32,'조명 스위치');
@@ -4689,7 +4696,7 @@ function moodSheet(){decayAff();const P=moodPick(),bad=P.find(x=>x[1][2]==='bad'
  openX(`${shead('📌','팀원 기분 보드','포스트잇에 오늘 팀원들 기분이 붙어 있어요')}
  <div class="obPi">${P.map(([n,m],i)=>`<button class="obPn" data-n="${n}" style="background:${m[1]};transform:rotate(${[-2,2,-1][i]}deg)"><span class="e">${m[0]}</span><b>${n}</b><small>${moodLine(n,m)}</small><span class="obBar"><i style="width:${aff(n)}%"></i></span></button>`).join('')}</div>
  ${bad?`<div class="card" style="padding:4px 14px;border-radius:16px"><div class="row"><span>${bad[1][0]} ${bad[0]}이(가) 서운해해요</span><b style="color:var(--red)">${idleDays(bad[0])}일째 대화 없음</b></div><div class="row" style="border:0"><span>좋아하는 것</span><b>${GIFT2.find(g=>g.id===PROF[bad[0]].fav).n}</b></div></div><button class="pb" id="obGo">${bad[0]} 챙기러 가기</button>`:`<div class="card" style="padding:12px 14px;border-radius:16px;font-size:14px;text-align:center">오늘은 서운한 팀원이 없어요 👍</div>`}
- <small style="text-align:center;color:var(--mute);display:block">서운한 팀원이 있으면 책상 포스트잇이 빨갛게 바뀌어요</small>
+ <details class="obWhy"><summary>💔 호감도가 떨어지는 이유</summary><ul><li>연락 없음: 하루 넘게 안 챙기면 매일 −2~−4 (친할수록 더 서운해해요)</li><li>틀린 선택: 장면에서 아쉬운 답 −4, 위험한 답 −8</li><li>결근: 출근 도장 빠진 날마다 박팀장 −3</li><li>업무 미완료: 어제 퀘스트를 안 끝내면 박팀장 −2</li><li>같은 선물 반복: 두 번째는 효과 절반, 세 번째는 −2</li><li>편애: 한 사람만 3일 연속 선물하면 다른 팀원 −2</li></ul></details><small style="text-align:center;color:var(--mute);display:block">서운한 팀원이 있으면 책상 포스트잇이 빨갛게 바뀌어요</small>
  <button class="sb" id="obX">닫기</button>`,el=>{const go=n=>{closeX();setTimeout(()=>openMate(n),280)};el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>go(b.dataset.n));if($('obGo'))$('obGo').onclick=()=>go(bad[0]);$('obX').onclick=closeX})}
 // 모니터 메신저
 function msgSheet(){qReset();const ep=curEp(),s0=ep.s[0],who=s0[2],p=PPL[who],Q=qObj(),hh=new Date();let pj='';try{const P=pjInfo();if(pjOpen()&&P.cur){const d=pjDay();pj=`<div class="obBub"><span class="av" style="background:#BFE3F4">📁</span><div><small>프로젝트</small>${esc((PJS[P.cur.k]||{}).t||'진행 중 프로젝트')} · ${Math.min(7,d+1)}일차 / 7일</div></div>`}}catch(e){}
@@ -5250,5 +5257,5 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .wxR{animation:wxR .6s linear infinite}@keyframes wxR{to{transform:translate(-4px,10px)}}.wxS{animation:wxS 4s linear infinite}@keyframes wxS{to{transform:translateY(12px)}}</style><style>.eqBox{padding:10px 12px;border-radius:16px;margin-top:10px}.eqH{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.eqH b{font-size:15px}.eqH span{font-size:12px;color:var(--teal,#1F6F78);font-weight:700}
 .eqL{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.eqL::-webkit-scrollbar{display:none}
 .eqC{flex:none;width:66px;border:1.5px solid #1E1B16;border-radius:12px;background:#fff;padding:5px 3px 6px;text-align:center;display:flex;flex-direction:column;align-items:center}.eqC.g{background:#FFF4D6}.eqI{width:36px;height:36px}.eqI svg{width:100%;height:100%}.eqC b{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.eqC small{font-size:10px;color:var(--mute)}
-.eqE{font-size:13px;color:var(--mute);text-align:center;padding:8px}.eqX{font-size:12.5px;margin-top:6px;padding-top:6px;border-top:1px dashed #D9D1C3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style></body>
+.eqE{font-size:13px;color:var(--mute);text-align:center;padding:8px}.eqX{font-size:12.5px;margin-top:6px;padding-top:6px;border-top:1px dashed #D9D1C3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><style>.obWhy{background:#fff;border:2px solid #1E1B16;border-radius:14px;padding:10px 12px;font-size:13px}.obWhy summary{font-weight:800;cursor:pointer}.obWhy ul{margin:8px 0 0;padding-left:18px;line-height:1.6;color:#4a4438}</style></body>
 </html>
