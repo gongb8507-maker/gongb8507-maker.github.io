@@ -4309,7 +4309,7 @@ function capShow(R,ten,onDone){if(CAP)capEnd(true);
   const kn=$('cpKn'),ang=e=>{const b=kn.getBoundingClientRect();return Math.atan2(e.clientY-(b.top+b.height/2),e.clientX-(b.left+b.width/2))*180/Math.PI};
   kn.addEventListener('pointerdown',e=>{if(CAP.done||CAP.auto)return;e.preventDefault();try{kn.setPointerCapture(e.pointerId)}catch(_){}CAP.drag=true;CAP.prev=ang(e);CAP.mv=0;CAP.t0=performance.now();capHintOff()});
   kn.addEventListener('pointermove',e=>{if(!CAP||!CAP.drag||CAP.done)return;const a=ang(e);let d=a-CAP.prev;if(d>180)d-=360;if(d<-180)d+=360;CAP.prev=a;CAP.mv+=Math.abs(d);if(d>0)capTurn(Math.min(d,50))});
-  const up=()=>{if(!CAP||!CAP.drag)return;CAP.drag=false;if(!CAP.done&&CAP.mv<10&&performance.now()-CAP.t0<450)capAuto()};
+  const up=()=>{if(!CAP||!CAP.drag)return;CAP.drag=false;if(CAP.done&&fxOn('vib')&&!window.APP_HAPTIC&&!navigator.vibrate)iosTap();if(!CAP.done&&CAP.mv<10&&performance.now()-CAP.t0<450)capAuto()};
   kn.addEventListener('pointerup',up);kn.addEventListener('pointercancel',up);
   kn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();capHintOff();capAuto()}});
   $('cpSk').onclick=()=>capEnd();
