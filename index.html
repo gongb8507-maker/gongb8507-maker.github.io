@@ -2147,20 +2147,23 @@ function questHTML(where){qReset();const q=st.q,done=qDone(),ep=(cur==='sRes'&&M
   <ul class="qob">${ob.map(o=>{const ok=o[1]>=o[2];return `<li class="${ok?'ok':''}"><span class="bx">${ok?CK:''}</span><span class="tx">${o[0]}</span><span class="ct" style="color:${ok?'var(--teal)':'var(--ink)'}">${Math.min(o[1],o[2])} / ${o[2]}</span></li>`}).join('')}</ul>
   <div class="qrw"><span>보상</span><span class="rc"><span class="coin" style="width:18px;height:18px"></span>${fmt(qReward())}</span><span class="rc" style="padding-left:10px">장면마다 코인</span><span class="rc" style="padding-left:10px">동료 호감도</span></div>
   ${btn}</div>`}
-function renderQuest(){qReset();const ep=curEp(),sk=new Set([2,5]);let k=0;
-  const rows=[0,1,'sk',2,3,'sk',4].map(x=>{if(x==='sk'){const t=k++?'16:30':'11:30';return `<li style="display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)"><span class="j" style="width:48px;font-size:16px;color:var(--red)">${t}</span><span style="flex:none;width:34px;height:34px;border-radius:10px;border:1.5px dashed var(--red);display:grid;place-items:center;font-weight:900;color:var(--red)">?</span><span style="flex:1;font-size:14px;font-weight:700">돌발 실무 질문<span style="display:block;font-size:12px;color:var(--mute);font-weight:500">엑셀 · 한글 · PC 중 하나</span></span></li>`}
-    const s=Array.isArray(ep.s[x])?ep.s[x]:ep.s[x].g,p=PPL[s[2]];return `<li style="display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)"><span class="j" style="width:48px;font-size:16px">${s[0]}</span><span style="flex:none;width:34px;height:34px;border-radius:10px;border:1.5px solid var(--ink);background:var(--avbg);overflow:hidden">${portrait(p.sh,p.hr)}</span><span style="flex:1;font-size:14px;font-weight:700">${esc(s[2])}<span style="display:block;font-size:12px;color:var(--mute);font-weight:500">${esc(s[1])}${x===3&&st.plan.ep?' · 오전 선택에 따라 달라져요':''}</span></span></li>`}).join('');
-  const mm=mo(),E=evalOf(mm);
-  $('qtBody').innerHTML=`<h1 class="j" style="margin:0;font-size:30px;line-height:1.1">오늘의 퀘스트</h1>
-  ${scoutCard()}${secH('📋 매일 할 일','하루마다 새로 와요')}${attMini()}
-  <div class="card quest" id="qtCard"></div>
-  <div class="card" style="padding:8px 14px 4px;border-radius:18px"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0 2px"><b style="font-size:15px">오늘 일정</b><span style="font-size:12px;color:var(--mute)">메신저 장면 7개 · 체력 ${(enTick(),st.en)} / ${EN_MAX}</span></div><ul style="list-style:none;margin:0;padding:0">${rows}</ul></div>
-  ${unl('mail')?mailCard():lockCard('mail')}
-  ${secH('🎮 미니게임','하루 3판 무료')}${dgCard()}${unl('quiz')?qzCard():lockCard('quiz')}
-  ${secH('🏅 보상 · 평가')}${unl('pass')?psMini():lockCard('pass')}${unl('eval')?evalBtn(E):lockCard('eval')}`;
-  const el=$('qtCard');el.innerHTML=questHTML();bindQuest(el);
-  $('qtAtt').onclick=()=>attSheet();if($('qtPs'))$('qtPs').onclick=()=>psSheet();if($('qtEv'))$('qtEv').onclick=()=>evalSheet(false);if($('qtMail'))$('qtMail').onclick=()=>mailSheet();
-  $('qtDg').onclick=()=>{gmMode='doc';go('sGame')};if($('qtQz'))$('qtQz').onclick=()=>{gmMode='quiz';go('sGame')};if($('qtSc'))$('qtSc').onclick=scoutSheet;bindLocks($('qtBody'))}
+function renderQuest(){qReset();const ep=curEp(),q=st.q,mm=mo(),E=evalOf(mm),done=qDone();
+  const order=[0,1,'sk',2,3,'sk',4],nd=q.claimed?7:Math.min(7,q.scenes||0);
+  const dots=order.map((x,i)=>{const ok=i<nd,now=!q.claimed&&i===nd;if(x==='sk')return `<i class="qd ${ok?'ok':''} ${now?'now':''}"><span class="qq">?</span>${ok?'<b>'+CK+'</b>':''}</i>`;
+    const sc=Array.isArray(ep.s[x])?ep.s[x]:ep.s[x].g,p=PPL[sc[2]];return `<i class="qd ${ok?'ok':''} ${now?'now':''}"><span class="qa">${portrait(p.sh,p.hr,'smile')}</span>${ok?'<b>'+CK+'</b>':''}</i>`}).join('');
+  const tmp=document.createElement('div');tmp.innerHTML=questHTML();const btn=tmp.querySelector('[data-q]');btn&&btn.classList.add('qgo');
+  const ml=unl('mail')?mailVis().length:0,dgl=Math.max(0,3-dgInfo().n),qz=unl('quiz')?Math.max(0,3-qzInfo().n):0,pn=unl('pass')?(psChk(),psClaimable()):0;
+  const tile=(id,lock,icon,t,sub,n)=>lock?`<button class="card qt2 lk" data-lock="${lock}">${icon}<b>${t}</b><small>🔒 ${RANKS[(FEAT[lock]||[1])[0]]}부터</small></button>`:`<button class="card qt2" id="${id}">${n?`<em class="qtb">${n}</em>`:''}${icon}<b>${t}</b><small>${sub}</small></button>`;
+  const GR=E.G;
+  $('qtBody').innerHTML=`<h1 class="j" style="margin:0;font-size:30px;line-height:1.1">퀘스트</h1>${scoutCard()}
+  <div class="card qhero" id="qtCard"><div class="qhrow"><span class="qchip">${dayNum()}일차 · ${q.claimed?'완료!':untilMid()+' 남음'}</span><span class="qchip y"><span class="coin" style="width:15px;height:15px"></span>${fmt(qReward())}</span></div>
+   <h2 class="j">${ep.title}${IB('quest')}</h2><div class="qdots">${dots}</div>${btn?btn.outerHTML:''}</div>
+  <div class="qgrid">${tile('qtMail',unl('mail')?'':'mail',SVI('mail',30),'우편함',ml?'새 우편 '+ml:'새 우편 없음',ml)}${tile('qtDg',dgLv().open?'':'doc',SVI('folder',30),'서류 게임',dgl?'무료 '+dgl+'판':'도장 1개로 한 판','')}
+   ${tile('qtQz',unl('quiz')?'':'quiz',SVI('key',30),'단축키 퀴즈',qz?'무료 '+qz+'판':'도장 1개로 한 판','')}${tile('qtPs',unl('pass')?'':'pass',SVI('pass',30),'월간 패스','Lv.'+(unl('pass')?psLv():1)+(pn?' · 받기':''),pn)}</div>
+  ${unl('eval')?`<button class="card qline" id="qtEv">${SVI('eval',28)}<b>${new Date().getMonth()+1}월 인사평가</b><span class="qgr" style="color:${GR[2]};border-color:${GR[2]}">${GR[1]}</span><i>›</i></button>`:`<button class="card qline lk" data-lock="eval">${SVI('eval',28)}<b>인사평가</b><small>🔒 ${RANKS[FEAT.eval[0]]}부터</small></button>`}`;
+  bindQuest($('qtCard'));
+  if($('qtPs'))$('qtPs').onclick=()=>psSheet();if($('qtEv'))$('qtEv').onclick=()=>evalSheet(false);if($('qtMail'))$('qtMail').onclick=()=>mailSheet();
+  if($('qtDg'))$('qtDg').onclick=()=>{gmMode='doc';go('sGame')};if($('qtQz'))$('qtQz').onclick=()=>{gmMode='quiz';go('sGame')};if($('qtSc'))$('qtSc').onclick=scoutSheet;bindLocks($('qtBody'))}
 function bindQuest(el){el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const a=b.dataset.q;if(a==='claim'){if(st.q.claimed||!qDone())return;st.q.claimed=true;st.coins+=qReward();try{wqDone()}catch(e){}save();renderHud();toast('퀘스트 완료! +'+fmt(qReward())+'코인');checkPromo();if(cur==='sHome')renderHome();else if(cur==='sQuest')renderQuest();else if(cur==='sRes'){el.innerHTML=questHTML();bindQuest(el)}}else tryMission()})}
 
 function flyCoin(){if(cur!=='sHome'||document.hidden)return;const sc=$('hScene');const f=document.createElement('span');f.className='fly j';f.innerHTML='<span class="coin" style="width:18px;height:18px"></span>+'+f1(rate()*2);f.style.left=(36+Math.random()*14)+'%';f.style.top='40%';sc.appendChild(f);setTimeout(()=>f.remove(),2300)}
@@ -4434,6 +4437,7 @@ const INFO={
  team:()=>[SVI('heart',30),'동료','호감도',`<div class="card setc"><div class="row"><span>좋은 답장 · 선물</span><b>♥ 올라요</b></div><div class="row"><span>연락 없음</span><b>하루 ♥−2</b></div>${PERKS.map(p=>`<div class="row"><span><b class="chip" style="font-size:12px;background:${p[3]}">${p[0]}+ ${p[1]}</b></span><b style="font-weight:600;font-size:13px;max-width:62%">${p[2]}</b></div>`).join('')}</div>`],
  league:()=>[SVI('cup',30),'동기 리그','같은 직급끼리 · 한국시간 월~일',`<div class="card setc"><b>점수</b>${[['최선의 답','+30'],['괜찮은 답','+15'],['출근 도장','+20'],['공부 정답','+10'],['미니게임','점수 ÷ 10']].map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div><div class="card setc"><b>주간 보상 · 황금 도장</b>${[['1위','6개'],['2~5위','4개'],['6~15위','2개'],['그 아래','1개']].map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div><div class="card setc"><div class="row"><span>상대</span><b>나와 같은 직급 동기 30명</b></div><div class="row"><span>승진하면</span><b>새 직급 리그로 이동</b></div></div>`],
  doc:()=>[SVI('folder',30),boxNm(),dgT()+'초 · 하루 무료 3판',`<div class="card setc"><b>방법</b><div class="row"><span>맞는 서류</span><b style="color:var(--teal)">${dgA()}</b></div><div class="row"><span>이상한 서류</span><b style="color:var(--red)">${dgR()}</b></div>${dgLv().hold?`<div class="row"><span>자료가 덜 옴</span><b>${dgH()}</b></div>`:''}<div class="row"><span>리그 점수</span><b>판 점수 ÷ 10</b></div></div><div class="card setc"><b>확인할 것</b>${dgRules().map(r=>`<div class="row"><span style="color:var(--ink)">${r}</span></div>`).join('')}</div>${dgStepHTML()}`],
+ quest:()=>{const ob=qObj(),w=wkKey(),W=st.wq&&st.wq.w===w?st.wq:{n:0,got:0};return[SVI('chat',30),'오늘의 퀘스트','메신저 장면 7개 · 체력 1칸',`<div class="card setc"><b>오늘 목표</b>${ob.map(o=>`<div class="row"><span>${o[0]}</span><b style="color:${o[1]>=o[2]?'var(--teal)':'var(--ink)'}">${Math.min(o[1],o[2])} / ${o[2]}</b></div>`).join('')}</div><div class="card setc"><b>보상</b><div class="row"><span>목표 완료</span><b>${fmt(qReward())} 코인</b></div><div class="row"><span>장면마다</span><b>코인 · 동료 호감도</b></div><div class="row"><span>이번 주 5일 완료</span><b>황금 도장 2개 ${W.got?'✓':'('+Math.min(5,W.n)+'/5)'}</b></div></div><div class="card setc"><div class="row"><span>? 칸</span><b>돌발 실무 질문 (엑셀·한글·PC)</b></div><div class="row"><span>초기화</span><b>매일 자정</b></div></div>`]},
  quiz:()=>[SVI('key',30),'단축키 스피드 퀴즈','30초 · 하루 무료 3판',`<div class="card setc"><div class="row"><span>방법</span><b>기능에 맞는 단축키 고르기</b></div><div class="row"><span>연속 정답</span><b>점수 ×배</b></div><div class="row"><span>오답</span><b>−2초</b></div><div class="row"><span>리그 점수</span><b>판 점수 ÷ 10</b></div></div>`]};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-info],[data-golg]');if(!t)return;e.stopPropagation();e.preventDefault();if(t.dataset.golg){tmMode='league';go('sTeam');return}const x=INFO[t.dataset.info];if(!x)return;const[ic,ti,sub,body]=x();sfx&&sfx('tap');openX(`${shead(ic,ti,sub)}${body}<button class="pb" data-x style="margin-top:4px">확인</button>`,b=>{const k=b.querySelector('[data-x]');if(k)k.onclick=closeX})},true);
 
@@ -4446,6 +4450,9 @@ const SVI=(k,z)=>{z=z||22;const P={
  book:'<path d="M4 7c4-2 8-2 12 1v18c-4-3-8-3-12-1z" fill="#fff"/><path d="M28 7c-4-2-8-2-12 1v18c4-3 8-3 12-1z" fill="#2E7DD7"/>',
  pad:'<rect x="3" y="9" width="26" height="15" rx="7.5" fill="#8E6CD8"/><path d="M10 13v7M6.5 16.5h7" stroke="#fff" stroke-width="2.2"/><circle cx="21" cy="15" r="1.8" fill="#FFD84D"/><circle cx="24.5" cy="18.5" r="1.8" fill="#F06C8A"/>',
  folder:'<path d="M3 9a2 2 0 0 1 2-2h7l3 3h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#F5A623"/><path d="M3 14h26"/><rect x="11" y="16" width="10" height="5" rx="1" fill="#fff"/>',
+ mail:'<rect x="4" y="8" width="24" height="17" rx="2.5" fill="#fff"/><path d="M4.5 9.5L16 18l11.5-8.5" fill="#FFD84D"/>',
+ pass:'<path d="M7 4h18v24l-9-6-9 6z" fill="#1F6F78"/><path d="M12 12l3 3 5-6" stroke="#fff" stroke-width="2.2"/>',
+ eval:'<rect x="6" y="4" width="20" height="24" rx="2.5" fill="#fff"/><path d="M11 22v-4M16 22v-8M21 22v-11" stroke="#D2382D" stroke-width="2.4"/>',
  heart:'<path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z" fill="#F06C8A"/><path d="M9 11a3 3 0 0 1 3-2.5" fill="none" stroke="#fff" stroke-width="1.8"/>',
  key:'<rect x="3" y="7" width="26" height="18" rx="4" fill="#fff"/><path d="M3 21h26v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="#C9C2B6"/><path d="M10 12v3M16 12v3M22 12v3M10 18h12" stroke-width="2.2"/>'}[k]||'';
  return `<svg class="svi" width="${z}" height="${z}" viewBox="0 0 32 32" fill="none" stroke="#1E1B16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="flex:none">${P}</svg>`};
@@ -4869,5 +4876,18 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .lgCl.got .lgClI{animation:lgPop .5s cubic-bezier(.3,1.6,.5,1)}.lgFly{position:fixed;z-index:60;pointer-events:none;width:26px;height:26px}
 @keyframes lgWig{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-10deg)}82%{transform:rotate(9deg)}88%{transform:rotate(-6deg)}94%{transform:rotate(4deg)}}@keyframes lgPop{40%{transform:scale(1.35) rotate(-8deg)}}
 .lgPts span{gap:5px!important}.lgMini .svi{margin:-2px 0}</style>
+<style id="qtCss">.qhero{padding:16px;display:flex;flex-direction:column;gap:14px;border-radius:20px}.qhero h2{margin:0;font-size:25px;line-height:1.15;display:flex;align-items:center;gap:8px}
+.qhrow{display:flex;justify-content:space-between;align-items:center;gap:8px}.qchip{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1.5px solid var(--ink);border-radius:99px;padding:3px 11px;font-size:13px;font-weight:800;white-space:nowrap}.qchip.y{background:var(--yel);color:#1E1B16}
+.qdots{display:flex;justify-content:space-between;position:relative}.qdots:before{content:'';position:absolute;left:12px;right:12px;top:50%;border-top:2px dashed var(--line)}
+.qd{position:relative;font-style:normal;width:36px;height:36px;border-radius:50%;background:var(--card)}.qa{display:block;width:36px;height:36px;border-radius:50%;overflow:hidden;border:1.5px solid var(--ink);background:var(--avbg)}.qa svg{width:100%;height:100%;display:block}
+.qq{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1.5px dashed var(--red);color:var(--red);font-weight:900}
+.qd.ok .qa,.qd.ok .qq{opacity:.45}.qd b{position:absolute;right:-4px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--teal);border:1.5px solid #fff;display:grid;place-items:center;color:#fff}.qd b svg{width:11px;height:11px}
+.qd.now{transform:scale(1.14)}.qd.now .qa,.qd.now .qq{box-shadow:0 0 0 3px var(--yel),0 0 0 4.5px var(--ink)}
+.qhero .qgo{min-height:58px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qt2{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:13px 14px;border-radius:16px;font:inherit;color:var(--ink);text-align:left}.qt2 svg{margin-bottom:6px}.qt2 b{font-size:16px}.qt2 small{font-size:12.5px;color:var(--mute)}
+.qtb{position:absolute;top:-8px;right:-6px;font-style:normal;background:var(--red);color:#fff;border:2px solid var(--card);border-radius:11px;min-width:22px;height:22px;padding:0 6px;font-size:12px;font-weight:900;display:grid;place-items:center}
+.qt2.lk,.qline.lk{background:var(--dim);border-style:dashed;box-shadow:none;color:var(--mute)}.qt2.lk svg,.qline.lk svg{filter:grayscale(.8);opacity:.6}
+.qline{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;font:inherit;color:var(--ink);text-align:left}.qline b{flex:1;font-size:16px}.qline i{font-style:normal;color:var(--mute);font-size:20px}.qline small{font-size:12.5px}
+.qgr{width:32px;height:32px;border-radius:50%;border:2.2px solid;display:grid;place-items:center;font-weight:900;font-size:16px}</style>
 </body>
 </html>
