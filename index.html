@@ -2439,7 +2439,7 @@ let filt='전체';
 function renderShop(){fUse('shop','🪑 책상 아이템을 놓으면 1초 수익이 올라요 · 앱을 꺼 둬도 조금씩 쌓여요');$('sLeft').innerHTML='';$('sLeft').hidden=true;if(filt!=='내 모습'&&filt!=='스페셜')filt='전체';
   $('sF').className='seg shSeg';$('sF').removeAttribute('style');$('sF').innerHTML=[['전체','가구'],['내 모습','옷장'],['스페셜','스페셜']].map(([c,n])=>`<button aria-pressed="${c===filt}" data-c="${c}">${n}</button>`).join('');
   $('sF').querySelectorAll('button').forEach(b=>b.onclick=()=>{filt=b.dataset.c;renderShop()});
-  const pv=`<div class="card shDesk" aria-label="내 책상 미리보기">${scene({items:myItems(),window:st.rank>=2,seat:SEATK[st.rank],shirt:st.shirt,hair:meLook().hair,acc:meLook().acc,h:196,label:'내 책상'})}</div>`+eqHTML();
+  const pv=eqHTML();
   if(filt==='내 모습'){$('sList').innerHTML=lookHTML();bindLook($('sList'),renderShop);$('sList').insertAdjacentHTML('afterbegin','');return}
   const lockS=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
   if(filt==='스페셜'){$('sList').innerHTML=pv+`<div class="shg3">${GITEMS.map(i=>{const own=st.gi&&st.gi[i.id];return `<button class="card shc sp${own?' own':''}" ${own?'':`data-g="${i.id}"`}><span class="shi"><svg viewBox="0 0 60 60" aria-hidden="true">${GART2[i.id]}</svg></span><b>${i.n}</b><small>수익 +${Math.round(i.m*100)}%</small>${own?`<small class="shNow">지금 +${fr(EP.gold(i))}/초</small>`:''}${own?'<span class="shp own">설치됨 ✓</span>':`<span class="shp gd ${(st.gold||0)>=i.g?'ok':''}">${GI(16)}${i.g}</span>`}</button>`}).join('')}</div>`;
@@ -4433,12 +4433,12 @@ const CSN={
   const lf=a.createOscillator(),lg=a.createGain();lf.frequency.value=5.2;lg.gain.value=9;lf.connect(lg);lf.start(t);lf.stop(t+d+.05);
   [-11,-4,4,11].forEach(dt=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;lg.connect(o.detune);o.connect(m);o.start(t);o.stop(t+d+.05)})},
  bell(a,out,t,f,d,v){CSN.o(a,out,t,f,0,d,'sine',v);CSN.o(a,out,t,f*2.76,0,d*.5,'sine',v*.35);CSN.o(a,out,t,f*5.4,0,d*.25,'sine',v*.15)},
- limRise(a,out,t){const B=CSN.bus(a,out),G=a.createGain(),d=1.75;G.gain.value=1;G.connect(B);
+ limRise(a,out,t,o){const B=CSN.bus(a,out),G=a.createGain(),d=(o&&o.d)||1.75;G.gain.value=1;G.connect(B);
   let tt=0;while(tt<d-.04){const p=tt/d,v=.1+p*.32;CSN.o(a,G,t+tt,118,98,.32,'sine',v);CSN.o(a,G,t+tt,196,180,.12,'triangle',v*.25);CSN.nz(a,G,t+tt,.03,v*.5,'lowpass',900,.8);tt+=.2-.155*Math.pow(p,.7)}
   const sc=[262,294,330,392,440,523,587,659,784,880,1047,1175,1319,1568,1760,2093];sc.forEach((f,i)=>{const at=d*.15+i*(d*.8/sc.length),v=.05+i*.004;CSN.o(a,G,t+at,f,0,.5,'triangle',v);CSN.o(a,G,t+at,f*2,0,.25,'sine',v*.3)});
   CSN.nz(a,G,t,d,.22,'bandpass',1400,.5,'rev');CSN.nz(a,G,t+d-.6,.6,.45,'highpass',5000,.7,'rev');return G},
  limCrack(a,out,t){const B=CSN.bus(a,out);CSN.nz(a,B,t,.08,.45,'highpass',1500,.8);CSN.o(a,B,t,380,1500,.09,'sine',.38);CSN.bell(a,B,t+.04,2093,.6,.12);CSN.bell(a,B,t+.1,3136,.5,.07);CSN.o(a,B,t,70,40,.3,'sine',.5)},
- limWhoosh(a,out,t){const B=CSN.bus(a,out),d=.55,len=Math.floor(a.sampleRate*d),b=a.createBuffer(1,len,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<len;i++){const k=i/len;c[i]=(Math.random()*2-1)*Math.pow(k,1.5)}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.Q.value=1.6;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(7000,t+d);g.gain.value=.7;s.connect(f);f.connect(g);g.connect(B);s.start(t);
+ limWhoosh(a,out,t,o){const B=CSN.bus(a,out),d=(o&&o.d)||.55,len=Math.floor(a.sampleRate*d),b=a.createBuffer(1,len,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<len;i++){const k=i/len;c[i]=(Math.random()*2-1)*Math.pow(k,1.5)}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.Q.value=1.6;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(7000,t+d);g.gain.value=.7;s.connect(f);f.connect(g);g.connect(B);s.start(t);
   CSN.o(a,B,t,110,880,d,'sawtooth',.06);CSN.nz(a,B,t,d,.55,'highpass',4500,.7,'rev')},
  limBoom(a,out,t){const B=CSN.bus(a,out);
   CSN.o(a,B,t,110,32,1.4,'sine',1);CSN.o(a,B,t,62,30,1.8,'sine',.8);CSN.nz(a,B,t,.5,1,'lowpass',500,.9);CSN.nz(a,B,t,3.2,.55,'highpass',5200,.6,1.4);CSN.nz(a,B,t,2.2,.3,'bandpass',8500,1,1.8);
@@ -4538,14 +4538,14 @@ function limStar(e,r,onClose,auto){const W=innerWidth,H=innerHeight,DPR=Math.min
  const CF=['#FFD84D','#fff','#FF8FAB','#9EE0C0','#D2382D','#B79CFF','#F5A623'];
  const conf=(c,t,t0)=>{const q=Rn(5);for(let i=0;i<70;i++){const a=q()*Math.PI*2,v=1.1*(180+q()*340),w=4+q()*7,h=3+q()*9,sp=(q()-.5)*14,dl=q()*.12,tt=t-t0-dl;if(tt<0)continue;const k=Math.min(tt,2.6),x=CX+Math.cos(a)*v*(1-Math.exp(-k*2.2))/2.2,y=CY-30+Math.sin(a)*v*(1-Math.exp(-k*2.2))/2.2+150*k*k,al=Cl(0,1,1-(tt-1.6));if(al<=0)continue;c.save();c.translate(x,y);c.rotate(sp*k);c.scale(1,Math.cos(k*(6+q()*6)));c.globalAlpha=al;c.fillStyle=CF[i%7];c.fillRect(-w/2,-h/2,w,h);c.restore()}c.globalAlpha=1};
  const path=k=>[Lr(W+10,CX,k)+Math.sin(k*Math.PI)*-W*.28,Lr(10,CY,k)];
- let t0=performance.now(),jump=0,fin=false,raf,riser=null;try{riser=capSnd('limRise')}catch(x){}let hit=false,popd=false,wsh=false,quiet=false;const dg=[0,0,0,0,0];
+ let t0=performance.now(),jump=0,fin=false,raf,riser=null;try{riser=capSnd('limRise',{d:2.62})}catch(x){}let hit=false,popd=false,wsh=false,quiet=false;const dg=[0,0,0,0,0];
  const close=()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);ov.classList.add('out');setTimeout(()=>ov.remove(),220);onClose&&onClose()};
- ok.onclick=ev=>{ev.stopPropagation();close()};ov.onclick=()=>{const t=(performance.now()-t0)/1000+jump;if(t<1.8){jump+=1.8-t;quiet=true;try{if(riser){const a=ac();riser.gain.setTargetAtTime(.0001,a.currentTime,.03)}}catch(x){}}};
- const fr=()=>{const t=(performance.now()-t0)/1000+jump;g.clearRect(0,0,W,H);f.clearRect(0,0,W,H);
+ ok.onclick=ev=>{ev.stopPropagation();close()};ov.onclick=()=>{const t=(performance.now()-t0)/1500+jump;if(t<1.8){jump+=1.8-t;quiet=true;try{if(riser){const a=ac();riser.gain.setTargetAtTime(.0001,a.currentTime,.03)}}catch(x){}}};
+ const fr=()=>{const t=(performance.now()-t0)/1500+jump;g.clearRect(0,0,W,H);f.clearRect(0,0,W,H);
   // ① 캡슐 흔들림은 기존 .chg 클래스가 맡고, 빛만 더해요
   if(t<1.0)glow(f,SX,SY,60+Pr(t,0,.95)*80,'rgba(255,216,77,.95)',Pr(t,0,.95)*.8);
   if(t>=.95&&!popd){popd=true;e.style.opacity=0;if(!quiet)try{capSnd('limCrack');capBuzz([60,40,120])}catch(x){}}
-  if(t>=1.2&&!wsh){wsh=true;if(!quiet)try{capSnd('limWhoosh');capBuzz([30,40,40,40,50,40,70])}catch(x){}}
+  if(t>=1.2&&!wsh){wsh=true;if(!quiet)try{capSnd('limWhoosh',{d:.82});capBuzz([30,40,40,40,50,40,70])}catch(x){}}
   if(t>=.95&&t<1.25){const k=inn(Pr(t,.95,1.2));for(let i=0;i<10;i++){const kk=inn(Pr(t-i*.02,.95,1.2));star4(f,SX,Lr(SY,-60,kk)+20,9-i*.7,'#FFE98A',.9-i*.08,0)}star4(f,SX,Lr(SY,-60,k),16,'#fff',1,t*6)}
   dimEl.style.opacity=t<1?0:.88*out(Pr(t,1,1.3));
   // ② 별똥별
@@ -4765,7 +4765,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261209005308';
+const BUILD='20261209005729';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
