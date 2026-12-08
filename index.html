@@ -4416,6 +4416,14 @@ const CSN={
   const ar=r==='lim'?[784,988,1175,1568,1976,2349]:r==='rare'?[1047,1319,1568,2093]:[1047,1568];ar.forEach((f,i)=>CSN.o(a,out,t+.06+i*.07,f,0,.45,'triangle',.16));
   if(r!=='n')[523,659,784].forEach(f=>CSN.o(a,out,t+.1,f*(r==='lim'?1:1.5),0,r==='lim'?1.4:.8,'triangle',.07));
   if(r==='lim')for(let i=0;i<14;i++)CSN.o(a,out,t+.25+i*.06,2400+Math.random()*2200,0,.18,'sine',.05)},
+ limCrack(a,out,t){CSN.n(a,out,t,.07,.9,'highpass',1500,.8);CSN.o(a,out,t,380,1500,.09,'sine',.38);CSN.o(a,out,t+.05,2093,0,.35,'triangle',.1);CSN.o(a,out,t+.1,2637,0,.3,'sine',.06)},
+ limWhoosh(a,out,t){const d=.6,len=Math.floor(a.sampleRate*d),b=a.createBuffer(1,len,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<len;i++){const k=i/len;c[i]=(Math.random()*2-1)*Math.sin(Math.PI*k)}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.Q.value=2.2;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(6000,t+d);g.gain.value=.55;s.connect(f);f.connect(g);g.connect(out);s.start(t);
+  [523,659,784,1047,1319,1568,2093].forEach((fq,i)=>CSN.o(a,out,t+i*.075,fq,0,.32,'triangle',.09+i*.008))},
+ limBoom(a,out,t){CSN.o(a,out,t,130,36,.8,'sine',.85);CSN.n(a,out,t,.45,.9,'lowpass',700,.9);CSN.n(a,out,t,.25,.5,'highpass',3000,.7);
+  [392,523,659,784,1047].forEach((fq,i)=>{CSN.o(a,out,t+.02,fq,0,1.9,'triangle',.1);CSN.o(a,out,t+.02,fq*1.003,0,1.9,'sine',.06)});
+  [2093,2637,3136].forEach((fq,i)=>CSN.o(a,out,t+.06+i*.05,fq,0,1.3,'sine',.07));
+  for(let i=0;i<18;i++)CSN.o(a,out,t+.22+i*.065,2600+Math.random()*2600,0,.2,'sine',.045)},
+ limDing(a,out,t,o){const f=[1319,1568,1760,2093,2637][o.i||0];CSN.o(a,out,t,f,0,.55,'triangle',.15);CSN.o(a,out,t,f*2,0,.3,'sine',.05)},
  popS(a,out,t,o){const r=o.r||'n';CSN.n(a,out,t,.05,.6,'highpass',1600,.8);CSN.o(a,out,t,460,1100,.06,'sine',.3);CSN.o(a,out,t+.04,r==='rare'?1568:1319,0,.25,'triangle',.12);if(r==='rare')CSN.o(a,out,t+.11,2093,0,.35,'triangle',.11)}
 };
 function capSnd(k,o){o=o||{};if(window.__capLog)window.__capLog.push({k,o,t:performance.now()});const a=ac();if(!a)return;try{CSN[k](a,a.destination,a.currentTime+.005,o)}catch(e){}}
@@ -4508,19 +4516,20 @@ function limStar(e,r,onClose,auto){const W=innerWidth,H=innerHeight,DPR=Math.min
  const CF=['#FFD84D','#fff','#FF8FAB','#9EE0C0','#D2382D','#B79CFF','#F5A623'];
  const conf=(c,t,t0)=>{const q=Rn(5);for(let i=0;i<70;i++){const a=q()*Math.PI*2,v=1.1*(180+q()*340),w=4+q()*7,h=3+q()*9,sp=(q()-.5)*14,dl=q()*.12,tt=t-t0-dl;if(tt<0)continue;const k=Math.min(tt,2.6),x=CX+Math.cos(a)*v*(1-Math.exp(-k*2.2))/2.2,y=CY-30+Math.sin(a)*v*(1-Math.exp(-k*2.2))/2.2+150*k*k,al=Cl(0,1,1-(tt-1.6));if(al<=0)continue;c.save();c.translate(x,y);c.rotate(sp*k);c.scale(1,Math.cos(k*(6+q()*6)));c.globalAlpha=al;c.fillStyle=CF[i%7];c.fillRect(-w/2,-h/2,w,h);c.restore()}c.globalAlpha=1};
  const path=k=>[Lr(W+10,CX,k)+Math.sin(k*Math.PI)*-W*.28,Lr(10,CY,k)];
- let t0=performance.now(),jump=0,fin=false,raf;try{capSnd('charge',{r:'lim'})}catch(x){}let hit=false,popd=false;
+ let t0=performance.now(),jump=0,fin=false,raf;try{capSnd('charge',{r:'lim'})}catch(x){}let hit=false,popd=false,wsh=false,quiet=false;const dg=[0,0,0,0,0];
  const close=()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);ov.classList.add('out');setTimeout(()=>ov.remove(),220);onClose&&onClose()};
- ok.onclick=ev=>{ev.stopPropagation();close()};ov.onclick=()=>{const t=(performance.now()-t0)/1000+jump;if(t<1.8)jump+=1.8-t};
+ ok.onclick=ev=>{ev.stopPropagation();close()};ov.onclick=()=>{const t=(performance.now()-t0)/1000+jump;if(t<1.8){jump+=1.8-t;quiet=true}};
  const fr=()=>{const t=(performance.now()-t0)/1000+jump;g.clearRect(0,0,W,H);f.clearRect(0,0,W,H);
   // ① 캡슐 흔들림은 기존 .chg 클래스가 맡고, 빛만 더해요
   if(t<1.0)glow(f,SX,SY,60+Pr(t,0,.95)*80,'rgba(255,216,77,.95)',Pr(t,0,.95)*.8);
-  if(t>=.95&&!popd){popd=true;e.style.opacity=0;try{capSnd('pop',{r:'lim'});capBuzz([120,60,120])}catch(x){}}
+  if(t>=.95&&!popd){popd=true;e.style.opacity=0;if(!quiet)try{capSnd('limCrack');capBuzz([60,40,120])}catch(x){}}
+  if(t>=1.2&&!wsh){wsh=true;if(!quiet)try{capSnd('limWhoosh');capBuzz([30,40,40,40,50,40,70])}catch(x){}}
   if(t>=.95&&t<1.25){const k=inn(Pr(t,.95,1.2));for(let i=0;i<10;i++){const kk=inn(Pr(t-i*.02,.95,1.2));star4(f,SX,Lr(SY,-60,kk)+20,9-i*.7,'#FFE98A',.9-i*.08,0)}star4(f,SX,Lr(SY,-60,k),16,'#fff',1,t*6)}
   dimEl.style.opacity=t<1?0:.88*out(Pr(t,1,1.3));
   // ② 별똥별
   if(t>=1.2&&t<1.8){const kk=sine(Pr(t,1.2,1.75));for(let i=30;i>=0;i--){const q=Math.max(0,kk-i*.012),[x,y]=path(q),w=(30-i)/30;glow(f,x,y,26*w+6,'rgba(255,214,90,.9)',w*.7);star4(f,x+(i%3-1)*6,y+(i%2?5:-5),3+w*4,'#fff',w*.8,i)}const [x,y]=path(kk);glow(f,x,y,70,'rgba(255,250,220,1)',1);star4(f,x,y,26,'#fff',1,t*8)}
   // ③ 충돌
-  if(t>=1.75){if(!hit){hit=true;try{sfx('win');capBuzz([160,60,160,60,360])}catch(x){}}const bb=Pr(t,1.75,2.25);glow(f,CX,CY,Math.max(W,H)*.45,'rgba(255,250,225,1)',1-Pr(t,1.75,2.0));star4(f,CX,CY,Lr(40,W*.85,out(bb)),'rgba(255,233,140,1)',(1-bb)*.9,bb*.6);ring(f,CX,CY,out(bb)*W*.8,8,'#FFE98A',1-bb);ring(f,CX,CY,out(Pr(t,1.85,2.35))*W*.8,3,'#fff',1-Pr(t,1.85,2.35));
+  if(t>=1.75){if(!hit){hit=true;try{capSnd('limBoom');capBuzz([220,60,120,60,420])}catch(x){}}const bb=Pr(t,1.75,2.25);glow(f,CX,CY,Math.max(W,H)*.45,'rgba(255,250,225,1)',1-Pr(t,1.75,2.0));star4(f,CX,CY,Lr(40,W*.85,out(bb)),'rgba(255,233,140,1)',(1-bb)*.9,bb*.6);ring(f,CX,CY,out(bb)*W*.8,8,'#FFE98A',1-bb);ring(f,CX,CY,out(Pr(t,1.85,2.35))*W*.8,3,'#fff',1-Pr(t,1.85,2.35));
    const q=t<2?Math.sin((t-1.75)*90)*8*(1-Pr(t,1.75,2)):0;ov.style.transform=`translate(${q}px,${q}px)`;
    rays(g,CX,CY,12,t*.2,Math.max(W,H)*.7,.11,'rgba(255,214,90,.45)',out(bb));rays(g,CX,CY,12,-t*.15+.26,Math.max(W,H)*.7,.05,'rgba(255,255,255,.35)',out(bb));glow(g,CX,CY,W*.6,'rgba(255,214,90,.8)',out(Pr(t,1.85,2.3))*.8);
    const q2=Rn(31);for(let i=0;i<30;i++){const a=q2()*Math.PI*2,d=out(bb)*(120+q2()*180),al=1-Pr(t,2+q2()*.3,2.6);star4(g,CX+Math.cos(a)*d,CY+Math.sin(a)*d,4+q2()*6,'#FFE98A',al,a)}
@@ -4528,7 +4537,7 @@ function limStar(e,r,onClose,auto){const W=innerWidth,H=innerHeight,DPR=Math.min
   // ④ 카드 + ★5
   const cp=Pr(t,1.85,2.3);card.style.opacity=t<1.85?0:out(Pr(t,1.85,2.05));card.style.transform=`translate(-50%,-50%) scale(${t<1.85?.2:Lr(.2,1,bk(cp))})`;card.style.top=CY+40+'px';
   chip.style.opacity=out(Pr(t,2.1,2.3));nm.style.opacity=out(Pr(t,2.15,2.4));sb.style.opacity=out(Pr(t,2.25,2.5));
-  stars.forEach((s,i)=>{const p=Pr(t,2.3+i*.12,2.5+i*.12);s.style.transform=`scale(${t<2.3+i*.12?0:bk(p)}) rotate(${(1-p)*-90}deg)`});
+  stars.forEach((s,i)=>{if(!dg[i]&&t>=2.38+i*.12){dg[i]=1;try{capSnd('limDing',{i});if(!i)capBuzz([40,80,40,80,40,80,40,80,120])}catch(x){}}const p=Pr(t,2.3+i*.12,2.5+i*.12);s.style.transform=`scale(${t<2.3+i*.12?0:bk(p)}) rotate(${(1-p)*-90}deg)`});
   const ob=Pr(t,2.8,3.15);ok.style.opacity=out(ob);ok.style.transform=`translateY(${(1-out(ob))*24}px)`;ok.style.pointerEvents=t>2.8?'auto':'none';
   if(auto&&t>4.6){close();return}
   raf=requestAnimationFrame(fr)};raf=requestAnimationFrame(fr)}
@@ -4734,7 +4743,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208224805';
+const BUILD='20261208225406';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
