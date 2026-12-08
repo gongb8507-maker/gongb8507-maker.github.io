@@ -4445,7 +4445,7 @@ const CSN={
   [261.6,329.6,392,523.3,659.3].forEach(f=>CSN.choir(a,B,t+.15,f,3.6,.05));[130.8,196].forEach(f=>CSN.choir(a,B,t+.15,f,3.6,.06));
   const T=t+.24;[[392,.13],[523.3,.13],[659.3,.13]].forEach(([f,d],i)=>{CSN.brass(a,B,T+i*.12,f,d+.08,.13);CSN.brass(a,B,T+i*.12,f/2,d+.08,.07)});
   CSN.brass(a,B,T+.36,784,1.7,.15);CSN.brass(a,B,T+.36,659.3,1.7,.09);CSN.brass(a,B,T+.36,523.3,1.7,.09);CSN.brass(a,B,T+.36,261.6,1.7,.09);
-  CSN.o(a,B,T+.36,98,45,.9,'sine',.7);CSN.nz(a,B,T+.36,2.4,.35,'highpass',6000,.6,1.6);
+  
   for(let i=0;i<22;i++)CSN.bell(a,B,t+.3+i*.09+Math.random()*.04,[2093,2349,2637,3136,3520,4186][Math.floor(Math.random()*6)],.5,.035)},
  limDing(a,out,t,o){const B=CSN.bus(a,out),i=o.i||0,f=[1047,1319,1568,2093,2637][i];CSN.bell(a,B,t,f,1.1,.16);CSN.bell(a,B,t,f*1.5,.7,.05);if(i===4){CSN.bell(a,B,t+.08,3136,1.6,.1);CSN.choir(a,B,t,1047,1.6,.03)}},
  popS(a,out,t,o){const r=o.r||'n';CSN.n(a,out,t,.05,.6,'highpass',1600,.8);CSN.o(a,out,t,460,1100,.06,'sine',.3);CSN.o(a,out,t+.04,r==='rare'?1568:1319,0,.25,'triangle',.12);if(r==='rare')CSN.o(a,out,t+.11,2093,0,.35,'triangle',.11)}
@@ -4767,7 +4767,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208230624';
+const BUILD='20261208231618';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
