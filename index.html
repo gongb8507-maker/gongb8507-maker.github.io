@@ -4419,16 +4419,38 @@ const CSN={
   if(r!=='n')[523,659,784].forEach(f=>CSN.o(a,out,t+.1,f*(r==='lim'?1:1.5),0,r==='lim'?1.4:.8,'triangle',.07));
   if(r==='lim')for(let i=0;i<14;i++)CSN.o(a,out,t+.25+i*.06,2400+Math.random()*2200,0,.18,'sine',.05)},
  limCrack(a,out,t){CSN.n(a,out,t,.07,.9,'highpass',1500,.8);CSN.o(a,out,t,380,1500,.09,'sine',.38);CSN.o(a,out,t+.05,2093,0,.35,'triangle',.1);CSN.o(a,out,t+.1,2637,0,.3,'sine',.06)},
- limWhoosh(a,out,t){const d=.6,len=Math.floor(a.sampleRate*d),b=a.createBuffer(1,len,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<len;i++){const k=i/len;c[i]=(Math.random()*2-1)*Math.sin(Math.PI*k)}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.Q.value=2.2;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(6000,t+d);g.gain.value=.55;s.connect(f);f.connect(g);g.connect(out);s.start(t);
-  [523,659,784,1047,1319,1568,2093].forEach((fq,i)=>CSN.o(a,out,t+i*.075,fq,0,.32,'triangle',.09+i*.008))},
- limBoom(a,out,t){CSN.o(a,out,t,130,36,.8,'sine',.85);CSN.n(a,out,t,.45,.9,'lowpass',700,.9);CSN.n(a,out,t,.25,.5,'highpass',3000,.7);
-  [392,523,659,784,1047].forEach((fq,i)=>{CSN.o(a,out,t+.02,fq,0,1.9,'triangle',.1);CSN.o(a,out,t+.02,fq*1.003,0,1.9,'sine',.06)});
-  [2093,2637,3136].forEach((fq,i)=>CSN.o(a,out,t+.06+i*.05,fq,0,1.3,'sine',.07));
-  for(let i=0;i<18;i++)CSN.o(a,out,t+.22+i*.065,2600+Math.random()*2600,0,.2,'sine',.045)},
- limDing(a,out,t,o){const f=[1319,1568,1760,2093,2637][o.i||0];CSN.o(a,out,t,f,0,.55,'triangle',.15);CSN.o(a,out,t,f*2,0,.3,'sine',.05)},
+ bus(a,out){if(out._lb)return out._lb;const cp=a.createDynamicsCompressor();cp.threshold.value=-14;cp.knee.value=10;cp.ratio.value=5;cp.attack.value=.004;cp.release.value=.25;cp.connect(out);
+  const B=a.createGain();B.gain.value=.9;B.connect(cp);const L=Math.floor(a.sampleRate*3.2),ib=a.createBuffer(2,L,a.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}
+  const cv=a.createConvolver();cv.buffer=ib;const sd=a.createGain();sd.gain.value=.42;B.connect(sd);sd.connect(cv);cv.connect(cp);out._lb=B;return B},
+ nz(a,out,t,d,v,ft,fq,q,shape){const len=Math.max(1,Math.floor(a.sampleRate*d)),b=a.createBuffer(1,len,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<len;i++){const k=i/len;c[i]=(Math.random()*2-1)*(shape==='rev'?Math.pow(k,3):Math.pow(1-k,shape||2))}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type=ft;f.frequency.value=fq;f.Q.value=q||.7;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(out);s.start(t)},
+ brass(a,out,t,f,d,v){const g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=1.2;lp.frequency.setValueAtTime(f*1.2,t);lp.frequency.exponentialRampToValueAtTime(f*7,t+.07);lp.frequency.exponentialRampToValueAtTime(f*3.2,t+.35);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.05);g.gain.exponentialRampToValueAtTime(v*.65,t+.3);g.gain.setValueAtTime(v*.65,t+Math.max(.31,d-.25));g.gain.exponentialRampToValueAtTime(.0001,t+d);lp.connect(g);g.connect(out);
+  [-7,0,7].forEach(dt=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;o.connect(lp);o.start(t);o.stop(t+d+.05)})},
+ choir(a,out,t,f,d,v){const g=a.createGain(),m=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.7);g.gain.setValueAtTime(v,t+d-.9);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  [[700,5,1],[1150,6,.7],[2600,8,.25]].forEach(([fq,q,gv])=>{const b=a.createBiquadFilter(),bg=a.createGain();b.type='bandpass';b.frequency.value=fq;b.Q.value=q;bg.gain.value=gv;m.connect(b);b.connect(bg);bg.connect(g)});g.connect(out);
+  const lf=a.createOscillator(),lg=a.createGain();lf.frequency.value=5.2;lg.gain.value=9;lf.connect(lg);lf.start(t);lf.stop(t+d+.05);
+  [-11,-4,4,11].forEach(dt=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;lg.connect(o.detune);o.connect(m);o.start(t);o.stop(t+d+.05)})},
+ bell(a,out,t,f,d,v){CSN.o(a,out,t,f,0,d,'sine',v);CSN.o(a,out,t,f*2.76,0,d*.5,'sine',v*.35);CSN.o(a,out,t,f*5.4,0,d*.25,'sine',v*.15)},
+ limRise(a,out,t){const B=CSN.bus(a,out),G=a.createGain(),d=1.75;G.gain.value=1;G.connect(B);
+  const g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(160,t);lp.frequency.exponentialRampToValueAtTime(2600,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.035,t+.25);g.gain.exponentialRampToValueAtTime(.17,t+d-.05);g.gain.exponentialRampToValueAtTime(.0001,t+d+.03);lp.connect(g);g.connect(G);
+  [[55,0],[55,9],[82.4,-6],[110,5]].forEach(([f,dt])=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2,t+d);o.detune.value=dt;o.connect(lp);o.start(t);o.stop(t+d+.05)});
+  const sc=[523,587,659,784,880,1047,1175,1319,1568,1760,2093,2349,2637,3136,3520];let tt=0,i=0;while(tt<d-.05){const p=tt/d;CSN.o(a,G,t+tt,sc[Math.min(sc.length-1,Math.floor(p*sc.length))]*(i%2?1:1.0),0,.18,'sine',.03+p*.06);tt+=.2-.16*p;i++}
+  CSN.nz(a,G,t+d-.6,.6,.5,'highpass',5000,.7,'rev');return G},
+ limCrack(a,out,t){const B=CSN.bus(a,out);CSN.nz(a,B,t,.08,.45,'highpass',1500,.8);CSN.o(a,B,t,380,1500,.09,'sine',.38);CSN.bell(a,B,t+.04,2093,.6,.12);CSN.bell(a,B,t+.1,3136,.5,.07);CSN.o(a,B,t,70,40,.3,'sine',.5)},
+ limWhoosh(a,out,t){const B=CSN.bus(a,out),d=.55,len=Math.floor(a.sampleRate*d),b=a.createBuffer(1,len,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<len;i++){const k=i/len;c[i]=(Math.random()*2-1)*Math.pow(k,1.5)}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.Q.value=1.6;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(7000,t+d);g.gain.value=.7;s.connect(f);f.connect(g);g.connect(B);s.start(t);
+  CSN.o(a,B,t,110,880,d,'sawtooth',.06);CSN.nz(a,B,t,d,.55,'highpass',4500,.7,'rev')},
+ limBoom(a,out,t){const B=CSN.bus(a,out);
+  CSN.o(a,B,t,110,32,1.4,'sine',1);CSN.o(a,B,t,62,30,1.8,'sine',.8);CSN.nz(a,B,t,.5,1,'lowpass',500,.9);CSN.nz(a,B,t,3.2,.55,'highpass',5200,.6,1.4);CSN.nz(a,B,t,2.2,.3,'bandpass',8500,1,1.8);
+  [65.4,130.8,196,261.6,329.6,392,523.3].forEach((f,i)=>CSN.brass(a,B,t,f,.9,i<2?.16:.1));
+  [261.6,329.6,392,523.3,659.3].forEach(f=>CSN.choir(a,B,t+.15,f,3.6,.05));[130.8,196].forEach(f=>CSN.choir(a,B,t+.15,f,3.6,.06));
+  const T=t+.24;[[392,.13],[523.3,.13],[659.3,.13]].forEach(([f,d],i)=>{CSN.brass(a,B,T+i*.12,f,d+.08,.13);CSN.brass(a,B,T+i*.12,f/2,d+.08,.07)});
+  CSN.brass(a,B,T+.36,784,1.7,.15);CSN.brass(a,B,T+.36,659.3,1.7,.09);CSN.brass(a,B,T+.36,523.3,1.7,.09);CSN.brass(a,B,T+.36,261.6,1.7,.09);
+  CSN.o(a,B,T+.36,98,45,.9,'sine',.7);CSN.nz(a,B,T+.36,2.4,.35,'highpass',6000,.6,1.6);
+  for(let i=0;i<22;i++)CSN.bell(a,B,t+.3+i*.09+Math.random()*.04,[2093,2349,2637,3136,3520,4186][Math.floor(Math.random()*6)],.5,.035)},
+ limDing(a,out,t,o){const B=CSN.bus(a,out),i=o.i||0,f=[1047,1319,1568,2093,2637][i];CSN.bell(a,B,t,f,1.1,.16);CSN.bell(a,B,t,f*1.5,.7,.05);if(i===4){CSN.bell(a,B,t+.08,3136,1.6,.1);CSN.choir(a,B,t,1047,1.6,.03)}},
  popS(a,out,t,o){const r=o.r||'n';CSN.n(a,out,t,.05,.6,'highpass',1600,.8);CSN.o(a,out,t,460,1100,.06,'sine',.3);CSN.o(a,out,t+.04,r==='rare'?1568:1319,0,.25,'triangle',.12);if(r==='rare')CSN.o(a,out,t+.11,2093,0,.35,'triangle',.11)}
 };
-function capSnd(k,o){o=o||{};if(window.__capLog)window.__capLog.push({k,o,t:performance.now()});const a=ac();if(!a)return;try{CSN[k](a,a.destination,a.currentTime+.005,o)}catch(e){}}
+function capSnd(k,o){o=o||{};if(window.__capLog)window.__capLog.push({k,o,t:performance.now()});const a=ac();if(!a)return;try{return CSN[k](a,a.destination,a.currentTime+.005,o)}catch(e){}}
 function capBuzz(p){if(!fxOn('vib'))return;hapT=0;const q=(Array.isArray(p)?p:[p]).map((v,k)=>k%2?Math.max(v,30):Math.min(Math.max(v,40),500));if(window.APP_HAPTIC){try{window.APP_HAPTIC(q)}catch(e){}return}try{if(navigator.vibrate&&navigator.vibrate(q))return}catch(e){}buzz(q)}
 // 화면
 function capKnobSVG(){return `<svg viewBox="0 0 130 130" aria-hidden="true"><defs><radialGradient id="cpKm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#D8D6DE"/><stop offset="1" stop-color="#8E8B99"/></radialGradient></defs>
@@ -4518,9 +4540,9 @@ function limStar(e,r,onClose,auto){const W=innerWidth,H=innerHeight,DPR=Math.min
  const CF=['#FFD84D','#fff','#FF8FAB','#9EE0C0','#D2382D','#B79CFF','#F5A623'];
  const conf=(c,t,t0)=>{const q=Rn(5);for(let i=0;i<70;i++){const a=q()*Math.PI*2,v=1.1*(180+q()*340),w=4+q()*7,h=3+q()*9,sp=(q()-.5)*14,dl=q()*.12,tt=t-t0-dl;if(tt<0)continue;const k=Math.min(tt,2.6),x=CX+Math.cos(a)*v*(1-Math.exp(-k*2.2))/2.2,y=CY-30+Math.sin(a)*v*(1-Math.exp(-k*2.2))/2.2+150*k*k,al=Cl(0,1,1-(tt-1.6));if(al<=0)continue;c.save();c.translate(x,y);c.rotate(sp*k);c.scale(1,Math.cos(k*(6+q()*6)));c.globalAlpha=al;c.fillStyle=CF[i%7];c.fillRect(-w/2,-h/2,w,h);c.restore()}c.globalAlpha=1};
  const path=k=>[Lr(W+10,CX,k)+Math.sin(k*Math.PI)*-W*.28,Lr(10,CY,k)];
- let t0=performance.now(),jump=0,fin=false,raf;try{capSnd('charge',{r:'lim'})}catch(x){}let hit=false,popd=false,wsh=false,quiet=false;const dg=[0,0,0,0,0];
+ let t0=performance.now(),jump=0,fin=false,raf,riser=null;try{riser=capSnd('limRise')}catch(x){}let hit=false,popd=false,wsh=false,quiet=false;const dg=[0,0,0,0,0];
  const close=()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);ov.classList.add('out');setTimeout(()=>ov.remove(),220);onClose&&onClose()};
- ok.onclick=ev=>{ev.stopPropagation();close()};ov.onclick=()=>{const t=(performance.now()-t0)/1000+jump;if(t<1.8){jump+=1.8-t;quiet=true}};
+ ok.onclick=ev=>{ev.stopPropagation();close()};ov.onclick=()=>{const t=(performance.now()-t0)/1000+jump;if(t<1.8){jump+=1.8-t;quiet=true;try{if(riser){const a=ac();riser.gain.setTargetAtTime(.0001,a.currentTime,.03)}}catch(x){}}};
  const fr=()=>{const t=(performance.now()-t0)/1000+jump;g.clearRect(0,0,W,H);f.clearRect(0,0,W,H);
   // ① 캡슐 흔들림은 기존 .chg 클래스가 맡고, 빛만 더해요
   if(t<1.0)glow(f,SX,SY,60+Pr(t,0,.95)*80,'rgba(255,216,77,.95)',Pr(t,0,.95)*.8);
@@ -4745,7 +4767,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208225900';
+const BUILD='20261208230624';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
