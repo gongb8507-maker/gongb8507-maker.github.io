@@ -44,7 +44,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .card{background:var(--card);border:1.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)}
 .pb{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;width:100%;border:1.5px solid var(--ink);border-radius:16px;background:var(--red);color:var(--onA);font-family:var(--font);font-size:22px;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
 .pb:active,.sb:active,.opt:active,.gift:active,.buy:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.pb:disabled{opacity:.45;cursor:default}
+.pb:disabled{opacity:1;cursor:default;background:#EDE6DA!important;color:var(--mute)!important;box-shadow:none!important;border-color:var(--line)!important;font-size:17px;min-height:52px}
 .sb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;width:100%;border:1.5px solid var(--ink);border-radius:16px;background:var(--card);font-family:var(--font);font-size:19px;box-shadow:0 3px 0 var(--ink)}
 .ib{display:grid;place-items:center;width:46px;height:46px;border:1.5px solid var(--ink);border-radius:14px;background:var(--card);box-shadow:0 3px 0 var(--ink);padding:0;flex:none}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700}
@@ -4648,7 +4648,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208195105';
+const BUILD='20261208195910';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -4793,7 +4793,7 @@ function plantSheet(){st.pl=st.pl||{last:'',n:0};const P=st.pl,t=today(),done=P.
  <div class="obBig">${cur>=6?'🌷':cur>=4?'🌼':cur>=2?'🪴':'🌱'}</div>
  <div class="obDots">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=cur?'on':''}">${i<=cur?'💧':i===7?'🌸':i}</i>`).join('')}</div>
  <div class="card" style="padding:4px 14px;border-radius:16px"><div class="row"><span>연속 물 주기</span><b>${cur}일째</b></div><div class="row"><span>물 주면</span><b>💰 +${fmt(rw)}</b></div><div class="row" style="border:0"><span>7일째</span><b>🌸 꽃 피고 도장 1개</b></div></div>
- <button class="pb" id="obW" style="background:#2E7DD7" ${done?'disabled':''}>${done?'오늘은 물을 줬어요 · 내일 또 와요':'💧 물 주기'}</button>
+ <button class="pb" id="obW" style="background:#2E7DD7" ${done?'disabled':''}>${done?'✓ 오늘 물 줬어요 · 내일 또 와요':'💧 물 주기'}</button>
  <small style="text-align:center;color:var(--mute);display:block">하루 빠뜨리면 1일째부터 다시 시작해요</small><button class="sb" id="obX">닫기</button>`,()=>{$('obX').onclick=closeX;if(!done)$('obW').onclick=()=>{P.n=(y?P.n:0)+1;P.last=t;st.coins+=rw;let m='💧 물을 줬어요 +'+fmt(rw);if(P.n>=7){st.gold=(st.gold||0)+1;P.n=0;P.bloom=t;m='🌸 꽃이 피었어요! 도장 +1 · 코인 +'+fmt(rw)}save();renderHud();renderHome();buzz(15);toast(m);plantSheet()}})}
 // 기록
 function recSheet(){const L=st.log||{},days=Object.values(L),reps=days.reduce((a,d)=>a+(d.r?d.r.length:0),0),earn=days.reduce((a,d)=>a+(d.r||[]).reduce((b,r)=>b+r.earn,0),0),att=Math.max(0,...days.map(d=>d.att||0)),best=Object.keys(PROF).sort((a,b)=>aff(b)-aff(a))[0],cs=CERTS.filter(c=>st.cert&&st.cert[c.id]),d0=st.start||today(),dn=dNum(today())-dNum(d0)+1;
