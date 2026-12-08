@@ -2076,11 +2076,11 @@ const HAT={
  shark:'<path d="M-21 -23 Q-22 -44 0 -44 Q22 -44 21 -23Z" fill="#7C93A8" stroke="#1E1B16" stroke-width="1.4"/><path d="M-21 -23 Q0 -29 21 -23" fill="#fff" stroke="#1E1B16" stroke-width="1.2"/><path d="M-19 -24 l3 4 l3 -4 l3 4 l3 -4 l3 4 l3 -4 l3 4 l3 -4 l3 4 l3 -4" fill="#fff" stroke="#1E1B16" stroke-width=".9" stroke-linejoin="round"/><path d="M-5 -43 L3 -60 Q9 -52 10 -42Z" fill="#6A8299" stroke="#1E1B16" stroke-width="1.4" stroke-linejoin="round"/><circle cx="-9" cy="-33" r="1.8" fill="#1E1B16"/><circle cx="9" cy="-33" r="1.8" fill="#1E1B16"/>',
  moon:'<path d="M-20 -24 Q0 -38 20 -24" fill="none" stroke="#2E3A6B" stroke-width="2.6"/><path d="M-2 -52 A11 11 0 1 0 9 -36 A8.5 8.5 0 1 1 -2 -52Z" fill="#FFD84D" stroke="#1E1B16" stroke-width="1.3"/><path d="M12 -50 l1.2 2.6 2.8 .3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#fff" stroke="#1E1B16" stroke-width=".8"/>',
  pumpkin:'<path d="M-22 -24 Q-26 -44 -10 -45 Q0 -50 10 -45 Q26 -44 22 -24Z" fill="#F5862C" stroke="#1E1B16" stroke-width="1.4"/><path d="M-8 -45 Q-12 -34 -9 -25 M8 -45 Q12 -34 9 -25 M0 -48 V-25" fill="none" stroke="#C45E12" stroke-width="1.4"/><path d="M0 -48 Q1 -55 5 -57" fill="none" stroke="#3C7A3B" stroke-width="3" stroke-linecap="round"/><path d="M3 -52 Q10 -56 12 -50 Q7 -48 3 -52Z" fill="#5DBB7C" stroke="#1E1B16" stroke-width=".9"/>'};
-function char(x,y,s,shirt,hair,mood,wave,acc){const [ac,hat,spi,gd]=String(acc||'none').split('|'),sp=SP[spi],fem=gd==='f';if(sp)shirt=sp.b;acc=ac;
+function char(x,y,s,shirt,hair,mood,wave,acc){const [ac,hat,spi,gd,hs]=String(acc||'none').split('|'),sp=SP[spi],fem=gd==='f',bald=!fem&&hs==='bald',twin=fem&&hs==='twin';if(sp)shirt=sp.b;acc=ac;
   const m={meh:'<path d="M-4.5 -4 H4.5" stroke="#1E1B16" stroke-width="1.8" stroke-linecap="round"/>',frown:'<path d="M-11 -20 L-4 -17.5 M11 -20 L4 -17.5" stroke="#1E1B16" stroke-width="1.8" stroke-linecap="round"/><path d="M-4.5 -2.5 Q0 -7.5 4.5 -2.5" fill="none" stroke="#1E1B16" stroke-width="1.8" stroke-linecap="round"/>',smile:'<path d="M-4.5 -5 Q0 -0.5 4.5 -5" fill="none" stroke="#1E1B16" stroke-width="1.8" stroke-linecap="round"/>',open:'<path d="M-5 -6 Q0 2 5 -6Z" fill="#9C2B22" stroke="#1E1B16" stroke-width="1.5" stroke-linejoin="round"/>'}[mood||'smile'];
   const eyes=mood==='open'?'<path d="M-10 -12 Q-7 -15 -4 -12M4 -12 Q7 -15 10 -12" fill="none" stroke="#1E1B16" stroke-width="1.8" stroke-linecap="round"/>':'<circle cx="-7" cy="-12" r="2.3" fill="#1E1B16"/><circle cx="7" cy="-12" r="2.3" fill="#1E1B16"/>';
   const arm=wave?`<path d="M22 22 Q34 8 32 -6" fill="none" stroke="#1E1B16" stroke-width="9" stroke-linecap="round"/><path d="M22 22 Q34 8 32 -6" fill="none" stroke="${shirt}" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="-9" r="5.5" fill="#FFE3C8" stroke="#1E1B16" stroke-width="1.5"/>`:'';
-  return `<g transform="translate(${x} ${y}) scale(${s})">${sp&&sp.k?sp.k:''}${arm}<path d="M-27 44 Q-27 7 0 7 Q27 7 27 44 Z" fill="${shirt}" stroke="#1E1B16" stroke-width="1.6"/>${sp?sp.f:''}<path d="M-8 8.5 L0 18 L8 8.5Z" fill="#fff" stroke="#1E1B16" stroke-width="1.3" stroke-linejoin="round"/><path d="M-9.5 9.5 L-1 27M9.5 9.5 L1 27" stroke="#D2382D" stroke-width="2.6" stroke-linecap="round"/><rect x="-7" y="25" width="14" height="17" rx="2" fill="#fff" stroke="#1E1B16" stroke-width="1.3"/><rect x="-7" y="25" width="14" height="4.5" rx="1.5" fill="#D2382D"/>${sp&&sp.t?sp.t:''}${fem?`<path d="M-21 -18 C-26 0 -27 16 -20 24 Q-14 27 -10 22 L-10 -6 Z M21 -18 C26 0 27 16 20 24 Q14 27 10 22 L10 -6 Z" fill="${hair}" stroke="#1E1B16" stroke-width="1.4" stroke-linejoin="round"/>`:''}<circle cx="0" cy="-13" r="21" fill="#FFE3C8" stroke="#1E1B16" stroke-width="1.6"/>${fem?`<path d="M-21.8 -9 Q-24 -38 0 -38 Q24 -38 21.8 -9 Q19.5 -21 12 -26 Q4 -19 -6 -26.5 Q-15 -20 -21.8 -9Z" fill="${hair}" stroke="#1E1B16" stroke-width="1.4" stroke-linejoin="round"/>`:`<path d="M-21.3 -15 Q-21 -37 0 -37 Q21 -37 21.3 -15 Q14 -25 2 -23.5 Q-3 -29 -10 -25 Q-16 -22 -21.3 -15Z" fill="${hair}" stroke="#1E1B16" stroke-width="1.4" stroke-linejoin="round"/>`}${eyes}<ellipse cx="-12.5" cy="-5.5" rx="3.8" ry="2.2" fill="#F59A8B" opacity=".75"/><ellipse cx="12.5" cy="-5.5" rx="3.8" ry="2.2" fill="#F59A8B" opacity=".75"/>${m}${acc&&acc!=='none'?accSVG(acc):''}${hat&&HAT[hat]?HAT[hat]:''}</g>`}
+  return `<g transform="translate(${x} ${y}) scale(${s})">${sp&&sp.k?sp.k:''}${arm}<path d="M-27 44 Q-27 7 0 7 Q27 7 27 44 Z" fill="${shirt}" stroke="#1E1B16" stroke-width="1.6"/>${sp?sp.f:''}<path d="M-8 8.5 L0 18 L8 8.5Z" fill="#fff" stroke="#1E1B16" stroke-width="1.3" stroke-linejoin="round"/><path d="M-9.5 9.5 L-1 27M9.5 9.5 L1 27" stroke="#D2382D" stroke-width="2.6" stroke-linecap="round"/><rect x="-7" y="25" width="14" height="17" rx="2" fill="#fff" stroke="#1E1B16" stroke-width="1.3"/><rect x="-7" y="25" width="14" height="4.5" rx="1.5" fill="#D2382D"/>${sp&&sp.t?sp.t:''}${twin?`<path d="M-17 -26 C-30 -30 -38 -18 -35 -2 C-33 10 -36 18 -31 24 C-27 16 -22 6 -21 -6 C-20 -14 -19 -20 -17 -26Z M17 -26 C30 -30 38 -18 35 -2 C33 10 36 18 31 24 C27 16 22 6 21 -6 C20 -14 19 -20 17 -26Z" fill="${hair}" stroke="#1E1B16" stroke-width="1.4" stroke-linejoin="round"/>`:fem?`<path d="M-21 -18 C-26 0 -27 16 -20 24 Q-14 27 -10 22 L-10 -6 Z M21 -18 C26 0 27 16 20 24 Q14 27 10 22 L10 -6 Z" fill="${hair}" stroke="#1E1B16" stroke-width="1.4" stroke-linejoin="round"/>`:''}<circle cx="0" cy="-13" r="21" fill="#FFE3C8" stroke="#1E1B16" stroke-width="1.6"/>${fem?`<path d="M-21.8 -9 Q-24 -38 0 -38 Q24 -38 21.8 -9 Q19.5 -21 12 -26 Q4 -19 -6 -26.5 Q-15 -20 -21.8 -9Z" fill="${hair}" stroke="#1E1B16" stroke-width="1.4" stroke-linejoin="round"/>`:bald?`<path d="M-12 -29 Q-6 -33 1 -32" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85"/><circle cx="6" cy="-31.5" r="1.4" fill="#fff" opacity=".85"/>`:`<path d="M-21.3 -15 Q-21 -37 0 -37 Q21 -37 21.3 -15 Q14 -25 2 -23.5 Q-3 -29 -10 -25 Q-16 -22 -21.3 -15Z" fill="${hair}" stroke="#1E1B16" stroke-width="1.4" stroke-linejoin="round"/>`}${twin?'<circle cx="-19" cy="-24" r="3.4" fill="#D2382D" stroke="#1E1B16" stroke-width="1.2"/><circle cx="19" cy="-24" r="3.4" fill="#D2382D" stroke="#1E1B16" stroke-width="1.2"/>':''}${eyes}<ellipse cx="-12.5" cy="-5.5" rx="3.8" ry="2.2" fill="#F59A8B" opacity=".75"/><ellipse cx="12.5" cy="-5.5" rx="3.8" ry="2.2" fill="#F59A8B" opacity=".75"/>${m}${acc&&acc!=='none'?accSVG(acc):''}${hat&&HAT[hat]?HAT[hat]:''}</g>`}
 function portraitFull(shirt,hair,mood,acc){return `<svg viewBox="-42 -64 84 112" width="100%" height="100%" aria-hidden="true">${char(0,0,1,shirt,hair||'#2B2420',mood,false,acc)}</svg>`}
 function portrait(shirt,hair,mood,acc){return `<svg viewBox="-40 -48 80 96" width="100%" height="100%" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${char(0,8,1,shirt,hair||'#2B2420',mood,false,acc)}</svg>`}
 const SEATK=[0,0,1,1,2,2,3];
@@ -2296,7 +2296,7 @@ function goldSheet(v,back){const g=st.gold||0,el=$('gBody'),close=()=>{$('oGold'
     ${starterOK()||prPackOK()?'<h3 class="shH">지금만 살 수 있어요</h3>'+prPackHTML()+starterHTML():''}
     <h3 class="shH">월간 패스</h3>
     ${psMini().replace('id="qtPs"','id="shPs"')}
-    ${pm?'':`<div class="shPm"><div class="shPmL"><span>매일 황금 도장 2개</span><span>체력 +1칸</span><span>광고 없이 보상</span><span>이번 달 의상 2종</span></div><button class="pb" id="shPsGo" style="background:var(--teal)">프리미엄 열기 · ₩5,900</button></div>`}
+    ${pm?'':`<div class="shPm"><div class="shPmL"><span>매일 황금 도장 2개</span><span>체력 +1칸</span><span>광고 없이 보상</span><span>의상 2종 + 스페셜 헤어</span></div><button class="pb" id="shPsGo" style="background:var(--teal)">프리미엄 열기 · ₩5,900</button></div>`}
     <h3 class="shH">황금 도장</h3>
     <div class="gpk">${GPK.map(([n,w,b],k)=>`<button data-k="${k}" aria-label="황금 도장 ${n}개 ${w.toLocaleString()}원">${b?`<span class="bd">${b}</span>`:''}<span style="display:flex">${GI(30)}${n>=12?GI(30):''}${n>=30?GI(30):''}</span><span class="j" style="font-size:22px">${n}개</span><span class="pr">₩${w.toLocaleString()}</span></button>`).join('')}</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"><small style="width:100%;text-align:center;font-size:12px;font-weight:800;color:var(--mute)">황금 도장은 이렇게 써요</small>${['체력 가득 채우기','선배 힌트','심화 과정 열기','황금 책상 아이템','테마'].map(t=>`<span class="chip" style="font-size:12px">${t}</span>`).join('')}</div>
@@ -2606,20 +2606,22 @@ function ext(){skMig();st.att=st.att||{last:'',streak:0,mk:'',mc:0,b28:false};st
 // 공용 시트
 function openX(html,bind){const was=$('oX').classList.contains('on');$('xBody').innerHTML='<span class="grab"></span>'+html;$('oX').classList.add('on');bind&&bind($('xBody'));if(!was)try{sheetIn()}catch(e){}}
 function closeX(){if($('oX').classList.contains('on'))try{sheetOut()}catch(e){}$('oX').classList.remove('on');setTimeout(guide,250)}
-const meLook=()=>({hair:(st.look&&st.look.hair)||'#2B2420',acc:[(st.look&&st.look.acc)||'none',(st.look&&st.look.hat)||'none',(st.look&&st.look.sp)||'',(st.look&&st.look.g)||'m'].join('|')});
+const meLook=()=>({hair:(st.look&&st.look.hair)||'#2B2420',acc:[(st.look&&st.look.acc)||'none',(st.look&&st.look.hat)||'none',(st.look&&st.look.sp)||'',(st.look&&st.look.g)||'m',(st.look&&st.look.hs)||''].join('|')});
 const mePortrait=(mood)=>portrait(st.shirt,meLook().hair,mood||'smile',meLook().acc);
 function reward(r){if(!r)return'';const[t,v]=r;if(t==='c'){const c=Math.round(per()*v/10)*10;st.coins+=c;return'코인 +'+fmt(c)}
   if(t==='en'){enTick();st.en=Math.min(EN_MAX+9,st.en+v);if(st.en>=EN_MAX)st.enT=Date.now();return'체력 +'+v+(st.en>EN_MAX?' (최대 넘어서 보관)':'')}if(t==='g'){st.gold=(st.gold||0)+v;return'황금 도장 +'+v}
+  if(t==='tk'){const T=tl();T.inv=T.inv||{};T.inv.ticket=(T.inv.ticket||0)+v;return'뽑기권 +'+v}
+  if(t==='hs'){st.lo.hsBald=st.lo.hsTwin=true;return'스페셜 헤어 (민머리 · 양갈래) 획득'}
   if(t==='lk'){st.lo[v]=true;const L=LOOKS.find(x=>x.id===v);return(L?L.n:'의상')+' 획득'}return''}
-const rlabel=r=>{const[t,v]=r;return t==='c'?fmt(Math.round(per()*v/10)*10):t==='en'?'체력 +'+v:t==='g'?'도장 '+v:(LOOKS.find(x=>x.id===v)||{}).n||''};
-const ricon=r=>{const[t]=r;return t==='c'?'<span class="coin" style="width:16px;height:16px"></span>':t==='en'?EI(16):t==='g'?GI(16):'<span style="font-size:14px">👔</span>'};
+const rlabel=r=>{const[t,v]=r;return t==='tk'?'뽑기권 '+v:t==='hs'?'스페셜 헤어':t==='c'?fmt(Math.round(per()*v/10)*10):t==='en'?'체력 +'+v:t==='g'?'도장 '+v:(LOOKS.find(x=>x.id===v)||{}).n||''};
+const ricon=r=>{const[t]=r;return t==='tk'?'<span style="font-size:14px">🎟️</span>':t==='hs'?'<span style="font-size:14px">💇</span>':t==='c'?'<span class="coin" style="width:16px;height:16px"></span>':t==='en'?EI(16):t==='g'?GI(16):'<span style="font-size:14px">👔</span>'};
 function mo(){ext();if(st.mo.k!==monKey()){const pv=(st.mo.scenes||st.mo.days||st.mo.study)?Object.assign({},st.mo,{prev:null}):null;st.mo={k:monKey(),scenes:0,best:0,days:0,study:0,aff:0,prev:pv};if(pv)try{st.evPrev={k:pv.k,G:evalOf(pv).G[1]}}catch(e){}}return st.mo}
 // 리그 점수 + 패스 경험치 + 월간 기록을 한 번에
 function gain(o){ext();const m=mo();lgWeek();if(o.pts)st.lg.pts+=o.pts;if(o.xp){const lv0=psLv();st.ps.xp+=o.xp;if(psLv()>lv0)setTimeout(()=>toast('월간 패스 Lv.'+psLv()+' 달성! 보상을 받아 가세요'),1200)}
   ['scenes','best','days','study','aff'].forEach(k=>{if(o[k])m[k]+=o[k]})}
 
 // ---------- 1. 출근 도장판 ----------
-const ATT_R=[['c',5],['en',1],['c',8],['g',1],['c',12],['en',2],['g',3]];
+const ATT_R=[['c',5],['en',1],['tk',1],['g',1],['c',12],['tk',1],['g',3]];
 function attState(){ext();const a=st.att,t=today(),gap=a.last?dNum(t)-dNum(a.last):99;return{a,t,gap,done:a.last===t,cont:gap===1,miss1:gap===2&&a.streak>0}}
 function attHTML(view){const{a,done,cont,miss1}=attState();const cur=done?a.streak:(cont?a.streak+1:(miss1?a.streak+1:1));const idx=(cur-1)%7,base=cur-1-idx;
   return `<div class="atg">${ATT_R.map((r,i)=>{const n=base+i+1,ok=n<cur||(done&&n===cur),td=!done&&n===cur;return `<div class="atd ${ok?'ok':''} ${td?'td':''}"><small>${i+1}일</small>${ok?'<b>쾅</b>':td?'<span>오늘</span>':''}<em>${ricon(r)}${rlabel(r)}</em></div>`}).join('')}
@@ -2697,7 +2699,7 @@ const PS_F=[['c',6],['en',1],['c',8],['g',1],['c',10],['en',1],['c',12],['c',14]
 // 달마다 바뀌는 프리미엄 의상 (모자 Lv.10 · 옷 Lv.20)
 const PS_MON={1:['hatTiger','spHanbok'],2:['hatHeart','spHeartknit'],3:['hatFlower','spCardigan'],4:['hatBunny','spTrench'],5:['hatParty','spHero'],6:['hatStraw','spAloha'],7:['hatShark','spVest'],8:['hatBear','spBear'],9:['hatMoon','spGold'],10:['hatPumpkin','spWitch'],11:['hatCat','spIdol'],12:['hatCrown','spXmas']};
 const psMon=()=>+qKey().split('-')[1];
-const psP=()=>{const [h,sp]=PS_MON[psMon()];return [['g',1],['c',9],['g',1],['en',2],['g',1],['c',14],['g',1],['en',2],['g',1],['lk',h],['c',22],['g',1],['en',2],['g',1],['c',30],['g',2],['en',3],['g',1],['c',40],['lk',sp]]};
+const psP=()=>{const [h,sp]=PS_MON[psMon()];return [['g',1],['c',9],['g',1],['en',2],['g',1],['c',14],['g',1],['en',2],['g',1],['lk',h],['c',22],['g',1],['en',2],['g',1],['hs',1],['g',2],['en',3],['g',1],['c',40],['lk',sp]]};
 // 황금 도장 상점 의상도 달마다 2개 안팎만 판매 (가진 건 계속 보여요)
 const LK_SHOP={1:['spTux'],2:['spSpace','hatHeadset'],3:['spChef','hatChef'],4:['spTux','hatHeadset'],5:['spChef','hatChef'],6:['spSpace'],7:['spSpace','hatHeadset'],8:['spChef','hatChef'],9:['spTux'],10:['spSpace','hatHeadset'],11:['spTux','hatChef'],12:['spSanta','hatSanta']};
 const lkShopNow=id=>(LK_SHOP[psMon()]||[]).includes(id);
@@ -2725,7 +2727,7 @@ function psSheet(){psChk();const lv=psLv();
     return `<div class="ps ${op?'':'lock'}"><span class="lvn">${L}</span><button class="pfr ${fg?'got':''}" data-t="f" data-l="${L}" ${!op||fg?'disabled':''}>${ricon(r)} ${rlabel(r)}${fg?' ✓':''}</button><button class="ppr ${pg?'got':''}" data-t="p" data-l="${L}" ${!op||pg||!st.ps.prem?'disabled':''}>${ricon(pr)} ${rlabel(pr)}${pg?' ✓':''}</button></div>`}).join('')}</div>
    ${psPerkHTML()}
    ${st.ps.prem?'<button class="sb" id="psX">닫기</button>':`<button class="pb" id="psBuy" style="background:var(--teal)">프리미엄 열기 · ₩5,900</button>${isApp()?'':'<p style="margin:0;text-align:center;font-size:12px;color:var(--mute)"><b style="color:var(--red)">데모라 실제 결제는 일어나지 않아요</b></p>'}`}`,el=>{
-   if($('psX'))$('psX').onclick=closeX;if($('psBuy'))$('psBuy').onclick=()=>ask('🎫','프리미엄 패스를 열까요?','이번 달 내내 · 매일 도장 2개 · 체력 +1칸 · 광고 없이 보상 · 이번 달 의상 2종'+dm(),'결제하기',()=>pay('pass_'+qKey(),()=>{st.ps.prem=true;syncEn();save();subDaily();renderHud();toast('결제 완료'+dm()+' · 프리미엄 패스가 열렸어요!');psSheet()}),['결제 금액','₩5,900']);
+   if($('psX'))$('psX').onclick=closeX;if($('psBuy'))$('psBuy').onclick=()=>ask('🎫','프리미엄 패스를 열까요?','이번 달 내내 · 매일 도장 2개 · 체력 +1칸 · 광고 없이 보상 · 이번 달 의상 2종 + 스페셜 헤어'+dm(),'결제하기',()=>pay('pass_'+qKey(),()=>{st.ps.prem=true;syncEn();save();subDaily();renderHud();toast('결제 완료'+dm()+' · 프리미엄 패스가 열렸어요!');psSheet()}),['결제 금액','₩5,900']);
    if($('psAll'))$('psAll').onclick=()=>{const lv=psLv(),got=[],c0=st.coins,g0=st.gold||0,e0=(st.en||0)+(st.enX||0);for(let L=1;L<=lv;L++){if(!st.ps.f[L]){st.ps.f[L]=true;got.push(reward(PS_F[L-1]))}if(st.ps.prem&&!st.ps.p[L]){st.ps.p[L]=true;got.push(reward(psP()[L-1]))}}save();renderHud();try{sfx('win')}catch(e){}{const dc=Math.round(st.coins-c0),dg=(st.gold||0)-g0,de=got.filter(x=>/^체력/.test(x)).reduce((a,x)=>a+(+(x.match(/\+(\d+)/)||[0,0])[1]),0),L=[];if(dc>0)L.push('코인 +'+fmt(dc));if(dg>0)L.push('황금 도장 +'+dg);if(de>0)L.push('체력 +'+de);toast('🎁 패스 보상 '+got.length+'개 받기 완료 · '+L.join(' · '))}psSheet()};
    el.querySelectorAll('#psL button').forEach(b=>b.onclick=()=>{const L=+b.dataset.l,t=b.dataset.t,r=(t==='f'?PS_F:psP())[L-1];(t==='f'?st.ps.f:st.ps.p)[L]=true;const m=reward(r);save();renderHud();toast('패스 Lv.'+L+' 보상: '+m);const sc=$('psL').scrollTop;psSheet();$('psL').scrollTop=sc})})}
 
@@ -2734,6 +2736,7 @@ const LOOKS=[
  {id:'sh_blue',k:'옷',n:'기본 셔츠',v:'#2E7DD7',c:0},{id:'sh_red',k:'옷',n:'빨강 셔츠',v:'#D2382D',c:0},{id:'sh_green',k:'옷',n:'초록 셔츠',v:'#5DBB7C',c:0},{id:'sh_orange',k:'옷',n:'주황 셔츠',v:'#F5A623',c:0},{id:'sh_purple',k:'옷',n:'보라 셔츠',v:'#8B6FD6',c:0},{id:'sh_gray',k:'옷',n:'먹색 셔츠',v:'#3A3F48',c:0},
  {id:'mint',k:'옷',n:'민트 셔츠',v:'#7FD0C0',c:15},{id:'vest',k:'옷',n:'니트 조끼',v:'#1F6F78',c:25},{id:'hoodie',k:'옷',n:'금요일 후드',v:'#F06C8A',c:30},{id:'suit',k:'옷',n:'네이비 정장',v:'#24324F',c:45},{id:'goldShirt',k:'옷',n:'겨자색 셔츠',v:'#E0A21B',c:60},
  {id:'hrBlack',k:'헤어',n:'흑발',v:'#2B2420',c:0},{id:'hrBrown',k:'헤어',n:'갈색',v:'#6B4226',c:15},{id:'hrAsh',k:'헤어',n:'애쉬',v:'#8A8F99',c:25},{id:'hrGold',k:'헤어',n:'금발',v:'#E8B74A',c:35},{id:'hrPink',k:'헤어',n:'핑크',v:'#F06C8A',c:45},
+ {id:'hsBald',k:'헤어',t:'hs',n:'민머리',v:'bald',gd:'m',pass:1},{id:'hsTwin',k:'헤어',t:'hs',n:'양갈래',v:'twin',gd:'f',pass:1},
  {id:'glNone',k:'안경',n:'없음',v:'none',c:0},{id:'glRound',k:'안경',n:'동그란 안경',v:'round',c:15},{id:'glHorn',k:'안경',n:'뿔테',v:'horn',c:25},{id:'glSun',k:'안경',n:'선글라스',v:'sun',c:35},{id:'glGold',k:'안경',n:'금테 안경',v:'gold',c:50},
  {id:'hatNone',k:'모자',n:'없음',v:'none',c:0},{id:'hatBeanie',k:'모자',n:'비니',v:'beanie',c:20},{id:'hatCap',k:'모자',n:'야구 모자',v:'cap',c:30},
  {id:'spSanta',k:'스페셜',t:'sp',n:'산타 코트',v:'santa',g:6,tag:'겨울'},{id:'hatSanta',k:'스페셜',t:'hat',n:'산타 모자',v:'santa',g:3,tag:'겨울'},
@@ -2747,19 +2750,19 @@ function accSVG(a){if(!a||a==='none')return'';const c=a==='gold'?'#E0A21B':a==='
   return `<circle cx="-7" cy="-12" r="5.6" fill="${a==='gold'?'rgba(255,216,77,.25)':'none'}" stroke="${c}" stroke-width="${w}"/><circle cx="7" cy="-12" r="5.6" fill="${a==='gold'?'rgba(255,216,77,.25)':'none'}" stroke="${c}" stroke-width="${w}"/><path d="M-1.4 -12.5 H1.4" stroke="${c}" stroke-width="${w}"/>`}
 let lkTab='스페셜';
 const lkOwned=L=>L.c===0&&!L.g&&!L.pass||!!st.lo[L.id];
-const lkCur=L=>{const lk=st.look||{};return L.k==='스페셜'?(L.t==='sp'?lk.sp===L.v:(lk.hat||'none')===L.v):L.k==='옷'?!lk.sp&&st.shirt===L.v:L.k==='헤어'?meLook().hair===L.v:L.k==='모자'?(lk.hat||'none')===L.v:(lk.acc||'none')===L.v};
+const lkCur=L=>{const lk=st.look||{};return L.k==='스페셜'?(L.t==='sp'?lk.sp===L.v:(lk.hat||'none')===L.v):L.k==='옷'?!lk.sp&&st.shirt===L.v:L.k==='헤어'?(L.t==='hs'?(lk.hs||'')===L.v:meLook().hair===L.v):L.k==='모자'?(lk.hat||'none')===L.v:(lk.acc||'none')===L.v};
 function lookHTML(){ext();const lk=st.look||{};return `<div class="card" style="display:flex;justify-content:center;border-radius:20px;background:var(--avbg);overflow:hidden"><div style="width:170px;height:200px">${portraitFull(st.shirt,meLook().hair,'open',meLook().acc)}</div></div>
   ${gdHTML()}
   <div class="tb2">${['옷','헤어','안경','모자','스페셜'].map(t=>`<button class="${t===lkTab?'on ':''}${t==='스페셜'?'spx':''}" data-t="${t}">${t==='스페셜'?'✨':''}${t}</button>`).join('')}</div>
-  ${lkTab==='스페셜'?`<div class="spnote"><b>✨ 스페셜 의상</b> 황금 도장이나 월간 패스로만 얻을 수 있어요 · 판매 의상은 달마다 바뀌어요</div><div class="spg">${LOOKS.filter(L=>L.k==='스페셜'&&(lkOwned(L)||(L.pass?psLkMon(L.id)===psMon():lkShopNow(L.id)))).map(L=>{const own=lkOwned(L),on=lkCur(L),pv=L.t==='sp'?portraitFull('#2E7DD7',meLook().hair,'smile','none|'+(lk.hat||'none')+'|'+L.v+'|'+(lk.g||'m')):portraitFull(lk.sp?SP[lk.sp].b:st.shirt,meLook().hair,'smile','none|'+L.v+'|'+(lk.sp||'')+'|'+(lk.g||'m'));
+  ${lkTab==='스페셜'?`<div class="spnote"><b>✨ 스페셜 의상</b> 황금 도장이나 월간 패스로만 얻을 수 있어요 · 판매 의상은 달마다 바뀌어요</div><div class="spg">${LOOKS.filter(L=>L.k==='스페셜'&&(lkOwned(L)||(L.pass?psLkMon(L.id)===psMon():lkShopNow(L.id)))).map(L=>{const own=lkOwned(L),on=lkCur(L),pv=L.t==='sp'?portraitFull('#2E7DD7',meLook().hair,'smile','none|'+(lk.hat||'none')+'|'+L.v+'|'+(lk.g||'m')+'|'+(lk.hs||'')):portraitFull(lk.sp?SP[lk.sp].b:st.shirt,meLook().hair,'smile','none|'+L.v+'|'+(lk.sp||'')+'|'+(lk.g||'m')+'|'+(lk.hs||''));
     return `<button class="sw2 sp ${on?'on':''} ${own?'':'lock'}" data-id="${L.id}" aria-label="${L.n}${on?' 착용 중':''}"><span class="spv">${pv}</span><small>${L.n}</small>${!own&&!L.pass?`<i class="tg">${psMon()}월 한정</i>`:L.tag?`<i class="tg">${L.tag}</i>`:''}${own?(on?'<em class="on">착용 중</em>':''):L.pass?`<em class="ps">${psMon()}월 패스</em>`:`<em>${GI(12)}${L.g}</em>`}</button>`}).join('')}</div>`
-  :`<div class="swg">${LOOKS.filter(L=>L.k===lkTab).map(L=>{const own=lkOwned(L),on=lkCur(L);return `<button class="sw2 ${on?'on':''}" data-id="${L.id}" aria-label="${L.n}${on?' 착용 중':''}">${L.k==='안경'?`<span class="pv"><svg viewBox="-20 -24 40 24" width="44" height="28">${accSVG(L.v)||'<path d="M-10 -12 h20" stroke="#ccc" stroke-dasharray="2 2"/>'}</svg></span>`:L.k==='모자'?`<span class="pv">${L.v==='none'?'<svg viewBox="-20 -24 40 24" width="44" height="28"><path d="M-10 -12 h20" stroke="#ccc" stroke-dasharray="2 2"/></svg>':`<svg viewBox="-30 -50 62 36" width="46" height="30">${HAT[L.v]}</svg>`}</span>`:`<span class="pv" style="background:${L.v}"></span>`}<small>${L.n}</small>${own?(on?'<em class="on">착용 중</em>':''):`<em class="c">${fmt(Math.round(per()*L.c/10)*10)}</em>`}</button>`}).join('')}</div>`}`}
+  :`<div class="swg">${LOOKS.filter(L=>L.k===lkTab&&(!L.gd||L.gd===(lk.g||'m'))).map(L=>{const own=lkOwned(L),on=lkCur(L);return `<button class="sw2 ${on?'on':''}${L.t==='hs'&&!own?' lock':''}" data-id="${L.id}" aria-label="${L.n}${on?' 착용 중':''}">${L.k==='안경'?`<span class="pv"><svg viewBox="-20 -24 40 24" width="44" height="28">${accSVG(L.v)||'<path d="M-10 -12 h20" stroke="#ccc" stroke-dasharray="2 2"/>'}</svg></span>`:L.k==='모자'?`<span class="pv">${L.v==='none'?'<svg viewBox="-20 -24 40 24" width="44" height="28"><path d="M-10 -12 h20" stroke="#ccc" stroke-dasharray="2 2"/></svg>':`<svg viewBox="-30 -50 62 36" width="46" height="30">${HAT[L.v]}</svg>`}</span>`:L.t==='hs'?`<span class="pv hsv"><svg viewBox="-40 -42 80 48" width="52" height="32">${char(0,0,1,st.shirt,meLook().hair,'smile',false,'none|none||'+(lk.g||'m')+'|'+L.v)}</svg></span>`:`<span class="pv" style="background:${L.v}"></span>`}<small>${L.n}</small>${own?(on?'<em class="on">착용 중</em>':''):L.pass?'<em class="ps">패스</em>':`<em class="c">${fmt(Math.round(per()*L.c/10)*10)}</em>`}</button>`}).join('')}</div>`}`}
 function bindLook(el,re){gdBind(el,re);el.querySelectorAll('.tb2 button').forEach(b=>b.onclick=()=>{lkTab=b.dataset.t;re()});
   el.querySelectorAll('.sw2').forEach(b=>b.onclick=()=>{const L=LOOKS.find(x=>x.id===b.dataset.id);
     if(!lkOwned(L)){if(L.pass){toast('월간 패스 프리미엄 보상이에요');try{psSheet()}catch(e){}return}
       const c=Math.round(per()*(L.c||0)/10)*10;if(L.g&&(st.gold||0)<L.g){toast('황금 도장이 '+(L.g-(st.gold||0))+'개 모자라요');goldSheet('shop',null);return}if(!L.g&&st.coins<c){toast('코인이 '+fmt(c-st.coins)+' 모자라요');return}
       ask(L.k==='스페셜'?'✨':'👕',jo(L.n,'을','를')+' 살까요?','사면 바로 입어요','사기',()=>{if(L.g)st.gold-=L.g;else st.coins-=c;st.lo[L.id]=true;toast(L.n+' 구매 완료!');wear()},L.g?cGold(L.g):cCoin(c));return}wear();function wear(){
-    st.look=st.look||{};if(L.k==='스페셜'){if(L.t==='sp'){if(st.look.sp===L.v){st.look.sp='';toast('스페셜 의상을 벗었어요')}else st.look.sp=L.v}else st.look.hat=st.look.hat===L.v?'none':L.v}else if(L.k==='옷'){st.shirt=L.v;st.look.sp=''}else if(L.k==='헤어')st.look.hair=L.v;else if(L.k==='모자')st.look.hat=L.v;else st.look.acc=L.v;save();renderHud();re()}})}
+    st.look=st.look||{};if(L.k==='스페셜'){if(L.t==='sp'){if(st.look.sp===L.v){st.look.sp='';toast('스페셜 의상을 벗었어요')}else st.look.sp=L.v}else st.look.hat=st.look.hat===L.v?'none':L.v}else if(L.k==='옷'){st.shirt=L.v;st.look.sp=''}else if(L.k==='헤어'){if(L.t==='hs'){st.look.hs=st.look.hs===L.v?'':L.v;if(!st.look.hs)toast('기본 머리로 돌아왔어요')}else st.look.hair=L.v}else if(L.k==='모자')st.look.hat=L.v;else st.look.acc=L.v;save();renderHud();re()}})}
 
 // ---------- 5. 실무 팁 도감 ----------
 const TIPSETS=(()=>{const S=RANKS.map((r,i)=>({n:r+' 편',r:i,cards:[]}));const add=(r,s,who)=>S[r].cards.push({k:who+'|'+s[3][0],tip:s[5],who});
@@ -3370,7 +3373,7 @@ function toolInfo(){const t=tl(),qn=TI.reduce((a,x)=>a+inv(x.id),0);
   return [['inv','🎒','내 가방',`아이템 ${qn}개 · 꺼내 쓰기`,''],
    ['pantry','🏪','탕비실 매점',t.free.snack!==today()?'무료 커피 타기':'간식·아이템 사기',t.free.snack!==today()?'1':''],
    ['auto','🖨️','자동 서류 정리기',!unl('auto')&&!inv('auto')&&!boostOn()?'🔒 주임부터':!unl('auto')&&!boostOn()?'보유 '+inv('auto')+'개 · 눌러서 쓰기':boostOn()?'<span id="tbAuto">'+mmss(t.boost-Date.now())+'</span> 남음 · 수익 2배':t.free.auto!==today()?'오늘 무료 1회':'꺼져 있어요',unl('auto')&&!boostOn()&&t.free.auto!==today()?'무료':''],
-   ['gacha','🎰','사내 뽑기',unl('gacha')?`이번 달 한정 ${GX[limId()][0]}`:'🔒 '+RANKS[FEAT.gacha[0]]+'부터',unl('gacha')&&(inv('ticket')||st.gfree!==today())?String(inv('ticket')+(st.gfree!==today()?1:0)):'']]}
+   ['gacha','🎰','사내 뽑기',unl('gacha')?`이번 달 한정 ${GX[limId()][0]}`:'🔒 '+RANKS[FEAT.gacha[0]]+'부터',unl('gacha')&&inv('ticket')?String(inv('ticket')):'']]}
 function toolDot(){const n=st.name?toolInfo().filter(x=>x[4]&&x[0]!=='gacha').length:0,d=$('tDot');if(d){d.hidden=!n;d.textContent=n||''}}
 function renderToolsPage(){const L=toolInfo();toolDot();
   $('toolsBody').innerHTML=`<div><h1 class="j" style="margin:0;font-size:30px">도구</h1><p style="margin:2px 0 0;font-size:14px;color:var(--mute)">아이템을 사고, 쓰고, 뽑는 곳</p></div>
@@ -3440,7 +3443,6 @@ function gachaRoll(){const t=tl(),lim=limId(),R=Math.random()*100;
   if(R<GP.lim+GP.rare){const L=Object.keys(GX).filter(k=>!GX[k][3]),k=L[Math.floor(Math.random()*L.length)];if(t.gx[k]){t.gp+=5;return{ic:GX[k][0],n:GX[k][1]+' (중복)',d:'조각 +5',r:'rare'}}t.gx[k]=true;return{ic:GX[k][0],n:GX[k][1],d:'희귀 소품 · 1초 수익 +'+Math.round(GX[k][2]*100)+'%',r:'rare'}}
   if(R<GP.lim+GP.rare+GP.coin){const c=TP(8);st.coins+=c;return{ic:'💰',n:'코인 주머니',d:'코인 +'+fmt(c),r:'n'}}
   const W=GW,sum=W.reduce((a,b)=>a+b[1],0);let x=Math.random()*sum;const id=(W.find(w=>(x-=w[1])<0)||W[0])[0];addInv(id);return{ic:TIM[id].ic,n:TIM[id].n,d:'보관함에 넣었어요',r:'n'}}
-function gcDaily(){if(st.gfree===today())return 0;st.gfree=today();const t=tl();t.inv=t.inv||{};t.inv.ticket=(t.inv.ticket||0)+1;save();return 1}
 function gcMode(){return inv('ticket')?'tk':'st'}
 function gcPull(n,how,again){const t=tl();if(how==='free'){if(st.gfree===today())return;st.gfree=today()}else if(how==='tk'){if(!inv('ticket'))return;t.inv.ticket--}else{const g=n>1?10:1;if((st.gold||0)<g){toast('황금 도장이 '+(g-(st.gold||0))+'개 모자라요');goldSheet('shop',null);return}st.gold-=g;renderHud()}const R=[];for(let i=0;i<n;i++)R.push(gachaRoll());afterTool();capShow(R,n>1,()=>dupPlay(R,()=>gachaSheet(R)))}
 function gcPick(){const tk=inv('ticket'),g=st.gold||0;let sel=tk?'tk':'st';
@@ -3452,7 +3454,7 @@ function gcPick(){const tk=inv('ticket'),g=st.gold||0;let sel=tk?'tk':'st';
   const lab=()=>{$('gkO').innerHTML=sel==='tk'?'🎟️ 뽑기권으로 뽑기':GI(16)+' 도장으로 뽑기';document.querySelectorAll('.gcOpt').forEach(b=>b.classList.toggle('on',b.dataset.k===sel))};lab();
   document.querySelectorAll('.gcOpt').forEach(b=>b.onclick=()=>{sel=b.dataset.k;lab()});
   $('gkB').onclick=()=>gachaSheet();$('gkO').onclick=()=>gcPull(1,sel)})}
-function gachaSheet(res){const got=gcDaily(),t=tl(),lim=limId(),m=gcMode(),tk=inv('ticket'),al=adLeft('gc');
+function gachaSheet(res){const got=0,t=tl(),lim=limId(),m=gcMode(),tk=inv('ticket'),al=adLeft('gc');
   const top=res?(res.length===1?`<div class="tlball pop">${res[0].ic}</div><div style="text-align:center">${res[0].r!=='n'?`<span class="tlchip" style="background:${res[0].r==='lim'?'var(--red)':'#8E6CD8'}">${res[0].r==='lim'?'한정':'희귀'}</span>`:''}<div class="j" style="font-size:22px;margin-top:4px">${res[0].n}</div><div style="font-size:13px;color:var(--mute)">${res[0].d}</div></div>`
    :`<div class="tlres">${res.map(r=>`<div class="${r.r}"><i>${r.ic}</i><span>${r.n.replace(' (중복)','')}</span></div>`).join('')}</div>`)
    :`<div class="tlball">${GX[lim][0]}</div><div style="text-align:center;font-size:14px">이번 달 한정: <b style="color:var(--red)">${GX[lim][1]}</b> · 1초 수익 +5%</div>`;
@@ -3467,7 +3469,7 @@ function gachaSheet(res){const got=gcDaily(),t=tl(),lim=limId(),m=gcMode(),tk=in
    $('gc10').onclick=()=>{if(goldOk(10))ask('🎰','10+1회 뽑을까요?',GPtxt(),'뽑기',()=>gcPull(11,'st'),cGold(10))};
    $('gcAd').onclick=()=>adWatch('gc',()=>{const R=[gachaRoll()];afterTool();capShow(R,false,()=>dupPlay(R,()=>gachaSheet(R)))});
    $('gcP').onclick=()=>probSheet();$('gpX').onclick=()=>gpSheet();
-   $('gcX').onclick=closeX;if(got)toast('🎟️ 오늘의 무료 뽑기권 1개를 받았어요')})}
+   $('gcX').onclick=closeX})}
 // ----- 우편함
 function mailAv(m){if(m.ic==='hr')return '<span class="tlic" style="width:40px;height:40px;font-size:20px;background:#FFD84D">🏅</span>';const p=PPL[m.from];return p?`<span class="tlav">${portrait(p.sh,p.hr,'smile')}</span>`:'<span class="tlic" style="width:40px;height:40px;font-size:20px">✉️</span>'}
 function mailT(m){return m.kind==='doc'?String(m.t||'').replace(/^(결재|검토|올릴) 서류/,(st.rank>=4?'결재':st.rank>=2?'검토':'올릴')+' 서류'):m.t}
@@ -4360,7 +4362,7 @@ function bindPR(re){if(!$('bmPr'))return;$('bmPr').onclick=()=>{const r=st.rank,
 function prPackSheet(){openX(`${prPackHTML()}<button class="sb" id="prX">나중에</button>`,()=>{bindPR(()=>closeX());$('prX').onclick=closeX})}
 function starterSheet(){openX(`${starterHTML()}<button class="sb" id="stX">나중에</button>`,()=>{bindBM(()=>closeX());$('stX').onclick=closeX})}
 
-function psPerkHTML(){const on=st.ps&&st.ps.prem;return `<div class="psPerk${on?' on':''}"><b>프리미엄 혜택 <small>${on?'이용 중':'이번 달 내내'}</small></b><div>${GI(18)}<span>매일 접속하면 <b>황금 도장 2개</b>${on&&st.ps.dly===today()?' <em>오늘 받음 ✓</em>':''}</span></div><div>${EI(18)}<span>체력 최대 <b>+1칸</b></span></div><div>${PLAYI}<span><b>광고 없이</b> 광고 보상 바로</span></div><div>${GI(18)}<span>패스 보상 도장 10개 + 이번 달 의상 2종</span></div></div>`}
+function psPerkHTML(){const on=st.ps&&st.ps.prem;return `<div class="psPerk${on?' on':''}"><b>프리미엄 혜택 <small>${on?'이용 중':'이번 달 내내'}</small></b><div>${GI(18)}<span>매일 접속하면 <b>황금 도장 2개</b>${on&&st.ps.dly===today()?' <em>오늘 받음 ✓</em>':''}</span></div><div>${EI(18)}<span>체력 최대 <b>+1칸</b></span></div><div>${PLAYI}<span><b>광고 없이</b> 광고 보상 바로</span></div><div>${GI(18)}<span>패스 보상 도장 10개 + 이번 달 의상 2종 + 스페셜 헤어</span></div></div>`}
 
 // ===== 절전모드 · 활동 규칙 =====
 var ECO={on:false,t0:0,c0:0,en0:0,m0:0,wl:null,iv:null};
@@ -4743,7 +4745,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208225406';
+const BUILD='20261208225900';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -5574,6 +5576,7 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .gcAdN{flex:none;font-size:12px;font-weight:900;background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:3px 9px}.gcAd[disabled]{filter:grayscale(.7) brightness(.8);cursor:default;pointer-events:none}
 .gcOpt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);padding:13px 14px;border:2px solid var(--ink);border-radius:16px;background:var(--card);cursor:pointer}.gcOpt.on{background:#FFF6D1;box-shadow:0 3px 0 var(--ink)}.gcOpt[disabled]{opacity:.42;border-style:dashed}
 .gcRd{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);flex:none;display:grid;place-items:center}.gcOpt.on .gcRd:after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}.gcOi{font-size:24px;width:30px;display:grid;place-items:center}.gcOt{flex:1}.gcOt b{display:block;font-size:16px}.gcOt small{font-size:12.5px;color:var(--mute);font-weight:700}
+.sw2 .pv.hsv{background:var(--avbg);overflow:hidden;display:grid;place-items:center}.sw2.lock .pv.hsv{filter:grayscale(.3);opacity:.75}
 </style>
 </body>
 </html>
