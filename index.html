@@ -2611,10 +2611,10 @@ const mePortrait=(mood)=>portrait(st.shirt,meLook().hair,mood||'smile',meLook().
 function reward(r){if(!r)return'';const[t,v]=r;if(t==='c'){const c=Math.round(per()*v/10)*10;st.coins+=c;return'코인 +'+fmt(c)}
   if(t==='en'){enTick();st.en=Math.min(EN_MAX+9,st.en+v);if(st.en>=EN_MAX)st.enT=Date.now();return'체력 +'+v+(st.en>EN_MAX?' (최대 넘어서 보관)':'')}if(t==='g'){st.gold=(st.gold||0)+v;return'황금 도장 +'+v}
   if(t==='tk'){const T=tl();T.inv=T.inv||{};T.inv.ticket=(T.inv.ticket||0)+v;return'뽑기권 +'+v}
-  if(t==='hs'){st.lo.hsBald=st.lo.hsTwin=true;return'민머리 · 양갈래 헤어 획득'}
+  if(t==='hs'){st.lo[v]=true;return(v==='hsBald'?'민머리':'양갈래')+' 헤어 획득'}
   if(t==='lk'){st.lo[v]=true;const L=LOOKS.find(x=>x.id===v);return(L?L.n:'의상')+' 획득'}return''}
-const rlabel=r=>{const[t,v]=r;return t==='tk'?'뽑기권 '+v:t==='hs'?'민머리·양갈래':t==='c'?fmt(Math.round(per()*v/10)*10):t==='en'?'체력 +'+v:t==='g'?'도장 '+v:(LOOKS.find(x=>x.id===v)||{}).n||''};
-const ricon=r=>{const[t]=r;return t==='tk'?'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M3 7.5h18v3a1.8 1.8 0 0 0 0 3.6v3H3v-3a1.8 1.8 0 0 0 0-3.6z" fill="#FF8FAB" stroke="#1E1B16" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 8v8.5" stroke="#1E1B16" stroke-width="1.4" stroke-dasharray="1.6 1.6"/></svg>':t==='hs'?'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="13" r="7.5" fill="#FFE3C8" stroke="#1E1B16" stroke-width="1.6"/><path d="M4.6 12.2Q4.5 4.6 12 4.6T19.4 12.2Q16.5 8.6 12.6 9.2Q10.2 7.4 7.6 9Q5.6 10.2 4.6 12.2Z" fill="#2B2420" stroke="#1E1B16" stroke-width="1.4" stroke-linejoin="round"/><circle cx="9.4" cy="14" r=".9" fill="#1E1B16"/><circle cx="14.6" cy="14" r=".9" fill="#1E1B16"/></svg>':t==='c'?'<span class="coin" style="width:16px;height:16px"></span>':t==='en'?EI(16):t==='g'?GI(16):'<span style="font-size:14px">👔</span>'};
+const rlabel=r=>{const[t,v]=r;return t==='tk'?'뽑기권 '+v:t==='hs'?(v==='hsBald'?'민머리':'양갈래'):t==='c'?fmt(Math.round(per()*v/10)*10):t==='en'?'체력 +'+v:t==='g'?'도장 '+v:(LOOKS.find(x=>x.id===v)||{}).n||''};
+const ricon=r=>{const[t]=r;return t==='tk'?'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M3 7.5h18v3a1.8 1.8 0 0 0 0 3.6v3H3v-3a1.8 1.8 0 0 0 0-3.6z" fill="#FF8FAB" stroke="#1E1B16" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 8v8.5" stroke="#1E1B16" stroke-width="1.4" stroke-dasharray="1.6 1.6"/></svg>':t==='hs'?(r[1]==='hsBald'?'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12.5" r="8" fill="#FFE3C8" stroke="#1E1B16" stroke-width="1.6"/><circle cx="9.3" cy="13.5" r=".9" fill="#1E1B16"/><circle cx="14.7" cy="13.5" r=".9" fill="#1E1B16"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M6.5 7.5Q1.5 7 2 13.5Q2.3 17 3.6 19Q5.2 15.5 6 11.5ZM17.5 7.5Q22.5 7 22 13.5Q21.7 17 20.4 19Q18.8 15.5 18 11.5Z" fill="#2B2420" stroke="#1E1B16" stroke-width="1.3" stroke-linejoin="round"/><circle cx="12" cy="13" r="7" fill="#FFE3C8" stroke="#1E1B16" stroke-width="1.6"/><path d="M5.2 12Q5 5.4 12 5.4T18.8 12Q16 9 12.4 9.6Q9.6 8.2 7.4 9.6Q5.8 10.6 5.2 12Z" fill="#2B2420" stroke="#1E1B16" stroke-width="1.3" stroke-linejoin="round"/><circle cx="6.4" cy="8" r="1.5" fill="#D2382D" stroke="#1E1B16" stroke-width=".9"/><circle cx="17.6" cy="8" r="1.5" fill="#D2382D" stroke="#1E1B16" stroke-width=".9"/><circle cx="9.6" cy="14" r=".8" fill="#1E1B16"/><circle cx="14.4" cy="14" r=".8" fill="#1E1B16"/></svg>'):t==='c'?'<span class="coin" style="width:16px;height:16px"></span>':t==='en'?EI(16):t==='g'?GI(16):'<span style="font-size:14px">👔</span>'};
 function mo(){ext();if(st.mo.k!==monKey()){const pv=(st.mo.scenes||st.mo.days||st.mo.study)?Object.assign({},st.mo,{prev:null}):null;st.mo={k:monKey(),scenes:0,best:0,days:0,study:0,aff:0,prev:pv};if(pv)try{st.evPrev={k:pv.k,G:evalOf(pv).G[1]}}catch(e){}}return st.mo}
 // 리그 점수 + 패스 경험치 + 월간 기록을 한 번에
 function gain(o){ext();const m=mo();lgWeek();if(o.pts)st.lg.pts+=o.pts;if(o.xp){const lv0=psLv();st.ps.xp+=o.xp;if(psLv()>lv0)setTimeout(()=>toast('월간 패스 Lv.'+psLv()+' 달성! 보상을 받아 가세요'),1200)}
@@ -2699,7 +2699,7 @@ const PS_F=[['c',6],['en',1],['c',8],['g',1],['c',10],['en',1],['c',12],['c',14]
 // 달마다 바뀌는 프리미엄 의상 (모자 Lv.10 · 옷 Lv.20)
 const PS_MON={1:['hatTiger','spHanbok'],2:['hatHeart','spHeartknit'],3:['hatFlower','spCardigan'],4:['hatBunny','spTrench'],5:['hatParty','spHero'],6:['hatStraw','spAloha'],7:['hatShark','spVest'],8:['hatBear','spBear'],9:['hatMoon','spGold'],10:['hatPumpkin','spWitch'],11:['hatCat','spIdol'],12:['hatCrown','spXmas']};
 const psMon=()=>+qKey().split('-')[1];
-const psP=()=>{const [h,sp]=PS_MON[psMon()];return [['g',1],['c',9],['g',1],['en',2],['g',1],['c',14],['g',1],['en',2],['g',1],['lk',h],['c',22],['g',1],['en',2],['g',1],['hs',1],['g',2],['en',3],['g',1],['c',40],['lk',sp]]};
+const psP=()=>{const [h,sp]=PS_MON[psMon()];return [['g',1],['c',9],['g',1],['en',2],['g',1],['hs','hsBald'],['g',1],['en',2],['g',1],['lk',h],['c',22],['g',1],['en',2],['g',1],['hs','hsTwin'],['g',2],['en',3],['g',1],['c',40],['lk',sp]]};
 // 황금 도장 상점 의상도 달마다 2개 안팎만 판매 (가진 건 계속 보여요)
 const LK_SHOP={1:['spTux'],2:['spSpace','hatHeadset'],3:['spChef','hatChef'],4:['spTux','hatHeadset'],5:['spChef','hatChef'],6:['spSpace'],7:['spSpace','hatHeadset'],8:['spChef','hatChef'],9:['spTux'],10:['spSpace','hatHeadset'],11:['spTux','hatChef'],12:['spSanta','hatSanta']};
 const lkShopNow=id=>(LK_SHOP[psMon()]||[]).includes(id);
@@ -4763,7 +4763,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208234732';
+const BUILD='20261208235313';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
