@@ -4281,7 +4281,7 @@ function tmEnd(timeout){const T=BG.T;if(!T)return;BG.T=null;const a=bgAC();clear
     const k=a.createOscillator(),kg=a.createGain();k.frequency.setValueAtTime(140,n);k.frequency.exponentialRampToValueAtTime(40,n+.25);kg.gain.setValueAtTime(.5,n);kg.gain.exponentialRampToValueAtTime(.0001,n+.3);k.connect(kg);kg.connect(o);k.start(n);k.stop(n+.32)}}
   BG.want=null;clearTimeout(BG.tmRet);BG.tmRet=setTimeout(()=>{if(!BG.T)bgmSync()},timeout?2200:900)}
 const FOCUS_SCR=['sLesson','sStudy','sGame'];
-function bgmSync(){if(BG.T){if(cur!==BG.T.scr&&BG.T.scr)tmEnd(false);return}bgmSet(cur==='sMis'||CAP?null:cur&&FOCUS_SCR.includes(cur)?'focus':'office')}
+function bgmSync(){if(BG.T){if(cur!==BG.T.scr&&BG.T.scr)tmEnd(false);return}bgmSet(cur==='sMis'||CAP||window.__dupOn?null:cur&&FOCUS_SCR.includes(cur)?'focus':'office')}
 function audioUnlock(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}const a=bgAC();if(a&&a.state==='suspended')a.resume().catch(()=>{});if(!BG.trk&&!BG.T)bgmSync()}
 ['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,audioUnlock,{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(BG.T)tmEnd(false);BG.want='__';bgmSet(null)}else bgmSync()});
@@ -4603,7 +4603,7 @@ function capOpenAll(){const C=CAP;if(!C||C.all)return;C.all=true;capBtns([]);$('
 function capCheck(){const C=CAP;if(!C||C.opened<C.R.length||C.fin)return;C.fin=true;const c={lim:0,rare:0,n:0};C.R.forEach(r=>c[r.r]++);
   $('cpMsg').textContent='전부 열었어요!';const s=$('cpSum');s.innerHTML=`${c.lim?`<em style="background:#D2382D">한정 ${c.lim}</em>`:''}${c.rare?`<em style="background:#8E6CD8">희귀 ${c.rare}</em>`:''}<em style="background:#1F6F78">일반 ${c.n}</em>`;s.classList.add('on');$('cpM').classList.add('dim');$('cpKn').style.opacity='.15';
   if(c.lim||c.rare)capSnd('popS',{r:'rare'});C.tm.push(setTimeout(()=>capBtns([['pb','확인',()=>capEnd()]]),300))}
-function capEnd(silent){const C=CAP;if(!C)return;CAP=null;cancelAnimationFrame(C.raf);C.tm.forEach(clearTimeout);window.removeEventListener('resize',capFit);C.el.classList.remove('on');C.el.innerHTML='';try{bgmSync()}catch(e){}if(!silent&&C.onDone)C.onDone()}
+function capEnd(silent){const C=CAP;if(!C)return;CAP=null;cancelAnimationFrame(C.raf);C.tm.forEach(clearTimeout);window.removeEventListener('resize',capFit);C.el.classList.remove('on');C.el.innerHTML='';if(!silent&&C.onDone)C.onDone();try{bgmSync()}catch(e){}}
 // ===== 캡슐 뽑기 끝 =====
 
 (function(){const x=document.getElementById('hX'),e=document.getElementById('hEco');{const t=document.getElementById('hXT');if(x&&e&&t)t.after(e)}const sh=document.getElementById('sHome');if(x&&sh){const f=()=>{x.hidden=!sh.classList.contains('on')};f();new MutationObserver(f).observe(sh,{attributes:true,attributeFilter:['class']})}})();
@@ -4799,7 +4799,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261209012813';
+const BUILD='20261209013135';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -5070,7 +5070,7 @@ $('cv').textContent=gp0;
  const loop=ts=>{if(t0==null)t0=ts;const t=(ts-t0)/1000;try{render(Math.min(t,D))}catch(e){fin();return}if(t>=D+.15){fin();return}raf=requestAnimationFrame(loop)};try{render(0)}catch(e){fin();return}raf=requestAnimationFrame(loop);try{buzz('tap')}catch(e){}}
 
 function dupPlay(R,cb){const D=R.filter(r=>/\(중복\)/.test(r.n));if(!D.length){cb();return}const g=D.reduce((a,r)=>a+(+((r.d.match(/\+(\d+)/)||[])[1]||0)),0),f=D[0],k=f.ic.replace(/️/g,''),nm=f.n.replace(' (중복)','');
- if(!EMO[k]){cb();return}dupFx({k,n:D.length>1?nm+' 외 '+(D.length-1)+'개':nm,g,lim:f.r==='lim'?1:0},Math.max(0,tl().gp-g),cb)}
+ if(!EMO[k]){cb();return}window.__dupOn=true;try{bgmSync()}catch(e){}dupFx({k,n:D.length>1?nm+' 외 '+(D.length-1)+'개':nm,g,lim:f.r==='lim'?1:0},Math.max(0,tl().gp-g),()=>{window.__dupOn=false;try{bgmSync()}catch(e){}cb()})}
 
 // ===== 관리자(테스트) 모드 · 출시 전에 지울 것 =====
 // 켜는 순간 지금 기록을 백업하고, 끌 때 원래 기록으로 되돌릴 수 있어요
