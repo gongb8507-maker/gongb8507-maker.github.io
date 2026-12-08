@@ -3346,20 +3346,20 @@ function autoSheet(){const t=tl(),on=boostOn(),free=unl('auto')&&t.free.auto!==t
    $('auG').onclick=()=>{if((st.gold||0)<1){goldSheet('shop',null);return}ask('🖨️','도장으로 정리기를 켤까요?','30분 동안 1초 수익 2배','켜기',()=>{if(!add())return;st.gold--;afterTool();toast('🖨️ 도장 쾅! 30분 동안 수익 2배');autoSheet()},cGold(1))};$('auX').onclick=closeX})}
 // ----- 뽑기
 function gachaRoll(){const t=tl(),lim=limId(),R=Math.random()*100;
-  if(R<5){if(t.gx[lim]){t.gp+=10;return{ic:GX[lim][0],n:GX[lim][1]+' (중복)',d:'조각 +10',r:'lim'}}t.gx[lim]=true;return{ic:GX[lim][0],n:GX[lim][1],d:'한정 소품 · 1초 수익 +'+Math.round(GX[lim][2]*100)+'%',r:'lim'}}
-  if(R<25){const L=Object.keys(GX).filter(k=>!GX[k][3]),k=L[Math.floor(Math.random()*L.length)];if(t.gx[k]){t.gp+=5;return{ic:GX[k][0],n:GX[k][1]+' (중복)',d:'조각 +5',r:'rare'}}t.gx[k]=true;return{ic:GX[k][0],n:GX[k][1],d:'희귀 소품 · 1초 수익 +'+Math.round(GX[k][2]*100)+'%',r:'rare'}}
-  if(R<33){const c=TP(8);st.coins+=c;return{ic:'💰',n:'코인 주머니',d:'코인 +'+fmt(c),r:'n'}}
+  if(R<GP.lim){if(t.gx[lim]){t.gp+=10;return{ic:GX[lim][0],n:GX[lim][1]+' (중복)',d:'조각 +10',r:'lim'}}t.gx[lim]=true;return{ic:GX[lim][0],n:GX[lim][1],d:'한정 소품 · 1초 수익 +'+Math.round(GX[lim][2]*100)+'%',r:'lim'}}
+  if(R<GP.lim+GP.rare){const L=Object.keys(GX).filter(k=>!GX[k][3]),k=L[Math.floor(Math.random()*L.length)];if(t.gx[k]){t.gp+=5;return{ic:GX[k][0],n:GX[k][1]+' (중복)',d:'조각 +5',r:'rare'}}t.gx[k]=true;return{ic:GX[k][0],n:GX[k][1],d:'희귀 소품 · 1초 수익 +'+Math.round(GX[k][2]*100)+'%',r:'rare'}}
+  if(R<GP.lim+GP.rare+GP.coin){const c=TP(8);st.coins+=c;return{ic:'💰',n:'코인 주머니',d:'코인 +'+fmt(c),r:'n'}}
   const W=GW,sum=W.reduce((a,b)=>a+b[1],0);let x=Math.random()*sum;const id=(W.find(w=>(x-=w[1])<0)||W[0])[0];addInv(id);return{ic:TIM[id].ic,n:TIM[id].n,d:'보관함에 넣었어요',r:'n'}}
 function gachaSheet(res){const t=tl(),lim=limId(),one=TP(12),ten=TP(120);
   const top=res?(res.length===1?`<div class="tlball pop">${res[0].ic}</div><div style="text-align:center">${res[0].r!=='n'?`<span class="tlchip" style="background:${res[0].r==='lim'?'var(--red)':'#8E6CD8'}">${res[0].r==='lim'?'한정':'희귀'}</span>`:''}<div class="j" style="font-size:22px;margin-top:4px">${res[0].n}</div><div style="font-size:13px;color:var(--mute)">${res[0].d}</div></div>`
    :`<div class="tlres">${res.map(r=>`<div class="${r.r}"><i>${r.ic}</i><span>${r.n.replace(' (중복)','')}</span></div>`).join('')}</div>`)
    :`<div class="tlball">${GX[lim][0]}</div><div style="text-align:center;font-size:14px">이번 달 한정: <b style="color:var(--red)">${GX[lim][1]}</b> · 1초 수익 +5%</div>`;
   openX(`${shead('🎰','사내 뽑기','소품 · 아이템 · 코인이 나와요. 중복 소품은 조각으로')}${top}
-  <div class="card" style="padding:4px 14px;border-radius:16px"><button class="row gpP" id="gcP" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;padding-left:0;padding-right:0;cursor:pointer"><span>나올 확률</span><b>한정 5% · 희귀 20% · 일반 75% <span style="color:var(--teal)">자세히 ›</span></b></button><div class="row" style="border:0;align-items:center"><span>모은 조각 <b>${t.gp}개</b></span><button class="sb" id="gpX" style="width:auto;min-height:34px;padding:0 10px;font-size:13px">조각 교환</button></div></div>
+  <div class="card" style="padding:4px 14px;border-radius:16px"><button class="row gpP" id="gcP" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;padding-left:0;padding-right:0;cursor:pointer"><span>나올 확률</span><b>${GPtxt()} <span style="color:var(--teal)">자세히 ›</span></b></button><div class="row" style="border:0;align-items:center"><span>모은 조각 <b>${t.gp}개</b></span><button class="sb" id="gpX" style="width:auto;min-height:34px;padding:0 10px;font-size:13px">조각 교환</button></div></div>
   ${adBtnHTML('gc','gcAd','광고 보고 무료 1회')}
   <div style="display:flex;gap:8px">${inv('ticket')?`<button class="sb" id="gcT" style="flex:1;min-height:50px;font-size:15px">🎟️ 뽑기권 (${inv('ticket')})</button>`:`<button class="sb" id="gc1" style="flex:1;min-height:50px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:4px">1회 <span class="coin" style="width:15px;height:15px"></span>${fmt(one)}</button>`}<button class="pb" id="gc10" style="flex:1;min-height:50px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:4px">10+1회 <span class="coin" style="width:15px;height:15px"></span>${fmt(ten)}</button></div>
   <button class="sb" id="gcX">닫기</button>`,()=>{
-   const run=(n,c,tk)=>{if(!tk&&st.coins<c){toast('코인이 부족해요');return}ask('🎰',(n>1?'10+1회':'1회')+' 뽑을까요?',tk?'뽑기권 1장을 써요 (남은 '+inv('ticket')+'장)':'한정 5% · 희귀 20% · 일반 75%','뽑기',()=>{if(tk){if(!inv('ticket'))return;t.inv.ticket--}else{if(st.coins<c)return;st.coins-=c}const R=[];for(let i=0;i<n;i++)R.push(gachaRoll());afterTool();capShow(R,n>1,()=>gachaSheet(R))},tk?null:cCoin(c))};
+   const run=(n,c,tk)=>{if(!tk&&st.coins<c){toast('코인이 부족해요');return}ask('🎰',(n>1?'10+1회':'1회')+' 뽑을까요?',tk?'뽑기권 1장을 써요 (남은 '+inv('ticket')+'장)':GPtxt(),'뽑기',()=>{if(tk){if(!inv('ticket'))return;t.inv.ticket--}else{if(st.coins<c)return;st.coins-=c}const R=[];for(let i=0;i<n;i++)R.push(gachaRoll());afterTool();capShow(R,n>1,()=>gachaSheet(R))},tk?null:cCoin(c))};
    $('gcP').onclick=()=>probSheet();if($('gcAd'))$('gcAd').onclick=()=>adWatch('gc',()=>{const R=[gachaRoll()];afterTool();capShow(R,false,()=>gachaSheet(R))});
    if($('gcT'))$('gcT').onclick=()=>run(1,0,true);if($('gc1'))$('gc1').onclick=()=>run(1,one);$('gc10').onclick=()=>run(11,ten);
    $('gpX').onclick=()=>gpSheet();
@@ -4580,7 +4580,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208160844';
+const BUILD='20261208161437';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -4771,12 +4771,12 @@ function qStrip(){qReset();const q=st.q,done=qDone(),ob=qObj(),w=wkKey(),W=st.wq
  ${!q.claimed&&done?`<button class="pb" data-q="claim" style="background:var(--teal);min-height:44px;margin-top:8px">보상 받기 +${fmt(qReward())}</button>`:''}`}
 
 // 뽑기 확률 공개 (게임산업법 확률형 아이템 정보공개) · gachaRoll과 같은 수치
-const GW=[['glass',20],['coffee',8],['choco',18],['auto',6]];
+const GW=[['glass',20],['coffee',8],['choco',18],['auto',6]],GP={lim:1,rare:20,coin:8},GPtxt=()=>'한정 '+GP.lim+'% · 희귀 '+GP.rare+'% · 일반 '+(100-GP.lim-GP.rare)+'%';
 function probList(){const lim=limId(),rare=Object.keys(GX).filter(k=>!GX[k][3]),ws=GW.reduce((a,b)=>a+b[1],0),L=[];
- L.push([GX[lim][0],GX[lim][1],'한정',5]);rare.forEach(k=>L.push([GX[k][0],GX[k][1],'희귀',20/rare.length]));L.push(['💰','코인 주머니','일반',8]);
- GW.forEach(([id,w])=>L.push([TIM[id].ic,TIM[id].n,'일반',67*w/ws]));return L}
+ L.push([GX[lim][0],GX[lim][1],'한정',GP.lim]);rare.forEach(k=>L.push([GX[k][0],GX[k][1],'희귀',GP.rare/rare.length]));L.push(['💰','코인 주머니','일반',GP.coin]);
+ const rest=100-GP.lim-GP.rare-GP.coin;GW.forEach(([id,w])=>L.push([TIM[id].ic,TIM[id].n,'일반',rest*w/ws]));return L}
 function probSheet(){const L=probList(),tot=L.reduce((a,x)=>a+x[3],0),C={한정:'var(--red)',희귀:'#8E6CD8',일반:'var(--mute)'};
- openX(`${shead('🎰','뽑기 확률 정보','게임산업진흥법에 따라 확률을 공개해요')}
+ openX(`${shead('🎰','뽑기 확률 정보','')}
  <div class="card prT"><div class="prH"><span>나오는 것</span><span>등급 · 확률</span></div>${L.map(([ic,n,g,p])=>`<div class="prR"><span class="prN"><i>${ic}</i>${n}</span><span><em style="background:${C[g]}">${g}</em><b>${p.toFixed(2)}%</b></span></div>`).join('')}<div class="prR prS"><b>합계</b><b>${tot.toFixed(2)}%</b></div></div>
  <div class="card prI"><div>· 한정 소품은 달마다 바뀌어요 (이번 달: ${GX[limId()][1]})</div><div>· 이미 가진 소품이 나오면 조각을 줘요 (희귀 +5 · 한정 +10)</div><div>· 1회, 10+1회, 뽑기권, 광고 뽑기 모두 한 번씩 같은 확률이에요</div><div>· 표시 확률은 소수 셋째 자리에서 반올림했어요</div></div>
  <button class="sb" id="prX">뽑기로 돌아가기</button>`,()=>{$('prX').onclick=()=>gachaSheet()})}
@@ -5296,5 +5296,5 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .rcpB{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}.rcpB .sb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:56px}.rcpB .sb small{font-size:10.5px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rcpB .pb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:56px}</style><style>.shc .shNow{color:var(--teal);font-weight:900;font-size:13px}.shc .shNx{font-size:11px;color:var(--mute);margin-top:-2px}.eqC small{white-space:nowrap}</style><style>.gs>*{flex-shrink:0}</style><style>.prT{padding:4px 14px;border-radius:16px}.prH{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding:8px 0 4px;border-bottom:1.5px solid var(--ink)}
 .prR{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line,#E2DACB);font-size:14px}.prR:last-child{border-bottom:0}
 .prN{display:flex;align-items:center;gap:8px}.prN i{font-style:normal;font-size:20px;line-height:1;display:inline-flex}.prR em{font-style:normal;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:8px}.prR b{display:inline-block;min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
-.prS{border-top:2px solid var(--ink);margin-top:2px}.prI{padding:10px 14px;border-radius:16px;font-size:12.5px;line-height:1.7;color:var(--mute)}</style></body>
+.prS{border-top:2px solid var(--ink);margin-top:2px}.prI{padding:10px 14px;border-radius:16px;font-size:12.5px;line-height:1.7;color:var(--mute)}</style><style>.gpP{gap:8px;align-items:center}.gpP>span{white-space:nowrap}.gpP>b{font-size:13.5px;white-space:nowrap}</style></body>
 </html>
