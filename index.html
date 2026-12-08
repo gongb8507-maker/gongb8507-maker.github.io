@@ -2401,9 +2401,7 @@ function showSheet(s,o,g,base,qb,key,dl,tab,auto){$('mDock').classList.remove('a
   const order=s[4].map((x,i)=>[x,r[i],i]);
   $('mDock').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="gt" style="background:${GL(s,g)[1]}">${GL(s,g)[0]}</span><span class="j" style="font-size:24px">${base+qb>0?'+'+fmt(base+qb)+'코인':'코인 없음'}</span>${qb?'<span class="chip" style="font-size:12px;padding:3px 10px">빠른 답장 +'+fmt(qb)+'</span>':''}</div>
   ${(()=>{const w=s[2],v=aff(w),r=MI.res[MI.i]||{},d=r.ad||0,lv=alv(v);return `<button class="card" id="mAffC" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;text-align:left;font:inherit;color:var(--ink)"><span style="flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:var(--avbg);overflow:hidden">${portrait(PPL[w].sh,PPL[w].hr,MOOD[g])}</span><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:13px"><b>${esc(w)} 호감도 <span style="font-size:11px;color:var(--mute);font-weight:700">${lv[1]}</span></b><span><b class="j" style="font-size:18px">${v}</b> <span style="font-weight:900;color:${d>0?'#F06C8A':d<0?'var(--red)':'var(--mute)'}">${d>0?'+'+d:d<0?d:'±0'}</span></span></div>${heartBar(v)}</div></button>`})()}
-  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:2px"></div>${fbHTML(s,o,g)}<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:2px"><b style="font-size:14px">다른 직장인은 이렇게 고를 것 같아요</b><span class="chip" style="font-size:12px;padding:2px 9px;background:var(--soft)">예상 · 실제 통계 아님</span></div>
-  <div class="rtab">${[['all','전체'],['new','신입'],['boss','부장']].map(([k,n])=>`<button aria-pressed="${k===tab}" data-t="${k}">${n}</button>`).join('')}</div>
-  <div style="display:flex;flex-direction:column;gap:6px">${order.map(([x,pc,i])=>`<div class="rt" style="${i===mine?'border-width:2px':''}"><i style="width:${pc}%;background:${i===0?'#BFE5E1':i===mine?'#FFE08A':'#EDE6DA'}"></i><div><span style="flex:1">${fill(x[0])} ${i===0?'<span class="tg" style="background:#1F6F78;color:var(--onA)">'+(isSk(s)?'정답':'최선')+'</span>':''} ${i===mine?'<span class="tg" style="background:var(--ink);color:#FFD84D">내 선택</span>':''}</span><b>${pc}%</b></div></div>`).join('')}</div>
+  ${fbHTML(s,o,g)}
   <div class="tip"><span class="lb">${isSk(s)?s[6]+' 실무 팁':'실무 팁'}</span>${isSk(s)&&SKV[s[7]]?(SKV[s[7]].a?'<div style="margin:4px 0 6px">'+mock(SKV[s[7]].a)+'</div>':'')+kcaps(SKV[s[7]].k):''}<p style="margin:0;font-size:14px;line-height:1.55">${s[5]}</p></div>
   <button class="pb" id="mNext">${MI.i<MI.seq.length-1?'다음 장면':'퇴근하기'}</button>`;
   $('mDock').scrollTop=0;fitQ();if(auto)dockToTip(MI.run);if($('mAffC'))$('mAffC').onclick=()=>openMate(s[2]);
@@ -4640,7 +4638,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208180520';
+const BUILD='20261208181301';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
