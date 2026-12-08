@@ -4579,7 +4579,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208033309';
+const BUILD='20261208115340';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -5281,5 +5281,5 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .rcpQc{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.rcpQc>span{border:1.5px solid var(--ink);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:700;background:#fff;color:var(--mute)}.rcpQc>span.ok{color:var(--ink)}
 .rcpQw{font-size:11.5px;color:#7a6a3a;margin-top:6px}
 .rcpTip{font-size:13px;line-height:1.5;background:#fff;border:1.5px dashed #C9A93B;border-radius:12px;padding:8px 12px}
-.rcpB{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}.rcpB .sb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:56px}.rcpB .sb small{font-size:10.5px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rcpB .pb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:56px}</style><style>.shc .shNow{color:var(--teal);font-weight:900;font-size:13px}.shc .shNx{font-size:11px;color:var(--mute);margin-top:-2px}.eqC small{white-space:nowrap}</style></body>
+.rcpB{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}.rcpB .sb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:56px}.rcpB .sb small{font-size:10.5px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rcpB .pb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:56px}</style><style>.shc .shNow{color:var(--teal);font-weight:900;font-size:13px}.shc .shNx{font-size:11px;color:var(--mute);margin-top:-2px}.eqC small{white-space:nowrap}</style><style>.gs>*{flex-shrink:0}</style></body>
 </html>
