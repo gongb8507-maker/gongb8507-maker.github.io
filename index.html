@@ -3359,8 +3359,8 @@ function gachaSheet(res){const t=tl(),lim=limId(),one=TP(12),ten=TP(120);
   ${adBtnHTML('gc','gcAd','광고 보고 무료 1회')}
   <div style="display:flex;gap:8px">${inv('ticket')?`<button class="sb" id="gcT" style="flex:1;min-height:50px;font-size:15px">🎟️ 뽑기권 (${inv('ticket')})</button>`:`<button class="sb" id="gc1" style="flex:1;min-height:50px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:4px">1회 <span class="coin" style="width:15px;height:15px"></span>${fmt(one)}</button>`}<button class="pb" id="gc10" style="flex:1;min-height:50px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:4px">10+1회 <span class="coin" style="width:15px;height:15px"></span>${fmt(ten)}</button></div>
   <button class="sb" id="gcX">닫기</button>`,()=>{
-   const run=(n,c,tk)=>{if(!tk&&st.coins<c){toast('코인이 부족해요');return}ask('🎰',(n>1?'10+1회':'1회')+' 뽑을까요?',tk?'뽑기권 1장을 써요 (남은 '+inv('ticket')+'장)':GPtxt(),'뽑기',()=>{if(tk){if(!inv('ticket'))return;t.inv.ticket--}else{if(st.coins<c)return;st.coins-=c}const R=[];for(let i=0;i<n;i++)R.push(gachaRoll());afterTool();capShow(R,n>1,()=>gachaSheet(R))},tk?null:cCoin(c))};
-   $('gcP').onclick=()=>probSheet();if($('gcAd'))$('gcAd').onclick=()=>adWatch('gc',()=>{const R=[gachaRoll()];afterTool();capShow(R,false,()=>gachaSheet(R))});
+   const run=(n,c,tk)=>{if(!tk&&st.coins<c){toast('코인이 부족해요');return}ask('🎰',(n>1?'10+1회':'1회')+' 뽑을까요?',tk?'뽑기권 1장을 써요 (남은 '+inv('ticket')+'장)':GPtxt(),'뽑기',()=>{if(tk){if(!inv('ticket'))return;t.inv.ticket--}else{if(st.coins<c)return;st.coins-=c}const R=[];for(let i=0;i<n;i++)R.push(gachaRoll());afterTool();capShow(R,n>1,()=>dupPlay(R,()=>gachaSheet(R)))},tk?null:cCoin(c))};
+   $('gcP').onclick=()=>probSheet();if($('gcAd'))$('gcAd').onclick=()=>adWatch('gc',()=>{const R=[gachaRoll()];afterTool();capShow(R,false,()=>dupPlay(R,()=>gachaSheet(R)))});
    if($('gcT'))$('gcT').onclick=()=>run(1,0,true);if($('gc1'))$('gc1').onclick=()=>run(1,one);$('gc10').onclick=()=>run(11,ten);
    $('gpX').onclick=()=>gpSheet();
    $('gcX').onclick=closeX})}
@@ -4580,7 +4580,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208161437';
+const BUILD='20261208164050';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -4780,6 +4780,78 @@ function probSheet(){const L=probList(),tot=L.reduce((a,x)=>a+x[3],0),C={한정:
  <div class="card prT"><div class="prH"><span>나오는 것</span><span>등급 · 확률</span></div>${L.map(([ic,n,g,p])=>`<div class="prR"><span class="prN"><i>${ic}</i>${n}</span><span><em style="background:${C[g]}">${g}</em><b>${p.toFixed(2)}%</b></span></div>`).join('')}<div class="prR prS"><b>합계</b><b>${tot.toFixed(2)}%</b></div></div>
  <div class="card prI"><div>· 한정 소품은 달마다 바뀌어요 (이번 달: ${GX[limId()][1]})</div><div>· 이미 가진 소품이 나오면 조각을 줘요 (희귀 +5 · 한정 +10)</div><div>· 1회, 10+1회, 뽑기권, 광고 뽑기 모두 한 번씩 같은 확률이에요</div><div>· 표시 확률은 소수 셋째 자리에서 반올림했어요</div></div>
  <button class="sb" id="prX">뽑기로 돌아가기</button>`,()=>{$('prX').onclick=()=>gachaSheet()})}
+
+// 중복 소품 → 조각 연출 (3D 뒤집기)
+function dupFx(IT,gp0,cb){const HOST=document.createElement('div');HOST.id='dfx';HOST.innerHTML='';document.body.appendChild(HOST);
+const svg=(k,cls)=>`<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${EMO[k]}</svg>`;
+const $=id=>document.getElementById('df_'+id);
+const C=(a,b,x)=>Math.max(a,Math.min(b,x)),L=(a,b,t)=>a+(b-a)*t,P=(t,a,b)=>C(0,1,(t-a)/(b-a));
+const E={out:t=>1-Math.pow(1-t,3),in:t=>t*t*t,io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,back:t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)},bin:t=>{const c1=1.70158,c3=c1+1;return c3*t*t*t-c1*t*t},el:t=>t===0||t===1?t:Math.pow(2,-10*t)*Math.sin((t*10-.75)*(2*Math.PI/3))+1};
+const rnd=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}})();
+HOST.insertAdjacentHTML('beforeend',`<div id="df_st">
+ <div class="hd"><div class="tlic">${svg('🎰')||''}</div><div><b>사내 뽑기</b><small>소품 · 아이템 · 코인이 나와요</small></div></div>
+ <div id="df_cnt" class="cnt"><span class="pz">${svg('🧩')}</span><span>조각</span><b id="df_cv">0</b></div>
+ <div id="df_fx"></div>
+ <div id="df_lbl" class="lbl"><div class="nm">${IT.n} ${IT.lim?'<i class="dup" style="background:#8E6CD8">한정</i>':''}<i id="df_dup" class="dup">중복</i></div><div class="sub" id="df_sub">이미 가진 소품이에요</div></div>
+ <div id="df_res" class="res"><span class="mb">${svg(IT.k,'mi')}</span><span class="ar">→</span><span class="mp">${svg('🧩','mi')}</span><b>조각 +${IT.g}</b></div><div id="df_res2" class="res2">중복 소품은 조각으로 바꿔 드려요</div>
+ ${[0,1,2,3,4].map(i=>`<div class="p1" id="df_u${i}">+1</div>`).join('')}
+</div>`);
+const ball=(id,extra)=>`<div id="df_df_${id}" class="ball" style="${extra||''}">${svg(IT.k,'ic')}</div>`;
+const piece=(id)=>`<div id="df_df_${id}" class="pc">${svg('🧩')}</div>`;
+// 공통: 공 등장, 라벨, 카운터 이동
+function intro(t,b){const p=P(t,0,.45),s=t<.45?E.back(p):1;b.style.transform=`translate(-50%,-50%) scale(${.3+.7*s}) rotate(${(1-E.out(p))*-30}deg)`;b.style.opacity=C(0,1,p*3)}
+function label(t,t0,t1){const l=$('lbl'),a=P(t,.35,.6);l.style.opacity=a*(1-P(t,t0,t1));l.style.transform=`translateY(${(1-E.out(a))*10}px)`;const d=$('dup'),dp=P(t,.55,.8);d.style.transform=`scale(${dp?E.back(dp):0}) rotate(-8deg)`}
+function counter(t,arrive){const n=arrive.filter(a=>t>=a).length,c=$('cnt'),last=Math.max(-1,...arrive.filter(a=>t>=a));const k=last>0?P(t,last,last+.18):1;$('cv').textContent=12+n;c.style.transform=`scale(${1+.18*Math.sin(Math.PI*k)*(k<1?1:0)})`;c.classList.toggle('hot',n>0&&n<5||(n===5&&t<arrive[4]+.4));arrive.forEach((a,i)=>{const u=$('u'+i),k=P(t,a,a+.55);u.style.opacity=t>=a?(k<.6?1:1-(k-.6)/.4):0;u.style.transform=`translate(${(i%2?8:-6)}px,${-E.out(k)*22}px) scale(${.7+.3*E.back(Math.min(1,k*3))})`});const g=P(t,arrive[4],arrive[4]+.5);$('cnt').style.boxShadow=t>=arrive[4]?`0 2px 0 #1E1B16,0 0 0 ${g*10}px rgba(93,187,124,${.5*(1-g)})`:'0 2px 0 #1E1B16'}
+function result(t,t0){const r=$('res'),p=P(t,t0,t0+.4);r.style.opacity=C(0,1,p*2);r.style.transform=`translate(-50%,0) scale(${p?.5+.5*E.back(p):.5})`;const q=P(t,t0+.25,t0+.55);$('res2').style.opacity=q;$('res2').style.transform=`translate(-50%,${(1-E.out(q))*8}px)`}
+// 조각이 카운터로 날아가는 공통 함수
+const CX=286,CY=38;
+function fly(el,t,t0,dur,x0,y0,rot0,i){const p=P(t,t0,t0+dur);if(p<=0){return false}const e=E.in(p)*.55+E.io(p)*.45;const mx=(x0+CX)/2+(i%2?40:-40),my=Math.min(y0,CY)-60-(i*13)%40;const x=(1-e)*(1-e)*x0+2*(1-e)*e*mx+e*e*CX,y=(1-e)*(1-e)*y0+2*(1-e)*e*my+e*e*CY;el.style.transform=`translate(${x-15}px,${y-15}px) rotate(${rot0*(1-e)}deg) scale(${1-.45*e})`;el.style.opacity=p>=1?0:1;return true}
+
+// ===== 퍼즐 공통 =====
+const K=60,SC=K/12,MG=2.2*SC+1,R=2.2*SC,CL=180-K,CT=160-K;
+const pp=(ix,iy)=>`${((ix-4)*SC).toFixed(2)} ${((iy-7)*SC+MG).toFixed(2)}`;
+const PZ=`M${pp(4,7)} L${pp(8,7)} A${R} ${R} 0 1 1 ${pp(12,7)} L${pp(16,7)} L${pp(16,11)} A${R} ${R} 0 1 1 ${pp(16,15)} L${pp(16,19)} L${pp(12,19)} A${R} ${R} 0 1 0 ${pp(8,19)} L${pp(4,19)} L${pp(4,14.8)} A${R} ${R} 0 1 0 ${pp(4,11.2)} Z`;
+const CELLS=[[0,0],[1,0],[0,1],[1,1]];
+const face=(ix,iy)=>`<div style="position:absolute;left:${-ix*K-MG}px;top:${-iy*K+MG-MG}px;width:${2*K+2*MG}px;height:${2*K+2*MG}px;background:#FFF4D2;display:grid;place-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" style="width:74px;height:74px">${EMO[IT.k]}</svg></div>`;
+function makePieces(host){CELLS.forEach(([ix,iy],i)=>{host.insertAdjacentHTML('beforeend',`<div class="pw" id="df_w${i}" style="position:absolute;left:${CL+ix*K}px;top:${CT+iy*K-MG}px;width:${K+MG}px;height:${K+MG}px;transform-origin:${K/2}px ${K/2+MG}px;opacity:0"><div class="pin" style="position:absolute;inset:0;clip-path:path('${PZ}')">${face(ix,iy)}<div class="mint" style="position:absolute;inset:0;background:#9EE0C0;opacity:0"></div><div class="shine" style="position:absolute;inset:0;opacity:0;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%)"></div></div><svg style="position:absolute;inset:0;overflow:visible" width="${K+MG}" height="${K+MG}"><path d="${PZ}" fill="none" stroke="#1E1B16" stroke-width="2.6" stroke-linejoin="round"/></svg></div>`)})}
+const pc=i=>$('w'+i);
+// 조각 하나를 (dx,dy,rot,scale) 상태로 놓기 (원래 자리 기준)
+function setP(i,dx,dy,rot,sc,mint,op,shine){const e=pc(i);e.style.opacity=op==null?1:op;e.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${sc})`;e.querySelector('.mint').style.opacity=mint||0;e.querySelector('.shine').style.opacity=shine||0}
+// 원래 자리 중심
+const home=i=>{const[ix,iy]=CELLS[i];return[CL+ix*K+K/2,CT+iy*K+K/2]};
+const CHX=258,CHY=38,PS=20/K; // 카운터 아이콘 위치와 크기
+// (x0,y0)에서 카운터로 (원래 자리 기준 오프셋 계산)
+function flyP(i,t,t0,dur,x0,y0,r0,s0,bend){const p=P(t,t0,t0+dur);if(p<=0)return false;const e=E.in(p)*.5+E.io(p)*.5,[hx,hy]=home(i);const mx=(x0+CHX)/2+(bend||0),my=Math.min(y0,CHY)-70;const x=(1-e)*(1-e)*x0+2*(1-e)*e*mx+e*e*CHX,y=(1-e)*(1-e)*y0+2*(1-e)*e*my+e*e*CHY;setP(i,x-hx,y-hy,r0*(1-e),L(s0,PS,e),C(0,1,p*1.6),p>=1?0:1);return true}
+// 공 → 카드 변형 요소
+function morphBall(){fx.insertAdjacentHTML('afterbegin',`<div id="df_mb" class="ball" style="overflow:hidden"><div id="df_mbf" style="position:absolute;inset:0;background:#FFF4D2;opacity:0"></div><svg id="df_mbi" viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" style="width:62px;height:62px;position:relative">${EMO[IT.k]}</svg></div><svg id="df_sm" style="position:absolute;left:${CL}px;top:${CT}px;overflow:visible" width="${2*K}" height="${2*K}"></svg>`)}
+function morph(t,t0,t1){const m=$('mb'),p=E.io(P(t,t0,t1));intro(t,m);if(t<t0)return p;const sz=L(120,2*K,p);m.style.width=m.style.height=sz+'px';m.style.borderRadius=L(60,14,p)+'px';m.style.transform=`translate(-50%,-50%) scale(${1+.06*Math.sin(Math.PI*p)})`;$('mbf').style.opacity=p;const ic=$('mbi');ic.style.width=ic.style.height=L(62,74,p)+'px';m.style.boxShadow=`0 ${L(5,4,p)}px 0 #1E1B16`;return p}
+// 카드 위 이음선(내부 선만) 그리기
+function seams(t,t0,t1){const s=$('sm');if(!s.innerHTML){const s4=SC;const VS=`M${K} 0 L${K} ${4*s4} A${R} ${R} 0 1 1 ${K} ${8*s4} L${K} ${K+4*s4} A${R} ${R} 0 1 1 ${K} ${K+8*s4} L${K} ${2*K}`,HS=`M0 ${K} L${4*s4} ${K} A${R} ${R} 0 1 1 ${8*s4} ${K} L${K+4*s4} ${K} A${R} ${R} 0 1 1 ${K+8*s4} ${K} L${2*K} ${K}`;s.innerHTML=[VS,HS].map(d=>`<path class="sl" d="${d}" fill="none" stroke="#1E1B16" stroke-width="2.4" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>`).join('')}
+ const p=E.io(P(t,t0,t1));s.querySelectorAll('.sl').forEach(e=>e.setAttribute('stroke-dashoffset',100*(1-p)));s.style.opacity=t<t0?0:1;return p}
+// 카운터: 도착할 때마다 숫자가 굴러 올라감 (12→17)
+function counter2(t,arr){const n=arr.filter(a=>t>=a).length,last=Math.max(-1,...arr.filter(a=>t>=a));const k=last>0?P(t,last,last+.2):1;const v=n===arr.length?gp0+IT.g:gp0+Math.floor(n*IT.g/arr.length);$('cv').textContent=v;const c=$('cnt');c.style.transform=`scale(${1+.2*Math.sin(Math.PI*k)*(k<1?1:0)})`;c.classList.toggle('hot',n>0&&t<arr[arr.length-1]+.5);const g=P(t,arr[arr.length-1],arr[arr.length-1]+.5);c.style.boxShadow=t>=arr[arr.length-1]?`0 2px 0 #1E1B16,0 0 0 ${g*10}px rgba(93,187,124,${.5*(1-g)})`:'0 2px 0 #1E1B16';const u=$('u0'),q=P(t,arr[arr.length-1],arr[arr.length-1]+.7);u.textContent='+'+IT.g;u.style.opacity=t>=arr[arr.length-1]?(q<.6?1:1-(q-.6)/.4):0;u.style.transform=`translateY(${-E.out(q)*20}px) scale(${.7+.3*E.back(Math.min(1,q*3))})`}
+
+// 2 3D 뒤집기: 공이 뒤집히며 뒷면이 퍼즐 카드
+let fx=$('fx');morphBall();makePieces(fx);
+const AR=[2.7,2.85,3.0,3.15],DR=[[-1,-1],[1,-1],[-1,1],[1,1]];
+function render(t){label(t,1.0,1.25);const m=$('mb');intro(t,m);
+ const f=P(t,.95,1.55),half=f>=.5,sx=Math.abs(Math.cos(Math.PI*E.io(f))),lift=Math.sin(Math.PI*f)*26;
+ if(t>=.95){m.style.transform=`translate(-50%,calc(-50% - ${lift}px)) scaleX(${Math.max(.02,sx)})`;if(half){m.style.width=m.style.height=2*K+'px';m.style.borderRadius='14px';$('mbf').style.opacity=1;$('mbi').style.width=$('mbi').style.height='74px';m.style.boxShadow='0 4px 0 #1E1B16'}}
+ // 뒷면에 이음선은 바로 보이게 (뒤집힌 순간)
+ const s=$('sm');seams(t,1.25,1.55);s.style.transform=`translateY(${-lift}px) scaleX(${half?Math.max(.02,sx):0})`;s.style.transformOrigin=`${K}px ${K}px`;s.style.opacity=half&&t<1.8?1:0;
+ const sp=t>=1.8;if(sp)m.style.opacity=0;
+ for(let i=0;i<4;i++){const[hx,hy]=home(i),[dx,dy]=DR[i],lo=E.back(P(t,1.8,2.1)),o=lo*11;if(!sp){pc(i).style.opacity=0;continue}
+  if(!flyP(i,t,AR[i]-.6,.6,hx+dx*o,hy+dy*o,dx*dy*8,1,(i%2?30:-30)))setP(i,dx*o,dy*o,dx*dy*8*lo,1,0,1,P(t,1.8,2.0)<1?Math.sin(Math.PI*P(t,1.8,2.0))*.8:0)}
+ counter2(t,AR);result(t,AR[AR.length-1]-.25)}
+
+$('cv').textContent=gp0;
+ const D=4.4;let t0=null,raf=0,done=false;const sc=Math.min(window.innerWidth,430)/360;HOST.querySelector('#df_st').style.transform=`scale(${sc})`;
+ const fin=()=>{if(done)return;done=true;cancelAnimationFrame(raf);HOST.classList.add('out');setTimeout(()=>{HOST.remove();cb&&cb()},220)};
+ HOST.onclick=fin;
+ const loop=ts=>{if(t0==null)t0=ts;const t=(ts-t0)/1000;try{render(Math.min(t,D))}catch(e){fin();return}if(t>=D+.15){fin();return}raf=requestAnimationFrame(loop)};try{render(0)}catch(e){fin();return}raf=requestAnimationFrame(loop);try{buzz(8)}catch(e){}}
+
+function dupPlay(R,cb){const D=R.filter(r=>/\(중복\)/.test(r.n));if(!D.length){cb();return}const g=D.reduce((a,r)=>a+(+((r.d.match(/\+(\d+)/)||[])[1]||0)),0),f=D[0],k=f.ic.replace(/️/g,''),nm=f.n.replace(' (중복)','');
+ if(!EMO[k]){cb();return}dupFx({k,n:D.length>1?nm+' 외 '+(D.length-1)+'개':nm,g,lim:f.r==='lim'?1:0},Math.max(0,tl().gp-g),cb)}
 
 // 시작
 if(st.name&&st.tut&&st.gdx==null)st.gdx=99;
@@ -5296,5 +5368,5 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .rcpB{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}.rcpB .sb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:56px}.rcpB .sb small{font-size:10.5px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rcpB .pb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:56px}</style><style>.shc .shNow{color:var(--teal);font-weight:900;font-size:13px}.shc .shNx{font-size:11px;color:var(--mute);margin-top:-2px}.eqC small{white-space:nowrap}</style><style>.gs>*{flex-shrink:0}</style><style>.prT{padding:4px 14px;border-radius:16px}.prH{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding:8px 0 4px;border-bottom:1.5px solid var(--ink)}
 .prR{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line,#E2DACB);font-size:14px}.prR:last-child{border-bottom:0}
 .prN{display:flex;align-items:center;gap:8px}.prN i{font-style:normal;font-size:20px;line-height:1;display:inline-flex}.prR em{font-style:normal;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:8px}.prR b{display:inline-block;min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
-.prS{border-top:2px solid var(--ink);margin-top:2px}.prI{padding:10px 14px;border-radius:16px;font-size:12.5px;line-height:1.7;color:var(--mute)}</style><style>.gpP{gap:8px;align-items:center}.gpP>span{white-space:nowrap}.gpP>b{font-size:13.5px;white-space:nowrap}</style></body>
+.prS{border-top:2px solid var(--ink);margin-top:2px}.prI{padding:10px 14px;border-radius:16px;font-size:12.5px;line-height:1.7;color:var(--mute)}</style><style>.gpP{gap:8px;align-items:center}.gpP>span{white-space:nowrap}.gpP>b{font-size:13.5px;white-space:nowrap}</style><style>#dfx{position:fixed;inset:0;z-index:9999;background:rgba(245,240,230,.97);display:grid;place-items:center;animation:dfIn .2s}#dfx.out{opacity:0;transition:opacity .2s}@keyframes dfIn{from{opacity:0}}#dfx *{box-sizing:border-box}#dfx #df_st{width:360px;height:360px;flex:none;font-family:Pretendard,sans-serif;color:#1E1B16}#dfx #df_st{position:relative;width:360px;height:360px;background:radial-gradient(#E6DFD1 1px,transparent 1.2px) 0 0/14px 14px,#F5F0E6}#dfx .hd{position:absolute;left:16px;top:14px;display:flex;gap:8px;align-items:center}#dfx .hd .tlic{width:34px;height:34px;border:2px solid #1E1B16;border-radius:10px;background:#FFF1B8;display:grid;place-items:center}#dfx .hd .tlic svg{width:22px}#dfx .hd b{display:block;font-size:16px;font-weight:900}#dfx .hd small{font-size:10px;color:#8a8070}#dfx .cnt{position:absolute;right:14px;top:22px;display:flex;align-items:center;gap:4px;background:#fff;border:2px solid #1E1B16;border-radius:999px;padding:3px 10px 3px 5px;box-shadow:0 2px 0 #1E1B16;font-size:12px;font-weight:700;transform-origin:center}#dfx .cnt .pz svg{width:20px;height:20px;display:block}#dfx .cnt b{font-size:15px;font-weight:900;min-width:18px;text-align:right;font-variant-numeric:tabular-nums}#dfx .cnt.hot{background:#D8F3E2}#dfx .ball{position:absolute;left:180px;top:160px;width:120px;height:120px;border-radius:50%;border:2px solid #1E1B16;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#FFD84D 13% 50%,#E0A21B 51%);display:grid;place-items:center;box-shadow:0 5px 0 #1E1B16;transform:translate(-50%,-50%)}#dfx .ball .ic{width:62px;height:62px}#dfx .lbl{position:absolute;left:0;right:0;top:238px;text-align:center}#dfx .nm{font-size:20px;font-weight:900;display:inline-flex;align-items:center;gap:6px}#dfx .dup{font-style:normal;font-size:12px;color:#fff;background:#D2382D;border:1.5px solid #1E1B16;border-radius:7px;padding:1px 7px;display:inline-block}#dfx .sub{font-size:12.5px;color:#8a8070;margin-top:2px}#dfx .res{position:absolute;left:50%;top:150px;display:flex;align-items:center;gap:8px;background:#fff;border:2.5px solid #1E1B16;border-radius:20px;padding:10px 16px;box-shadow:0 4px 0 #1E1B16;opacity:0;white-space:nowrap}#dfx .res .mb{width:40px;height:40px;border-radius:50%;border:2px solid #1E1B16;background:#E9E4DA;display:grid;place-items:center;filter:grayscale(.7)}#dfx .res .mp{width:40px;height:40px;border-radius:12px;border:2px solid #1E1B16;background:#D8F3E2;display:grid;place-items:center}#dfx .res .mi{width:26px;height:26px}#dfx .res .ar{font-weight:900;color:#8a8070}#dfx .res b{font-size:22px;font-weight:900;color:#1F6F78;margin-left:2px}#dfx .res2{position:absolute;left:50%;top:224px;font-size:12.5px;color:#8a8070;opacity:0;white-space:nowrap}#dfx .p1{position:absolute;right:22px;top:56px;font-size:16px;font-weight:900;color:#2E8A4E;opacity:0;text-shadow:0 1px 0 #fff}#dfx .pc{position:absolute;left:0;top:0;width:30px;height:30px;opacity:0}#dfx .pc svg{width:30px;height:30px;filter:drop-shadow(0 2px 0 rgba(30,27,22,.25))}#dfx #df_fx{position:absolute;inset:0;pointer-events:none}</style></body>
 </html>
