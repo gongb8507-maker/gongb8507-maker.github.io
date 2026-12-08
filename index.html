@@ -2121,6 +2121,7 @@ function scene(o){
     else s+=`<rect x="34" y="${sy-8}" width="64" height="50" rx="3" fill="#fff" stroke="#1E1B16" stroke-width="1.4"/><rect x="34" y="${sy-8}" width="64" height="13" fill="#D2382D" stroke="#1E1B16" stroke-width="1.4"/><text x="66" y="${sy+2}" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family=Pretendard>12월</text><path d="M42 ${sy+14} h48 M42 ${sy+24} h48 M42 ${sy+34} h30" stroke="#C9C2B6" stroke-width="2"/>`;
     if(!items.has('shelf'))s+=`<rect class="calhit" x="28" y="${sy-14}" width="76" height="62" fill="transparent" style="cursor:pointer"><title>달력: 날짜별 기록 보기</title></rect>`;
     if(top>=170){const py=Math.round(top*.22)-12,pdx=o.seat===3?-16:0;s+=`<g transform="translate(${pdx} 0) rotate(-3 105 ${py+40})"><rect x="60" y="${py}" width="90" height="74" rx="3" fill="#fff" stroke="#1E1B16" stroke-width="1.6"/><rect x="66" y="${py+6}" width="78" height="40" fill="#FFD84D" stroke="#1E1B16" stroke-width="1"/>${polArt(py)}</g><rect class="polhit" x="${56+pdx}" y="${py-4}" width="98" height="84" fill="transparent" style="cursor:pointer"><title>폴라로이드 꾸미기</title></rect>`;if(!(o.seat>=1))s+=`<rect x="196" y="${py+6}" width="118" height="26" rx="5" fill="#fff" stroke="#1E1B16" stroke-width="1.5"/><path d="M206 ${py+15} h98 M206 ${py+23} h98" stroke="#C9C2B6" stroke-width="2"/>`}
+    else if(top>=90){const py=0,sh=items.has('shelf')&&!(SK>=2),sc=sh?.55:.7,px=sh?150:110,py0=sy-12;s+=`<g transform="translate(${px} ${py0}) scale(${sc}) translate(-60 0)"><g transform="rotate(4 105 40)"><rect x="60" y="0" width="90" height="74" rx="3" fill="#fff" stroke="#1E1B16" stroke-width="2"/><rect x="66" y="6" width="78" height="40" fill="#FFD84D" stroke="#1E1B16" stroke-width="1.2"/>${polArt(py)}</g></g><rect class="polhit" x="${px-4}" y="${py0-4}" width="${Math.round(98*sc)}" height="${Math.round(84*sc)}" fill="transparent" style="cursor:pointer"><title>폴라로이드 꾸미기</title></rect>`}
     if(items.has('award')&&!(o.seat>=1))s+=`<rect x="160" y="${sy-10}" width="56" height="44" rx="2" fill="#F5D27A" stroke="#1E1B16" stroke-width="1.6"/><rect x="166" y="${sy-4}" width="44" height="32" fill="#FFFBEA" stroke="#1E1B16" stroke-width="1"/><text x="188" y="${sy+10}" text-anchor="middle" font-size="8" font-weight="900" fill="#1E1B16" font-family=Pretendard>표창장</text><circle cx="188" cy="${sy+19}" r="5" fill="#D2382D"/>`;
     if(items.has('award')&&!(o.seat>=1)&&o.hits)s+=`<rect data-hit="award" x="156" y="${sy-14}" width="64" height="52" fill="transparent" style="cursor:pointer"/>`;
   }
@@ -4763,7 +4764,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208235747';
+const BUILD='20261209003631';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -5433,14 +5434,14 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 #hud.v2 .hx{display:none!important}
 #hud.v2{padding-bottom:2px}
 #hEco{display:none!important}
-#hFab{position:absolute;right:10px;top:10px;z-index:4;display:flex;flex-direction:column;gap:8px}
+#hFab{position:absolute;right:10px;top:10px;z-index:4;display:flex;flex-direction:row;gap:8px}
 #hFab .hib,#hFab .hset,#hFab .hxT .hcin .hch{width:40px;height:40px;min-height:40px;border-radius:50%!important;background:var(--card)!important;border:1.5px solid var(--ink)!important;box-shadow:0 2px 0 var(--ink)!important;color:var(--ink);display:grid;place-items:center;padding:0;position:relative;opacity:1}
 #hFab .hib svg,#hFab .hset svg,#hFab .hch svg{width:20px;height:20px}
 #hFab .hidot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:var(--red);border:1.5px solid var(--card)}
 #hFab .hxT{display:block;position:relative;width:40px}#hFab .hxT .hcin{position:relative!important;top:0!important;right:0!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;width:40px!important;min-width:40px}
 #hFab .hxT .hcin .hch b{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:800 10.5px/15px Pretendard,sans-serif;border:1.5px solid var(--card);text-align:center}
 #hFab .hxT .hcin.all .hch b{background:var(--teal)}#hFab .hxT .hcin .hch i{display:none}
-#hFab .hxT .hcin .hci{position:absolute;right:calc(100% + 8px);left:auto;top:-2px;min-width:200px}
+#hFab .hxT .hcin .hci{position:absolute;right:-48px;left:auto;top:calc(100% + 10px);min-width:200px}
 #hFab .hset{opacity:1}
 </style>
 <style id="pbv2">
