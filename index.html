@@ -3014,7 +3014,7 @@ function sfx(k,n){if(k==='ok'){tone(880,0,.09,'triangle',.16);tone(1320,.07,.14,
   else if(k==='win'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.09,.2,'triangle',.14))}
   else if(k==='tick')tone(1200,0,.03,'square',.03)}
 function iosTap(){try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);l.addEventListener('click',e=>e.stopPropagation());i.addEventListener('click',e=>e.stopPropagation());document.head.appendChild(l);l.click();document.head.removeChild(l)}catch(e){}}
-function buzz(p){if(!fxOn('vib'))return;try{if(navigator.vibrate&&navigator.vibrate(p))return}catch(e){}
+function buzz(p){if(!fxOn('vib'))return;try{if(navigator.vibrate){const A=/Android/i.test(navigator.userAgent),q=A?(Array.isArray(p)?p.map((v,k)=>k%2?v:Math.max(v,40)):Math.max(p,40)):p;if(navigator.vibrate(q))return}}catch(e){}
   if(!/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)||!('ontouchend' in document))return;const a=Array.isArray(p)?p:[p];let t=0;for(let k=0;k<a.length;k+=2){const d=t;if(d===0)iosTap();else if(d<600)setTimeout(iosTap,d);t+=(a[k]||0)+(a[k+1]||0)}}
 function flash(c){const d=document.createElement('div');d.className='fxflash';d.style.background=c;document.body.appendChild(d);setTimeout(()=>d.remove(),380)}
 function popTxt(el,t,c,big){if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='fxpop'+(big?' big':'');d.textContent=t;d.style.color=c||'var(--teal)';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/3)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),900)}
@@ -4648,7 +4648,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();try{buzz([30,40,60])}catch(e){}toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208195910';
+const BUILD='20261208200257';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
