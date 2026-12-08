@@ -2824,6 +2824,7 @@ const SPB={
 '총무':{t:['출장 보고','법인카드 정산','업무 인수인계','비품 신청','출장 경비 안내'],s:[
 '대전 출장 일정이 {확정됐어요|확정됬어요}.','가는 길에 거래처에 {들러|들려} 샘플을 받아 올게요.','출장비는 제가 먼저 {치렀어요|치뤘어요}.','영수증이 없으면 처리가 {안 돼요|안 되요}.','{어차피|어짜피} 다시 내야 하니 미리 챙겨 주세요.','영수증은 {깨끗이|깨끗히} 펴서 붙여 주세요.','{스테이플러|스태플러} 심이 다 떨어졌어요.','업무 {인수인계|인수인게}는 금요일에 합니다.','거래처 목록 정리는 다 {됐습니다|됬습니다}.','그동안 {수고하셨습니다|수고하셨읍니다}.','항공권은 {비즈니스|비지니스}석으로 예약했습니다.','폭설을 {무릅쓰고|무릎쓰고} 다녀왔습니다.','모르는 건 {메신저|메신져}로 물어봐 주세요.','법인카드 {결제|결재} 내역은 월말까지 올려 주세요.','이번 달 영수증은 제가 모아서 제출{할게요|할께요}.','{웬만한|왠만한} 비품은 총무팀에 있어요.','사무용품 {개수|갯수}를 적어서 신청하세요.','{셋째|세째} 날은 공장 견학이 있습니다.']}};
 const SPP=(()=>{const L=[];Object.values(SPB).forEach(T=>T.s.forEach(x=>x.replace(/\{([^|}]+)\|([^}]+)\}/g,(m,a,b)=>{if(!L.some(q=>q[0]===a))L.push([a,b])})));return L})();
+const SPCTX=['결재','결제','달라서','가르쳐','잊어버리셨다면','지양','일절','로서','매고','늘려','반드시','부칠게요','이따가','나으면','제고','실제로','계발','횟수','들러','안 돼요','돼요','돼서','않게'];
 const spN=x=>(x.match(/\{/g)||[]).length,spK=x=>{const k=[];x.replace(/\{([^|}]+)\|/g,(m,a)=>k.push(a));return k};
 function spRound(prev){st.spR=Array.isArray(st.spR)?st.spR:[];const R=new Set(st.spR),TY=Object.keys(SPB);let ty;do{ty=TY[Math.floor(Math.random()*TY.length)]}while(prev&&ty===prev[0]&&TY.length>1);
  const T=SPB[ty],pool=shuffle(T.s.slice()),out=[];let n=0;
@@ -2834,11 +2835,11 @@ function spRound(prev){st.spR=Array.isArray(st.spR)?st.spR:[];const R=new Set(st
  const html=esc(body).replace(/\{([^|}]+)\|([^}]+)\}/g,(m,a,b)=>{const i=k++;return `<button class="spw" data-i="${i}">${i===bad?b:a}</button>`});
  return{d:[ty,T.t[Math.floor(Math.random()*T.t.length)]],W,bad,html}}
 function qzInfo(){ext();if(st.qz.day!==today()){st.qz.day=today();st.qz.n=0}return st.qz}
-function qzHTML(){const q=qzInfo();return `<div class="card" style="padding:16px;border-radius:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center"><div class="spDemo">팀장님 <u>결재</u> · <u class="x">몇일</u> · <u>금세</u></div><h2 class="j" style="margin:0;font-size:24px;display:flex;align-items:center;gap:8px">맞춤법 찾기${IB('quiz')}</h2>
-  <div style="font-size:13.5px;color:var(--mute)">실무 서류 속 강조된 단어 5개 중 <b style="color:var(--ink)">틀린 1개</b>를 찾아요</div>
+function qzHTML(){const q=qzInfo();return `<div class="card" style="padding:16px;border-radius:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center"><div style="font-size:44px">✏️</div><h2 class="j" style="margin:0;font-size:24px;display:flex;align-items:center;gap:8px">맞춤법 찾기${IB('quiz')}</h2>
+  
   <div style="display:flex;gap:18px"><div><b class="j" style="font-size:22px">${fmt(q.best)}</b><div style="font-size:12px;color:var(--mute)">최고 점수</div></div><div><b class="j" style="font-size:22px">${Math.max(0,3-q.n)} / 3</b><div style="font-size:12px;color:var(--mute)">오늘 무료 판</div></div></div>
   ${lgMini()}<button class="pb" id="qzGo" style="align-self:stretch">${q.n<3?'시작하기':GI(22)+' 1개로 한 판 더'}</button></div>
-  <div class="card" style="padding:4px 14px;border-radius:16px"><div class="row" style="font-size:12px;color:var(--mute);font-weight:800"><span>바른 말</span><span>자주 틀리는 말</span></div>${shuffle(SPP.slice()).slice(0,6).map(s=>`<div class="row" style="align-items:center"><b style="color:var(--teal)">${s[0]}</b><span style="color:var(--red);text-decoration:line-through">${s[1]}</span></div>`).join('')}<div style="font-size:12px;color:var(--mute);padding:8px 0;text-align:center">메일 · 보고서에서 자주 틀리는 말이에요</div></div>`}
+  <div class="card" style="padding:4px 14px;border-radius:16px"><div class="row" style="font-size:12px;color:var(--mute);font-weight:800"><span>바른 말</span><span>자주 틀리는 말</span></div>${shuffle(SPP.filter(x=>!SPCTX.includes(x[0]))).slice(0,6).map(s=>`<div class="row" style="align-items:center"><b style="color:var(--teal)">${s[0]}</b><span style="color:var(--red);text-decoration:line-through">${s[1]}</span></div>`).join('')}<div style="font-size:12px;color:var(--mute);padding:8px 0;text-align:center">메일 · 보고서에서 자주 틀리는 말이에요</div></div>`}
 let qzCat='전체';
 function bindQz(el,re){$('qzGo').onclick=()=>{const q=qzInfo(),go_=()=>{q.n++;save();qzPlay()};if(q.n>=3){if((st.gold||0)<1){goldSheet('shop',null);return}ask('✏️','도장으로 한 판 더 할까요?','오늘 무료 3판을 다 했어요','한 판 더',()=>{st.gold--;go_()},cGold(1));return}go_()}}
 function qzPlay(){window.LSTAB='sQuest';go('sLesson');let left=30,score=0,ok=0,combo=0,cur=null,tv,lock=false;
@@ -2898,7 +2899,6 @@ function lgHTML(){lgWeek();st.lg.rk=st.rank;const L=st.lg,hrs=lgHrs(),bots=lgBot
 const hudN=c=>c>=1e8?(c/1e8).toFixed(c>=1e9?0:1).replace(/\.0$/,'')+'억':c>=1e6?fmt(Math.floor(c/1e4))+'만':fmt(c);
 function setSheet(){const nA=typeof Notification!=='undefined'&&Notification.permission==='granted';
   openX(`${shead('⚙️','설정','소리 · 알림 · 절전 · 화면')}
-  <button class="sb" id="licB" style="min-height:44px;font-size:14px">글꼴 · 오픈소스 라이선스</button>
   <div class="card setc"><b>🛠️ 관리자 (테스트용)</b><button class="sb" id="admB" style="min-height:44px;font-size:15px">${st.adm?'관리자 모드 켜짐 · 열기':'관리자 모드 열기'}</button></div>
   <div class="card setc"><b>🔊 소리</b>${[['bgm','배경 음악','사무실 · 퀘스트 음악'],['snd','효과음','정답 · 오답 · 도장 소리'],['vib','진동','아이폰은 iOS 18 이상 · 시스템 햅틱 켜기']].map(([k,n,d])=>`<label class="row"><span><b>${n}</b><small>${d}</small></span><input type="checkbox" class="tgfx sw3" data-k="${k}" ${fxOn(k)?'checked':''}></label>`).join('')}<button class="sb" id="vibT" style="min-height:44px;font-size:15px;margin-top:6px">📳 진동 테스트</button>${vibWhy()?`<p style="color:var(--red)">${vibWhy()}</p>`:''}</div>
   <div class="card setc"><b>🔔 알림</b>${[['full','체력이 가득 차면'],['doc','검토·결재 서류 도착'],['sec','비서 업무 완료'],['msg','동료 메시지 (팀장님 메시지 등)'],['ev','돌발 이벤트']].map(([k,n])=>`<label class="row"><span><b>${n}</b></span><input type="checkbox" class="tgnt sw3" data-k="${k}" ${st.nt[k]?'checked':''}></label>`).join('')}
@@ -2909,6 +2909,7 @@ function setSheet(){const nA=typeof Notification!=='undefined'&&Notification.per
    <button class="sb" id="ecoNow">지금 바로 절전하기</button></div>
   <div class="card setc"><b>🎬 화면</b><label class="row"><span><b>연출 빠르게</b><small>퀘스트 장면 연출을 짧게 · 화면을 누르면 언제든 건너뛰기</small></span><input type="checkbox" class="sw3" id="setFast" ${st.fx&&st.fx.fast?'checked':''}></label></div>
   <button class="card setc setlk" id="setTh"><span>🎨</span><span><b>화면 테마</b><small>${(TH.find(t=>t.id===(st.th||''))||TH[0]).n} 사용 중</small></span><i>›</i></button>
+  <button class="card setc setlk" id="licB"><span>📄</span><span><b>글꼴 · 오픈소스 라이선스</b><small>게임에 쓰인 글꼴 18종</small></span><i>›</i></button>
   <button class="sb" id="setX">닫기</button>
   ${bizHTML()}
   <small style="display:block;text-align:center;font-size:11px;color:var(--mute);padding:6px">신입사관학교 · v${APP_VER}</small>`,el=>{$('setX').onclick=closeX;if($('setPv'))$('setPv').onclick=()=>window.open(BIZ.privacy,'_blank');el.querySelectorAll('.ecoSel button').forEach(b=>b.onclick=()=>{ecoCfg().auto=+b.dataset.v;save();el.querySelectorAll('.ecoSel button').forEach(x=>x.setAttribute('aria-pressed',x===b))});$('ecoWl').onchange=e=>{ecoCfg().wl=e.target.checked;save()};$('ecoNow').onclick=()=>{closeX();go('sHome');setTimeout(ecoEnter,300)};$('setFast').onchange=e=>{st.fx=st.fx||{};st.fx.fast=e.target.checked;save()};$('setTh').onclick=()=>{closeX();goTheme()};
@@ -4799,7 +4800,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261209013835';
+const BUILD='20261209014234';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -4927,17 +4928,18 @@ function msgSheet(){qReset();const ep=curEp(),s0=ep.s[0],who=s0[2],p=PPL[who],Q=
  <button class="pb" id="obGo">퀘스트 보러 가기</button><button class="sb" id="obX">닫기</button>`,()=>{$('obGo').onclick=()=>{closeX();go('sQuest')};$('obX').onclick=closeX})}
 // 키보드 단축키 퀴즈
 function kqState(){if(!st.kq||st.kq.d!==today())st.kq={d:today(),n:0,ok:0,q:null};return st.kq}
-function kqNew(){const i=Math.floor(Math.random()*SC.length),c=SC[i],pool=SC.filter(x=>x[0]===c[0]&&x[2].join('+')!==c[2].join('+'));const opts=[c[2]];while(opts.length<4&&pool.length){const x=pool.splice(Math.floor(Math.random()*pool.length),1)[0];if(!opts.some(o=>o.join('+')===x[2].join('+')))opts.push(x[2])}opts.sort(()=>Math.random()-.5);return{i,o:opts.map(o=>o.join('+')),a:c[2].join('+')}}
+function kqNew(){const TY=Object.keys(SPB),ty=TY[Math.floor(Math.random()*TY.length)],x=SPB[ty].s[Math.floor(Math.random()*SPB[ty].s.length)],M=[];x.replace(/\{([^|}]+)\|([^}]+)\}/g,(m,a,b)=>{M.push([a,b])});const q=Math.floor(Math.random()*M.length);let k=0;
+ const t=x.replace(/\{([^|}]+)\|([^}]+)\}/g,(m,a)=>k++===q?'@@':a);return{ty,t,o:Math.random()<.5?[M[q][0],M[q][1]]:[M[q][1],M[q][0]],a:M[q][0]}}
 function kqSheet(){const K=kqState(),rw=objRew(120);
- if(K.n>=3){openX(`${shead('⌨️','오늘의 단축키','하루 3문제 · 내일 또 만나요')}<div class="obDots">${[0,1,2].map(i=>`<i class="${i<K.ok?'on':'x'}">${i<K.ok?'✓':'✗'}</i>`).join('')}</div><div class="card" style="padding:14px;border-radius:16px;text-align:center;font-size:15px">오늘 <b>${K.ok}/3</b> 맞혔어요${K.ok===3?' 🎉':''}</div><button class="sb" id="obX">닫기</button>`,()=>{$('obX').onclick=closeX});return}
- if(!K.q){K.q=kqNew();save()}const Q=K.q,c=SC[Q.i],kb=s=>s.split('+').map(k=>`<span class="obKb">${esc(k)}</span>`).join('+');
- openX(`${shead('⌨️','오늘의 단축키','키보드를 누르면 한 문제! 하루 3번')}
+ if(K.n>=3){openX(`${shead('✏️','오늘의 맞춤법','하루 3문제 · 내일 또 만나요')}<div class="obDots">${[0,1,2].map(i=>`<i class="${i<K.ok?'on':'x'}">${i<K.ok?'✓':'✗'}</i>`).join('')}</div><div class="card" style="padding:14px;border-radius:16px;text-align:center;font-size:15px">오늘 <b>${K.ok}/3</b> 맞혔어요${K.ok===3?' 🎉':''}</div><button class="sb" id="obX">닫기</button>`,()=>{$('obX').onclick=closeX});return}
+ if(!K.q||!K.q.t){K.q=kqNew();save()}const Q=K.q;
+ openX(`${shead('✏️','오늘의 맞춤법','키보드를 누르면 한 문제! 하루 3번')}
  <div class="obDots">${[0,1,2].map(i=>`<i class="${i<K.n?'on':''}">${i<K.n?'✓':i+1}</i>`).join('')}</div>
- <div class="obQz"><small>${c[0]} · 문제 ${K.n+1}/3</small><div>${esc(c[1])}, 단축키는?</div></div>
- <div class="obOp">${Q.o.map(o=>`<button data-o="${esc(o)}">${kb(o)}</button>`).join('')}</div>
+ <div class="obQz"><small>${esc(Q.ty)} · 문제 ${K.n+1}/3</small><div class="kqT">${esc(Q.t).replace('@@','<span class="kqB">?</span>')}</div><small style="margin-top:6px">빈칸에 맞는 말은?</small></div>
+ <div class="obOp">${Q.o.map(o=>`<button data-o="${esc(o)}" style="font-size:17px;font-weight:900">${esc(o)}</button>`).join('')}</div>
  <small style="text-align:center;color:var(--mute);display:block">맞히면 💰 +${fmt(rw)} · 3문제 다 맞히면 한 번 더 +${fmt(rw)}</small>
- <button class="sb" id="obX">닫기</button>`,el=>{$('obX').onclick=closeX;el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(K.lock)return;const ok=b.dataset.o===Q.a;el.querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(x.dataset.o===Q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
-  K.n++;K.q=null;if(ok){K.ok++;st.coins+=rw;if(K.ok===3)st.coins+=rw}save();renderHud();if(!ok)buzz('bad');toast(ok?(K.ok===3&&K.n===3?'🎉 3문제 다 맞혔어요! +'+fmt(rw*2):'정답! +'+fmt(rw)):'아쉬워요 · 정답은 '+Q.a);setTimeout(()=>{if($('oX').classList.contains('on'))kqSheet()},1100)})})}
+ <button class="sb" id="obX">닫기</button>`,el=>{$('obX').onclick=closeX;el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(K.lock)return;const ok=b.dataset.o===Q.a;el.querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(x.dataset.o===Q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');const bl=el.querySelector('.kqB');if(bl){bl.textContent=Q.a;bl.classList.add('on')}
+  K.n++;K.q=null;if(ok){K.ok++;st.coins+=rw;if(K.ok===3)st.coins+=rw}save();renderHud();if(!ok)buzz('bad');toast(ok?(K.ok===3&&K.n===3?'🎉 3문제 다 맞혔어요! +'+fmt(rw*2):'정답! +'+fmt(rw)):'아쉬워요 · 정답은 '+Q.a);setTimeout(()=>{if($('oX').classList.contains('on'))kqSheet()},1400)})})}
 // 화분
 function plantSheet(){st.pl=st.pl||{last:'',n:0};const P=st.pl,t=today(),done=P.last===t,y=dNum(t)-dNum(P.last||'2000-1-1')===1,cur=done?P.n:(y?P.n:0),rw=objRew(60);
  openX(`${shead('🪴','화분 물 주기','하루 한 번 물 주면 쑥쑥 자라요')}
@@ -5664,6 +5666,7 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .spTx{font-size:16px;line-height:2.15;word-break:keep-all;color:var(--ink)}.spw{font:inherit;font-weight:800;color:var(--ink);background:#FFF1A8;border:1.5px solid var(--ink);border-radius:8px;padding:1px 6px;margin:0 1px;box-shadow:0 2px 0 var(--ink);cursor:pointer;line-height:1.5}.spw:active{transform:translateY(2px);box-shadow:none}.spw.ok{background:#CDEBDD;border-color:var(--teal);color:var(--teal)}.spw.no{background:var(--pinkS);border-color:var(--red);color:var(--red);text-decoration:line-through}
 #qzF s{color:var(--red)}#qzF b{color:var(--teal)}.spDemo{font-size:15px;font-weight:700}.spDemo u{text-decoration:none;background:#FFF1A8;border:1.5px solid var(--ink);border-radius:6px;padding:0 5px;margin:0 2px}.spDemo u.x{background:var(--pinkS);color:var(--red);text-decoration:line-through}
 .tabs button{justify-content:flex-start!important;padding-top:7px!important;gap:7px!important}.tabs button::before{top:3px!important;height:32px!important}.tabs .dot{top:1px!important}.tabs button.lk::after{top:0!important}
+.kqT{font-size:17px;line-height:1.8;word-break:keep-all}.kqB{display:inline-block;min-width:56px;padding:0 8px;margin:0 2px;border-bottom:3px solid var(--red);color:var(--red);font-weight:900;text-align:center;line-height:1.3}.kqB.on{border-color:var(--teal);color:var(--teal);background:#E6F3F1;border-radius:6px 6px 0 0}
 </style>
 </body>
 </html>
