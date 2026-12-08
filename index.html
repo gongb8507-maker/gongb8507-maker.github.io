@@ -3460,7 +3460,7 @@ function gachaSheet(res){const got=gcDaily(),t=tl(),lim=limId(),m=gcMode(),tk=in
   <div class="gcTabs"><button class="on" type="button">뽑기</button><button id="gpX" type="button">조각 교환${t.gp?`<i>${t.gp}</i>`:''}</button><button id="gcP" type="button">확률</button></div>
   ${top}
   <div class="gcBtns"><button class="gc1 ${m}" id="gc1"><b>1회</b><small>${m==='tk'?'🎟️ 뽑기권 '+tk+'개':GI(13)+' 도장 1개'}</small></button><button class="gc10" id="gc10"><b>10+1회</b><small>${GI(13)} 도장 10개</small></button></div>
-  <button class="gcAd" id="gcAd" ${al?'':'disabled'}><span class="gcAdI"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2.5" fill="#fff"/><path d="M10.2 8.3v5l4.3-2.5z" fill="#D2382D"/><path d="M9 20.5h6M12 17v3.5"/></svg></span><span class="gcAdT"><b>광고 보고 1회 더</b><small>${subOn()?'프리미엄 패스 · 광고 없이 바로':al?'30초 광고 · 공짜로 1번 뽑아요':'오늘 광고 뽑기는 다 썼어요 · 내일 또'}</small></span><span class="gcAdN">${al?'오늘 '+al+'번':'끝'}</span></button>
+  <button class="gcAd" id="gcAd" ${al?'':'disabled'}><span class="gcAdI"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2.5" fill="#fff"/><path d="M10.2 8.3v5l4.3-2.5z" fill="#D2382D"/><path d="M9 20.5h6M12 17v3.5"/></svg></span><span class="gcAdT"><b>광고 보고 1회 더</b><small>${subOn()?'프리미엄 패스 · 광고 없이 바로':'30초 광고 · 공짜로 1번 뽑아요'}</small></span>${al?`<span class="gcAdN">오늘 ${al}번</span>`:''}</button>
   <button class="sb" id="gcX">닫기</button>`,()=>{
    const goldOk=g=>{if((st.gold||0)<g){toast('황금 도장이 '+(g-(st.gold||0))+'개 모자라요');goldSheet('shop',null);return false}return true};
    $('gc1').onclick=()=>{const m=gcMode();if(m==='tk')gcPick();else if(goldOk(1))ask('🎰','1회 뽑을까요?',GPtxt(),'뽑기',()=>gcPull(1,'st'),cGold(1))};
@@ -4734,7 +4734,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261208224423';
+const BUILD='20261208224805';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -5562,7 +5562,7 @@ body.eco .app{visibility:hidden}body.eco .app *{animation-play-state:paused!impo
 .gc1{background:var(--teal);color:#fff}.gc1.st{background:var(--card);color:var(--ink)}.gc10{background:var(--red);color:#fff}
 .gcAd{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:linear-gradient(100deg,#FFF6D1,#FFE9A8);border:2px solid var(--ink);border-radius:16px;padding:10px 12px;box-shadow:0 3px 0 var(--ink);cursor:pointer;flex:none}.gcAd:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .gcAdI{width:42px;height:42px;border-radius:12px;background:var(--yel);border:2px solid var(--ink);display:grid;place-items:center;flex:none}.gcAdT{flex:1;min-width:0}.gcAdT b{display:block;font-size:15px;font-weight:900}.gcAdT small{display:block;font-size:12px;color:var(--mute);font-weight:700}
-.gcAdN{flex:none;font-size:12px;font-weight:900;background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:3px 9px}.gcAd[disabled]{background:#EFEAE0;opacity:.6;box-shadow:none}
+.gcAdN{flex:none;font-size:12px;font-weight:900;background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:3px 9px}.gcAd[disabled]{filter:grayscale(.7) brightness(.8);cursor:default;pointer-events:none}
 .gcOpt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);padding:13px 14px;border:2px solid var(--ink);border-radius:16px;background:var(--card);cursor:pointer}.gcOpt.on{background:#FFF6D1;box-shadow:0 3px 0 var(--ink)}.gcOpt[disabled]{opacity:.42;border-style:dashed}
 .gcRd{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);flex:none;display:grid;place-items:center}.gcOpt.on .gcRd:after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}.gcOi{font-size:24px;width:30px;display:grid;place-items:center}.gcOt{flex:1}.gcOt b{display:block;font-size:16px}.gcOt small{font-size:12.5px;color:var(--mute);font-weight:700}
 </style>
