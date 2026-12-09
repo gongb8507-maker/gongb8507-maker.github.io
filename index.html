@@ -761,7 +761,7 @@ const ITEMS=[
  {id:'printer',n:'개인 프린터',d:'복사기 줄 설 필요 없음',cat:'책상 위',c:520000,e:10,u:4},
  {id:'chair',n:'안마의자',d:'사장님도 탐내는 의자',cat:'바닥',c:1100000,e:18,u:4},
  {id:'sofa',n:'미니 소파',d:'잠깐 눈 붙이기 딱',cat:'바닥',c:1700000,e:32,u:5},
- {id:'aqua',n:'사무실 수족관',d:'부장실의 상징',cat:'바닥',c:4500000,e:55,u:6}];
+ {id:'aqua',n:'사무실 수족관',d:'부장실의 상징',cat:'바닥',c:2800000,e:55,u:6}];
 const GITEMS=[
  {id:'gplate',n:'황금 명패',d:'책상 앞에 반짝이는 내 이름',g:5,m:.1},
  {id:'gcat',n:'행운 고양이',d:'손을 흔들면 코인이 들어와요',g:12,m:.2},
@@ -4786,7 +4786,7 @@ function bindLgClaim(){const b=$('lgClB');if(!b)return;b.onclick=()=>{const l=st
 
 // ---- 아래 시트: 아래로 밀어서 닫기
 (function(){[['oX','xBody'],['oGold','gBody'],['oMate','mtBody'],['oAsk','askBody']].forEach(([o,b])=>{const ov=document.getElementById(o),sh=document.getElementById(b);if(!ov||!sh)return;let y0=0,dy=0,t0=0,drag=false,ok=false,lastY=0,lastT=0,vel=0;
-  sh.addEventListener('touchstart',e=>{if(e.touches.length>1){ok=false;return}ok=sh.scrollTop<=0;y0=lastY=e.touches[0].clientY;dy=0;t0=lastT=Date.now();vel=0;drag=false},{passive:true});
+  sh.addEventListener('touchstart',e=>{if(e.touches.length>1){ok=false;return}ok=sh.scrollTop<=0;if(ok){let n=e.target;while(n&&n!==sh){if(n.scrollTop>0&&n.scrollHeight>n.clientHeight+2){ok=false;break}n=n.parentElement}}y0=lastY=e.touches[0].clientY;dy=0;t0=lastT=Date.now();vel=0;drag=false},{passive:true});
   sh.addEventListener('touchmove',e=>{if(!ok)return;const y=e.touches[0].clientY,d=y-y0;if(!drag){if(d>6&&sh.scrollTop<=0){drag=true;y0=y;sh.style.animation='none';sh.style.transition='none'}else{if(d<-4)ok=false;return}}
    dy=Math.max(0,y-y0);dy=dy<0?0:dy;const now=Date.now();vel=(y-lastY)/Math.max(1,now-lastT);lastY=y;lastT=now;sh.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
   const end=()=>{if(!drag)return;drag=false;ok=false;const H=sh.offsetHeight;if(dy>Math.min(150,H*.28)||(vel>.5&&dy>30)){sh.style.transition='transform .2s cubic-bezier(.4,0,1,1)';sh.style.transform=`translateY(${H+60}px)`;
@@ -4809,7 +4809,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261209104223';
+const BUILD='20261209105434';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
