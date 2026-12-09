@@ -756,7 +756,7 @@ const ITEMS=[
  {id:'shelf',n:'벽 선반',d:'바인더 정리의 시작',cat:'벽',c:116000,e:3,u:0},
  {id:'dual',n:'서류 정리함',d:'결재 서류가 착착 쌓여요',cat:'책상 위',c:94000,e:4,u:0},
  {id:'award',n:'우수사원 표창장',d:'액자에 넣어 벽에 걸기',cat:'벽',c:900000,e:12,u:2},
- {id:'coffee',n:'개인 커피머신',d:'탕비실 안 가도 됨',cat:'책상 위',c:180000,e:10,u:3},
+ {id:'coffee',n:'개인 커피머신',d:'탕비실 안 가도 됨',cat:'책상 위',c:700000,e:10,u:3},
  {id:'lamp',n:'스탠드 조명',d:'야근도 눈이 편하게',cat:'책상 위',c:420000,e:6,u:3},
  {id:'printer',n:'개인 프린터',d:'복사기 줄 설 필요 없음',cat:'책상 위',c:520000,e:10,u:4},
  {id:'chair',n:'안마의자',d:'사장님도 탐내는 의자',cat:'바닥',c:1100000,e:18,u:4},
@@ -4809,7 +4809,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261209103510';
+const BUILD='20261209104223';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
