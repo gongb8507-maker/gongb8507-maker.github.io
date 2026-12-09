@@ -3039,7 +3039,16 @@ const cCoin=c=>['가격',`<span class="coin" style="width:16px;height:16px"></sp
 
 // ===== 몰입 효과: 소리 · 진동 · 화면 =====
 const fxOn=k=>{st.fx=st.fx||{snd:true,vib:true};return st.fx[k]!==false};
-let AC=null;function ac(){if(!fxOn('snd'))return null;try{try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+let AC=null;function ac(){if(!fxOn('snd'))return null;try{try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}if(AC&&AC.state==='closed')AC=null;AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')try{AC.resume()}catch(e){}return AC}catch(e){return null}}
+// 소리 잠금 풀기: 첫 터치·앱 복귀 때마다 오디오를 깨워요 (iOS 'interrupted', 안드로이드 웹뷰 suspended 대응)
+function acWake(){try{if(AC&&AC.state==='closed')AC=null;if(!AC){if(!fxOn('snd')&&!fxOn('bgm'))return;AC=new (window.AudioContext||window.webkitAudioContext)()}if(AC.state!=='running'){AC.resume().catch(()=>{})}if(!AC.__unl){const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);AC.__unl=1}}catch(e){}}
+// iOS 무음 스위치가 켜져 있어도 소리가 나게: 무음 오디오 태그를 함께 틀어 재생 모드로 바꿔요
+let SIL=null;function silOn(){try{if(!/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)||!('ontouchend' in document))return;if(!fxOn('snd')&&!fxOn('bgm'))return;if(!SIL){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+  SIL=document.createElement('audio');SIL.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));SIL.loop=true;SIL.setAttribute('playsinline','');SIL.setAttribute('x-webkit-airplay','deny');SIL.preload='auto';SIL.disableRemotePlayback=true}
+  if(SIL.paused&&!document.hidden){const p=SIL.play();p&&p.catch(()=>{})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&SIL)SIL.pause()}catch(e){}});
+['pointerdown','touchend','keydown','click'].forEach(ev=>document.addEventListener(ev,()=>{acWake();silOn()},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(AC)AC.__unl=0;acWake();try{bgmSync()}catch(e){}}});window.addEventListener('pageshow',()=>{if(AC)AC.__unl=0;acWake()});
 function tone(f,t0,d,type,vol,f2){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.18,t+.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function thump(){const a=ac();if(!a)return;const n=a.sampleRate*.12,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=900;g.gain.value=.55;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start();tone(110,0,.12,'sine',.25,60)}
 function sfx(k,n){if(k==='ok'){tone(880,0,.09,'triangle',.16);tone(1320,.07,.14,'triangle',.14)}
@@ -4229,7 +4238,7 @@ const BGM_T={
   mel:[{0:79,4:76,7:74,10:76},{2:72,6:76,8:79,12:81},{0:77,4:76,8:74,11:72},{6:71,8:74,12:79},{0:79,3:81,6:79,10:76},{4:73,8:76,12:79},{0:81,4:79,8:77,12:76},{4:74,10:71,12:72}]},
  focus:{bpm:96,sw:0,vol:.9,ch:[[57,60,64],[53,57,60],[55,60,64],[55,59,62]],mel:[{0:81},{},{0:79,8:76},{},{0:81,6:84},{},{0:83,4:81,8:79},{}]}};
 const BG={trk:null,step:0,next:0,tm:null,bus:null,nz:null,want:null,T:null};
-function bgAC(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();return AC}catch(e){return null}}
+function bgAC(){try{if(AC&&AC.state==='closed')AC=null;AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')try{AC.resume()}catch(e){}return AC}catch(e){return null}}
 function bgBus(a){if(BG.bus)return BG.bus;const g=a.createGain();g.gain.value=0;const c=a.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=3;c.attack.value=.01;c.release.value=.2;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=6500;g.connect(c);c.connect(f);f.connect(a.destination);BG.bus=g;
   const n=a.sampleRate*.4,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;BG.nz=b;return g}
 const mf=m=>440*Math.pow(2,(m-69)/12);
@@ -4800,7 +4809,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261209021531';
+const BUILD='20261209103510';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
