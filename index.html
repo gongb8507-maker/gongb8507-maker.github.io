@@ -2348,7 +2348,7 @@ const fill=t=>t.replace(/\{n\}/g,esc(st.name));
 function sceneAt(i){const q=MI.seq[i];if(q.k)return q.k;const s=MI.ep.s[q.s];return Array.isArray(s)?s:(MI.flag?s.g:s.b)}
 const isSk=s=>!!s[6];
 const GL=(s,g)=>isSk(s)?[['정답','#1F6F78'],['거의 정답','#2E6FB7'],['아쉬움','#8A6D00'],['오답','#D2382D']][g]:GRADE[g];
-function recallScene(){if(st.rank<1||Math.random()>=.3)return null;ext();const R=[];for(let r=0;r<st.rank;r++)(POOL[r]||[]).forEach((x,i)=>{if(!st.tc[x[1]+'|'+x[2][0]])R.push([r,i])});if(!R.length)return null;const [r,i]=pick(R),x=POOL[r][i],sc=['17:30',x[0],x[1],x[2],x[3].map((o,g)=>[o,g]),x[4]];sc.rc=r;return sc}
+function recallScene(){if(st.rank<1||Math.random()>=.5)return null;ext();const R=[];for(let r=0;r<st.rank;r++)(POOL[r]||[]).forEach((x,i)=>{if(!st.tc[x[1]+'|'+x[2][0]])R.push([r,i])});if(!R.length)return null;const [r,i]=pick(R),x=POOL[r][i],sc=['17:30',x[0],x[1],x[2],x[3].map((o,g)=>[o,g]),x[4]];sc.rc=r;return sc}
 function buildSeq(){const [a,b]=pickSkills(),L=[{s:0},{s:1},{k:skillScene(a,'11:30')},{s:2},{s:3},{k:skillScene(b,'16:30')},{s:4}],rc=recallScene();if(rc)L.splice(6,0,{k:rc});return L}
 function startMission(){if(!st.name)return;clearInterval(MI.tiv);qReset();Object.assign(MI,{items:0,keepMsg:'',seq:buildSeq(),i:0,res:[],earn:0,on:true,flag:true,run:MI.run+1,t0:{trust:st.trust,like:st.like},pr:false,ep:curEp()});MI.first=st.gdx===0;if(st.gdx===0){st.gdx=1;save()}st.plan.used=true;(st.plan.ids||[]).forEach(id=>{if(typeof id==='string')xMark(id)});save();
   go('sMis');$('mChat').innerHTML=`<div class="dv">${RANKS[st.rank]}의 하루 · ${MI.ep.title}</div>`;$('mDock').innerHTML='';playScene()}
@@ -4894,7 +4894,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261209183514';
+const BUILD='20261209194804';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
