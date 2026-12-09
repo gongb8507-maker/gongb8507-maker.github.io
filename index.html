@@ -744,7 +744,9 @@ const fmt=n=>Math.floor(n).toLocaleString('ko-KR');
 const f1=n=>(Math.round(n*10)/10).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
-const today=()=>{const d=new Date();if(window.ADMD&&!window.__APP)d.setDate(d.getDate()+window.ADMD);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+// 관리자 모드: 출시·홍보용으로 꺼 둠 (테스트 빌드에서만 켜짐)
+function noAdm(){return !!window.__APP||!window.__t}
+const today=()=>{const d=new Date();if(window.ADMD&&!noAdm())d.setDate(d.getDate()+window.ADMD);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
 // ===== 데이터 =====
 const RANKS=['인턴','사원','주임','대리','과장','차장','부장'],RT=[0,4,12,26,52,92,170];
@@ -2901,7 +2903,7 @@ const bigU=(c,d,u)=>{const v=c/d;return (v<10?v.toFixed(1):v<1e4?Math.floor(v).t
 const hudN=c=>c>=1e16?bigU(c,1e16,'경'):c>=1e12?bigU(c,1e12,'조'):c>=1e8?(c/1e8).toFixed(c>=1e9?0:1).replace(/\.0$/,'')+'억':c>=1e6?fmt(Math.floor(c/1e4))+'만':fmt(c);
 function setSheet(){const nA=window.APP_NOTI_ASK?!!window.APP_NOTI_OK:typeof Notification!=='undefined'&&Notification.permission==='granted';
   openX(`${shead('⚙️','설정','소리 · 알림 · 절전 · 화면')}
-  ${window.__APP?'':`<div class="card setc"><b>🛠️ 관리자 (테스트용)</b><button class="sb" id="admB" style="min-height:44px;font-size:15px">${st.adm?'관리자 모드 켜짐 · 열기':'관리자 모드 열기'}</button></div>`}
+  ${noAdm()?'':`<div class="card setc"><b>🛠️ 관리자 (테스트용)</b><button class="sb" id="admB" style="min-height:44px;font-size:15px">${st.adm?'관리자 모드 켜짐 · 열기':'관리자 모드 열기'}</button></div>`}
   <div class="card setc"><b>🔊 소리</b>${[['bgm','배경 음악','사무실 · 퀘스트 음악'],['snd','효과음','정답 · 오답 · 도장 소리'],['vib','진동','아이폰은 iOS 18 이상 · 시스템 햅틱 켜기']].map(([k,n,d])=>`<label class="row"><span><b>${n}</b><small>${d}</small></span><input type="checkbox" class="tgfx sw3" data-k="${k}" ${fxOn(k)?'checked':''}></label>`).join('')}<button class="sb" id="vibT" style="min-height:44px;font-size:15px;margin-top:6px">📳 진동 테스트</button>${vibWhy()?`<p style="color:var(--red)">${vibWhy()}</p>`:''}</div>
   <div class="card setc"><b>🔔 알림</b>${[['full','체력이 가득 차면'],['work','아침 출근 알림 (8:50)'],['doc','검토·결재 서류 도착'],['sec','비서 업무 완료'],['msg','동료 메시지 (팀장님 메시지 등)'],['ev','돌발 이벤트']].map(([k,n])=>`<label class="row"><span><b>${n}</b></span><input type="checkbox" class="tgnt sw3" data-k="${k}" ${st.nt[k]!==false&&(st.nt[k]||k==='work')?'checked':''}></label>`).join('')}
    <p>${window.APP_NOTI_ASK?'체력 알림과 출근 알림은 앱을 닫아 두어도 와요 · 밤 10시~아침 8시엔 보내지 않아요':'폰 알림은 하루 최대 2번 · 밤 10시~아침 8시엔 보내지 않아요 · 게임을 열어 둔 동안(다른 앱을 쓰는 중)에만 와요'}</p><button class="sb" id="ntAsk" ${nA?'disabled':''}>${nA?'이 기기 알림 허용됨 ✓':'이 기기에서 알림 허용하기'}</button></div>
@@ -4894,7 +4896,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261209194804';
+const BUILD='20261209195102';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
@@ -5172,7 +5174,7 @@ function dupPlay(R,cb){const D=R.filter(r=>/\(중복\)/.test(r.n));if(!D.length)
 // 켜는 순간 지금 기록을 백업하고, 끌 때 원래 기록으로 되돌릴 수 있어요
 function admFill(){if(!st.adm)return;st.coins=Math.max(st.coins||0,1e12);st.gold=Math.max(st.gold||0,9999);try{syncEn()}catch(e){}st.en=EN_MAX;st.unl=st.unl||{};Object.keys(FEAT).forEach(k=>st.unl[k]=true)}
 setInterval(()=>{try{if(st&&st.adm){admFill();renderHud()}}catch(e){}},3000);
-function admSheet(){if(window.__APP)return;const on=!!st.adm;
+function admSheet(){if(noAdm())return;const on=!!st.adm;
   openX(`${shead('🛠️','관리자 모드','테스트용 · 출시 전에 없앨 기능이에요')}
   <div class="card setc admS"><label class="row"><span><b>관리자 모드</b><small>코인·황금 도장 무제한 · 체력 안 닳음 · 모든 기능 열림</small></span><input type="checkbox" class="sw3" id="admOn" ${on?'checked':''}></label>
   ${on?`<p style="margin:0">지금 ${RANKS[st.rank]} · 날짜 ${today()}${st.admD?` (+${st.admD}일)`:''}</p>`:''}</div>
@@ -5228,7 +5230,7 @@ function sqSheet(i,list){const s=SK[i];if(!s)return;const pos=list.indexOf(i),n=
   if($('sqP'))$('sqP').onclick=()=>{if(pos>0)sqSheet(list[pos-1],list)};if($('sqN'))$('sqN').onclick=()=>{if(pos<list.length-1)sqSheet(list[pos+1],list)}})}
 
 // 시작
-if(window.__APP){st.adm=false;st.admD=0;window.ADMD=0}else{window.ADMD=st.admD||0;if(st.adm)admFill()}
+if(noAdm()){st.adm=false;st.admD=0;window.ADMD=0}else{window.ADMD=st.admD||0;if(st.adm)admFill()}
 if(st.name&&st.tut&&st.gdx==null)st.gdx=99;
 if(!st.unlInit){st.unlInit=1;if(st.name){st.unl={};Object.keys(FEAT).forEach(k=>st.unl[k]=true)}}if(st.unlSeen==null)st.unlSeen=st.rank;
 dayReset();renderHud();renderTitle();go('sTitle');requestAnimationFrame(tick);
