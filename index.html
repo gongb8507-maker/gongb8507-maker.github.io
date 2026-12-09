@@ -747,19 +747,19 @@ const pick=a=>a[Math.random()*a.length|0];
 const today=()=>{const d=new Date();if(window.ADMD)d.setDate(d.getDate()+window.ADMD);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
 // ===== 데이터 =====
-const RANKS=['인턴','사원','주임','대리','과장','차장','부장'],RT=[0,5,15,32,62,105,175];
+const RANKS=['인턴','사원','주임','대리','과장','차장','부장'],RT=[0,4,12,26,52,92,170];
 const SEATS=['프린터 옆 자리','프린터 옆 자리','창가 자리','창가 자리','명당 자리','차장석','부장석'];
 const SHIRTS=[['#2E7DD7','파랑'],['#D2382D','빨강'],['#5DBB7C','초록'],['#F5A623','주황'],['#8B6FD6','보라'],['#3A3F48','먹색']];
 const ITEMS=[
  {id:'mug',n:'머그컵',d:'손잡이 깨진 그 컵',cat:'책상 위',c:1000,e:.5,u:0},
  {id:'plant',n:'화분',d:'죽지 않는 다육이',cat:'책상 위',c:3800,e:1.5,u:0},
- {id:'shelf',n:'벽 선반',d:'바인더 정리의 시작',cat:'벽',c:116000,e:3,u:0},
+ {id:'shelf',n:'벽 선반',d:'바인더 정리의 시작',cat:'벽',c:35000,e:3,u:0},
  {id:'dual',n:'서류 정리함',d:'결재 서류가 착착 쌓여요',cat:'책상 위',c:94000,e:4,u:0},
- {id:'award',n:'우수사원 표창장',d:'액자에 넣어 벽에 걸기',cat:'벽',c:900000,e:12,u:2},
- {id:'coffee',n:'개인 커피머신',d:'탕비실 안 가도 됨',cat:'책상 위',c:700000,e:10,u:3},
- {id:'lamp',n:'스탠드 조명',d:'야근도 눈이 편하게',cat:'책상 위',c:420000,e:6,u:3},
+ {id:'award',n:'우수사원 표창장',d:'액자에 넣어 벽에 걸기',cat:'벽',c:430000,e:12,u:2},
+ {id:'coffee',n:'개인 커피머신',d:'탕비실 안 가도 됨',cat:'책상 위',c:700000,e:16,u:3},
+ {id:'lamp',n:'스탠드 조명',d:'야근도 눈이 편하게',cat:'책상 위',c:260000,e:6,u:3},
  {id:'printer',n:'개인 프린터',d:'복사기 줄 설 필요 없음',cat:'책상 위',c:520000,e:10,u:4},
- {id:'chair',n:'안마의자',d:'사장님도 탐내는 의자',cat:'바닥',c:1100000,e:18,u:4},
+ {id:'chair',n:'안마의자',d:'사장님도 탐내는 의자',cat:'바닥',c:1100000,e:21,u:4},
  {id:'sofa',n:'미니 소파',d:'잠깐 눈 붙이기 딱',cat:'바닥',c:1700000,e:32,u:5},
  {id:'aqua',n:'사무실 수족관',d:'부장실의 상징',cat:'바닥',c:2800000,e:55,u:6}];
 const GITEMS=[
@@ -2002,7 +2002,7 @@ function save(){if(window.__noSave)return;st.last=Date.now();try{localStorage.se
 const lv=id=>st.lv[id]||0;
 const rate0=()=>(.5+ITEMS.reduce((s,i)=>s+lv(i.id)*i.e,0))*(1+GITEMS.reduce((s,i)=>s+(st.gi&&st.gi[i.id]?i.m:0),0)+(typeof certBonus==='function'?certBonus():0));
 const rate=()=>{let m=1;try{m=(1+gxB()+cardSetB())*(1+salB())*(boostOn()?2:1)*(1+.25*prInfo().n)*(prInfo().co==='big'?1.1:1)}catch(e){}return rate0()*m};
-let CGR=2.2;const cost=i=>Math.round(i.c*Math.pow(CGR,lv(i.id))/10)*10;
+let CGR=1.6;const cost=i=>Math.round(i.c*Math.pow(CGR,lv(i.id))/10)*10;
 const OFF=.15,OPEN_FULL=2*3600;
 const per=()=>150*(st.rank+1);
 let EN_MAX=3;const EN_T=2*3600*1000;
@@ -4809,7 +4809,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261209105434';
+const BUILD='20261209114230';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
