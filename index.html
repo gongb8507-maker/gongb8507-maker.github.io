@@ -4527,7 +4527,7 @@ function capShow(R,ten,onDone){if(CAP)capEnd(true);
   const up=()=>{if(!CAP||!CAP.drag)return;CAP.drag=false;if(CAP.done&&fxOn('vib')&&!window.APP_HAPTIC&&!navigator.vibrate)iosTap();if(!CAP.done&&CAP.mv<10&&performance.now()-CAP.t0<450)capAuto()};
   kn.addEventListener('pointerup',up);kn.addEventListener('pointercancel',up);
   kn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();capHintOff();capAuto()}});
-  $('cpSk').onclick=()=>{capHush();capEnd()};
+  $('cpSk').onclick=capSkip;
   CAP.raf=requestAnimationFrame(capLoop)}
 function capHintOff(){['cpHi','cpBub'].forEach(id=>{const x=$(id);x&&x.classList.add('off')});const k=$('cpKn');k&&k.classList.remove('pulse')}
 function capTurn(d){const C=CAP;if(!C||C.done)return;const before=Math.floor(C.acc/30);C.acc=Math.min(360,C.acc+d);C.I=Math.min(1.4,C.I+d/40);
@@ -4572,7 +4572,7 @@ function capItem(e,r){const L=$('cpLay'),d=document.createElement('div');d.class
   const s=document.createElement('div');s.className='cpSpk';s.style.left=e._x+'px';s.style.top=e._y+'px';let h='';const C=['#FFD84D','#fff','#B79CFF','#9EE0C0'];for(let i=0;i<(r.r==='n'?6:12);i++){const a=i/(r.r==='n'?6:12)*Math.PI*2;h+=`<b style="--dx:${(Math.cos(a)*46)|0}px;--dy:${(Math.sin(a)*46)|0}px;background:${C[i%4]}"></b>`}s.innerHTML=h;L.appendChild(s);setTimeout(()=>{s.remove();e.remove()},800)}
 
 // ===== 한정 당첨 연출: 금빛 별똥별 (시안 9) =====
-function limStar(e,r,onClose,auto){const W=innerWidth,H=innerHeight,DPR=Math.min(2,devicePixelRatio||1),b=e.getBoundingClientRect(),SX=b.left+b.width/2,SY=b.top+b.height/2,CX=W/2,CY=Math.round(H*.4);
+function limStar(e,r,onClose,auto){r._shown=1;const W=innerWidth,H=innerHeight,DPR=Math.min(2,devicePixelRatio||1),b=e.getBoundingClientRect(),SX=b.left+b.width/2,SY=b.top+b.height/2,CX=W/2,CY=Math.round(H*.4);
  const ov=document.createElement('div');ov.id='limFx';ov.innerHTML=`<div class="lfDim"></div><canvas id="lfC"></canvas><div class="lfCard"><div class="lfIc"><svg viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${EMO[r.ic]||''}</svg></div><span class="lfChip">한정</span><b class="lfNm">${esc(r.n.replace(' (중복)',''))}</b><small class="lfSb">${esc(r.d||'이번 달 한정 소품')}</small></div><canvas id="lfF"></canvas><button class="pb lfOk">확인</button>`;document.body.appendChild(ov);
  const cv=$('lfC'),fg=$('lfF');[cv,fg].forEach(c=>{c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';c.getContext('2d').scale(DPR,DPR)});const g=cv.getContext('2d'),f=fg.getContext('2d');
  const card=ov.querySelector('.lfCard'),stars=[...ov.querySelectorAll('.lfStars b')],dimEl=ov.querySelector('.lfDim'),ok=ov.querySelector('.lfOk'),nm=ov.querySelector('.lfNm'),sb=ov.querySelector('.lfSb'),chip=ov.querySelector('.lfChip');
@@ -4617,6 +4617,12 @@ function capOpenAll(){const C=CAP;if(!C||C.all)return;C.all=true;capBtns([]);$('
 function capCheck(){const C=CAP;if(!C||C.opened<C.R.length||C.fin)return;C.fin=true;const c={lim:0,rare:0,n:0};C.R.forEach(r=>c[r.r]++);
   $('cpMsg').textContent='전부 열었어요!';const s=$('cpSum');s.innerHTML=`${c.lim?`<em style="background:#D2382D">한정 ${c.lim}</em>`:''}${c.rare?`<em style="background:#8E6CD8">희귀 ${c.rare}</em>`:''}<em style="background:#1F6F78">일반 ${c.n}</em>`;s.classList.add('on');$('cpM').classList.add('dim');$('cpKn').style.opacity='.15';
   if(c.lim||c.rare)capSnd('popS',{r:'rare'});C.tm.push(setTimeout(()=>capBtns([['pb','확인',()=>capEnd()]]),300))}
+// 건너뛰기: 아직 못 본 한정 소품은 연출을 보여 주고 끝내요
+function capSkip(){const C=CAP;if(!C)return;capHush();const L=C.R.filter(r=>r.r==='lim'&&!r._shown);capEnd();if(!L.length)return;
+  window.__dupOn=true;try{bgmSync()}catch(e){}let i=0;
+  const nx=()=>{const r=L[i++];if(!r){window.__dupOn=false;try{bgmSync()}catch(e){}return}const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:55%;width:64px;height:64px;margin:-32px;pointer-events:none';document.body.appendChild(d);
+    capBuzz([40,70,50,60,60,50,80,40,100,30,140]);limStar(d,r,()=>{d.remove();nx()},false)};
+  setTimeout(nx,250)}
 function capEnd(silent){const C=CAP;if(!C)return;CAP=null;cancelAnimationFrame(C.raf);C.tm.forEach(clearTimeout);window.removeEventListener('resize',capFit);C.el.classList.remove('on');C.el.innerHTML='';if(!silent&&C.onDone)C.onDone();try{bgmSync()}catch(e){}}
 // ===== 캡슐 뽑기 끝 =====
 
@@ -4888,7 +4894,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261209141523';
+const BUILD='20261209142610';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
