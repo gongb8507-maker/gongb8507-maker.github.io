@@ -758,7 +758,7 @@ const ITEMS=[
  {id:'award',n:'우수사원 표창장',d:'액자에 넣어 벽에 걸기',cat:'벽',c:430000,e:12,u:2},
  {id:'coffee',n:'개인 커피머신',d:'탕비실 안 가도 됨',cat:'책상 위',c:700000,e:16,u:3},
  {id:'lamp',n:'스탠드 조명',d:'야근도 눈이 편하게',cat:'책상 위',c:260000,e:6,u:3},
- {id:'printer',n:'개인 프린터',d:'복사기 줄 설 필요 없음',cat:'책상 위',c:520000,e:10,u:4},
+ {id:'printer',n:'개인 프린터',d:'복사기 줄 설 필요 없음',cat:'책상 위',c:600000,e:13,u:4},
  {id:'chair',n:'안마의자',d:'사장님도 탐내는 의자',cat:'바닥',c:1100000,e:21,u:4},
  {id:'sofa',n:'미니 소파',d:'잠깐 눈 붙이기 딱',cat:'바닥',c:1700000,e:32,u:5},
  {id:'aqua',n:'사무실 수족관',d:'부장실의 상징',cat:'바닥',c:2800000,e:55,u:6}];
@@ -2898,33 +2898,35 @@ function lgHTML(){lgWeek();st.lg.rk=st.rank;const L=st.lg,hrs=lgHrs(),bots=lgBot
 // ---------- 10. 사원증 · 알림 · 위젯 ----------
 const bigU=(c,d,u)=>{const v=c/d;return (v<10?v.toFixed(1):v<1e4?Math.floor(v).toString():Math.floor(v).toLocaleString('en-US')).replace(/\.0$/,'')+u};
 const hudN=c=>c>=1e16?bigU(c,1e16,'경'):c>=1e12?bigU(c,1e12,'조'):c>=1e8?(c/1e8).toFixed(c>=1e9?0:1).replace(/\.0$/,'')+'억':c>=1e6?fmt(Math.floor(c/1e4))+'만':fmt(c);
-function setSheet(){const nA=typeof Notification!=='undefined'&&Notification.permission==='granted';
+function setSheet(){const nA=window.APP_NOTI_ASK?!!window.APP_NOTI_OK:typeof Notification!=='undefined'&&Notification.permission==='granted';
   openX(`${shead('⚙️','설정','소리 · 알림 · 절전 · 화면')}
-  <div class="card setc"><b>🛠️ 관리자 (테스트용)</b><button class="sb" id="admB" style="min-height:44px;font-size:15px">${st.adm?'관리자 모드 켜짐 · 열기':'관리자 모드 열기'}</button></div>
+  ${window.__APP?'':`<div class="card setc"><b>🛠️ 관리자 (테스트용)</b><button class="sb" id="admB" style="min-height:44px;font-size:15px">${st.adm?'관리자 모드 켜짐 · 열기':'관리자 모드 열기'}</button></div>`}
   <div class="card setc"><b>🔊 소리</b>${[['bgm','배경 음악','사무실 · 퀘스트 음악'],['snd','효과음','정답 · 오답 · 도장 소리'],['vib','진동','아이폰은 iOS 18 이상 · 시스템 햅틱 켜기']].map(([k,n,d])=>`<label class="row"><span><b>${n}</b><small>${d}</small></span><input type="checkbox" class="tgfx sw3" data-k="${k}" ${fxOn(k)?'checked':''}></label>`).join('')}<button class="sb" id="vibT" style="min-height:44px;font-size:15px;margin-top:6px">📳 진동 테스트</button>${vibWhy()?`<p style="color:var(--red)">${vibWhy()}</p>`:''}</div>
-  <div class="card setc"><b>🔔 알림</b>${[['full','체력이 가득 차면'],['doc','검토·결재 서류 도착'],['sec','비서 업무 완료'],['msg','동료 메시지 (팀장님 메시지 등)'],['ev','돌발 이벤트']].map(([k,n])=>`<label class="row"><span><b>${n}</b></span><input type="checkbox" class="tgnt sw3" data-k="${k}" ${st.nt[k]?'checked':''}></label>`).join('')}
-   <p>폰 알림은 하루 최대 2번 · 밤 10시~아침 8시엔 보내지 않아요 · 게임을 열어 둔 동안(다른 앱을 쓰는 중)에만 와요</p><button class="sb" id="ntAsk" ${nA?'disabled':''}>${nA?'이 기기 알림 허용됨 ✓':'이 기기에서 알림 허용하기'}</button></div>
+  <div class="card setc"><b>🔔 알림</b>${[['full','체력이 가득 차면'],['work','아침 출근 알림 (8:50)'],['doc','검토·결재 서류 도착'],['sec','비서 업무 완료'],['msg','동료 메시지 (팀장님 메시지 등)'],['ev','돌발 이벤트']].map(([k,n])=>`<label class="row"><span><b>${n}</b></span><input type="checkbox" class="tgnt sw3" data-k="${k}" ${st.nt[k]!==false&&(st.nt[k]||k==='work')?'checked':''}></label>`).join('')}
+   <p>${window.APP_NOTI_ASK?'체력 알림과 출근 알림은 앱을 닫아 두어도 와요 · 밤 10시~아침 8시엔 보내지 않아요':'폰 알림은 하루 최대 2번 · 밤 10시~아침 8시엔 보내지 않아요 · 게임을 열어 둔 동안(다른 앱을 쓰는 중)에만 와요'}</p><button class="sb" id="ntAsk" ${nA?'disabled':''}>${nA?'이 기기 알림 허용됨 ✓':'이 기기에서 알림 허용하기'}</button></div>
   <div class="card setc"><b>🌙 절전모드</b><p style="margin:0">화면을 까맣게 하고 애니메이션·음악을 멈춰 배터리를 아껴요. 화면을 누르면 돌아와요.</p>
    <div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><span><b>자동으로 들어가기</b><small>사무실 화면에서 아무것도 안 하고 있으면</small></span><div class="ecoSel">${[[0,'끄기'],[60,'1분'],[180,'3분'],[300,'5분']].map(([v,n])=>`<button data-v="${v}" aria-pressed="${ecoCfg().auto===v}">${n}</button>`).join('')}</div></div>
    <label class="row"><span><b>화면 꺼짐 막기</b><small>절전 중에도 화면이 꺼지지 않게 (지원하는 폰만)</small></span><input type="checkbox" class="sw3" id="ecoWl" ${ecoCfg().wl?'checked':''}></label>
    <button class="sb" id="ecoNow">지금 바로 절전하기</button></div>
   <div class="card setc"><b>🎬 화면</b><label class="row"><span><b>연출 빠르게</b><small>퀘스트 장면 연출을 짧게 · 화면을 누르면 언제든 건너뛰기</small></span><input type="checkbox" class="sw3" id="setFast" ${st.fx&&st.fx.fast?'checked':''}></label></div>
+  <button class="card setc setlk" id="setBk"><span>💾</span><span><b>기록 백업 · 복구</b><small>코드로 내보내고 불러오기</small></span><i>›</i></button>
   <button class="card setc setlk" id="setTh"><span>🎨</span><span><b>화면 테마</b><small>${(TH.find(t=>t.id===(st.th||''))||TH[0]).n} 사용 중</small></span><i>›</i></button>
   <button class="card setc setlk" id="licB"><span>📄</span><span><b>글꼴 · 오픈소스 라이선스</b><small>게임에 쓰인 글꼴 18종</small></span><i>›</i></button>
   <button class="sb" id="setX">닫기</button>
   ${bizHTML()}
-  <small style="display:block;text-align:center;font-size:11px;color:var(--mute);padding:6px">신입사관학교 · v${APP_VER}</small>`,el=>{$('setX').onclick=closeX;if($('setPv'))$('setPv').onclick=()=>window.open(BIZ.privacy,'_blank');el.querySelectorAll('.ecoSel button').forEach(b=>b.onclick=()=>{ecoCfg().auto=+b.dataset.v;save();el.querySelectorAll('.ecoSel button').forEach(x=>x.setAttribute('aria-pressed',x===b))});$('ecoWl').onchange=e=>{ecoCfg().wl=e.target.checked;save()};$('ecoNow').onclick=()=>{closeX();go('sHome');setTimeout(ecoEnter,300)};$('setFast').onchange=e=>{st.fx=st.fx||{};st.fx.fast=e.target.checked;save()};$('setTh').onclick=()=>{closeX();goTheme()};
+  <small style="display:block;text-align:center;font-size:11px;color:var(--mute);padding:6px">신입사관학교 · v${APP_VER}</small>`,el=>{$('setX').onclick=closeX;if($('setPv'))$('setPv').onclick=()=>window.open(BIZ.privacy,'_blank');el.querySelectorAll('.ecoSel button').forEach(b=>b.onclick=()=>{ecoCfg().auto=+b.dataset.v;save();el.querySelectorAll('.ecoSel button').forEach(x=>x.setAttribute('aria-pressed',x===b))});$('ecoWl').onchange=e=>{ecoCfg().wl=e.target.checked;save()};$('ecoNow').onclick=()=>{closeX();go('sHome');setTimeout(ecoEnter,300)};$('setFast').onchange=e=>{st.fx=st.fx||{};st.fx.fast=e.target.checked;save()};$('setTh').onclick=()=>{closeX();goTheme()};$('setBk').onclick=()=>bkSheet('out');
    el.querySelectorAll('.tgfx').forEach(c=>c.onchange=()=>{st.fx=st.fx||{};st.fx[c.dataset.k]=c.checked;save();if(c.dataset.k==='vib'&&c.checked)buzz('best');if(c.dataset.k==='bgm'){BG.want='__';bgmSync()}else if(c.checked){if(c.dataset.k==='snd')sfx('ok');else buzz('ok')}});
    el.querySelectorAll('.tgnt').forEach(c=>c.onchange=()=>{st.nt=st.nt||{};st.nt[c.dataset.k]=c.checked;save()});
    if($('vibT'))$('vibT').onclick=vibTest;if($('admB'))$('admB').onclick=()=>{closeX();setTimeout(admSheet,250)};if($('licB'))$('licB').onclick=licSheet;
-   $('ntAsk').onclick=async()=>{try{if(typeof Notification==='undefined'){toast('이 브라우저는 알림을 지원하지 않아요');return}const p=await Notification.requestPermission();toast(p==='granted'?'알림을 허용했어요. 게임을 열어 둔 동안 알려 드려요':'알림이 허용되지 않았어요');setSheet()}catch(e){toast('여기서는 알림을 켤 수 없어요')}}})}
+   $('ntAsk').onclick=async()=>{if(window.APP_NOTI_ASK){let ok=false;try{ok=await window.APP_NOTI_ASK()}catch(e){}window.APP_NOTI_OK=ok;toast(ok?'알림을 허용했어요':'알림이 꺼져 있어요 · 폰 설정 앱에서 켤 수 있어요');try{setSheet()}catch(e){}return}try{if(typeof Notification==='undefined'){toast('이 브라우저는 알림을 지원하지 않아요');return}const p=await Notification.requestPermission();toast(p==='granted'?'알림을 허용했어요. 게임을 열어 둔 동안 알려 드려요':'알림이 허용되지 않았어요');setSheet()}catch(e){toast('여기서는 알림을 켤 수 없어요')}}})}
 function meSheet(){ext();const friends=Object.keys(PROF).filter(n=>aff(n)>=40).length;
   openX(`<div style="display:flex;justify-content:center"><div class="card idc2" style="${st.att.b28?'outline:4px solid #E0A21B;outline-offset:2px;':''}"><div class="hd"><span class="j" style="font-size:16px">신입사관학교</span><span style="font-size:11px;font-weight:700">사원증${st.att.b28?' · 개근':''}</span></div><div style="display:flex;gap:12px;padding:14px;align-items:center"><span style="width:74px;height:90px;border-radius:10px;border:1.5px solid var(--ink);overflow:hidden;background:var(--avbg)">${mePortrait('open')}</span><div style="flex:1"><div class="j" style="font-size:24px">${esc(st.name)}</div><div style="font-size:13px;color:var(--mute)">${RANKS[st.rank]} · ${SEATS[st.rank]}</div><div style="display:flex;gap:4px;margin-top:6px">${CERTS.map(c=>`<span class="bdg" title="${c.n}" style="background:${st.cert[c.id]?c.col:'#D9D1C3'}">${c.ab}</span>`).join('')}</div></div></div>
    <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink);text-align:center">${[['출근',st.att.streak+'일 연속'],['실무 점수',skScore()+'점'],['친한 동료',friends+'명']].map(([a,b])=>`<div style="padding:8px 0"><div style="font-size:11px;color:var(--mute)">${a}</div><b style="font-size:14px">${b}</b></div>`).join('')}</div></div></div>
    <div><b>홈 화면 위젯 미리보기</b> <span style="font-size:12px;color:var(--mute)">· 앱으로 출시하면 쓸 수 있어요</span></div>
    <div class="wg"><div class="w1"><span style="font-size:12px;color:var(--mute)">오늘 쌓인 코인</span><b class="j" style="font-size:24px;display:flex;align-items:center;gap:4px"><span class="coin" style="width:20px;height:20px"></span>${fmt(st.coins)}</b><span style="font-size:12px;color:var(--mute)">+${f1(rate())} / 초 · ${RANKS[st.rank]}</span></div><div class="w2"><b>출근 ${st.att.streak}일째</b><div class="dots">${Array.from({length:7},(_, i)=>`<i class="${i<((st.att.streak-1)%7+1)&&st.att.streak?'on':''}"></i>`).join('')}</div><span style="font-size:12px;color:var(--mute)">체력 ${st.en}/${EN_MAX}</span></div></div>
-   <button class="sb" id="meX">닫기</button>`,el=>{$('meX').onclick=closeX;el.querySelectorAll('.tg2').forEach(c=>c.onchange=()=>{st.nt[c.dataset.k]=c.checked;save()});
-   if($('ntAsk'))$('ntAsk').onclick=async()=>{try{if(typeof Notification==='undefined'){toast('이 브라우저는 알림을 지원하지 않아요');return}const p=await Notification.requestPermission();toast(p==='granted'?'알림을 허용했어요. 게임을 열어 둔 동안 알려 드려요':'알림이 허용되지 않았어요');meSheet()}catch(e){toast('여기서는 알림을 켤 수 없어요')}}})}
+   <button class="pb" id="meSh" style="min-height:50px;font-size:17px">${SHI} 사원증 공유하기</button>
+   <button class="sb" id="meX">닫기</button>`,el=>{$('meX').onclick=closeX;$('meSh').onclick=e=>shareKind('id',e.currentTarget);el.querySelectorAll('.tg2').forEach(c=>c.onchange=()=>{st.nt[c.dataset.k]=c.checked;save()});
+   if($('ntAsk'))$('ntAsk').onclick=async()=>{if(window.APP_NOTI_ASK){let ok=false;try{ok=await window.APP_NOTI_ASK()}catch(e){}window.APP_NOTI_OK=ok;toast(ok?'알림을 허용했어요':'알림이 꺼져 있어요 · 폰 설정 앱에서 켤 수 있어요');try{setSheet()}catch(e){}return}try{if(typeof Notification==='undefined'){toast('이 브라우저는 알림을 지원하지 않아요');return}const p=await Notification.requestPermission();toast(p==='granted'?'알림을 허용했어요. 게임을 열어 둔 동안 알려 드려요':'알림이 허용되지 않았어요');meSheet()}catch(e){toast('여기서는 알림을 켤 수 없어요')}}})}
 let ntFull=false;
 function ntTick(){ext();const full=st.en>=EN_MAX;if(full&&!ntFull&&st.nt.full)notify2('체력이 가득 찼어요! ⚡','오늘의 퀘스트가 기다려요. '+(st.name||'')+' 씨, 출근하세요~');ntFull=full}
 function notify(t,b){try{if(document.hidden&&typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(t,{body:b})}catch(e){}}
@@ -3009,8 +3011,8 @@ function renderMy(){ext();if(st.nt.doc==null)st.nt.doc=true;if(st.nt.sec==null)s
    <button class="card thent" id="myTh"><span class="thsw">${(TH.find(t=>t.id===(st.th||''))||TH[0]).sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span style="flex:1;text-align:left"><b>🎨 화면 테마</b><small>${(TH.find(t=>t.id===(st.th||''))||TH[0]).n} 사용 중 · ${TH.length}종</small></span><span style="font-size:20px;color:var(--mute)">›</span></button>
    <div class="card" style="padding:4px 14px;border-radius:16px"><b style="display:block;padding:10px 0 4px">내 기록</b>${[['입사일',st.start?st.start.replace(/-/g,'. ')+' ('+days+'일차)':'-'],['지금 코인',fmt(st.coins)],['1초 수익',f1(rate())+' 코인'],['황금 도장',(st.gold||0)+'개'],['모은 팁 카드',tips+'장'],['동기 리그',RANKS[st.rank]+' 동기 리그'],['소속',prInfo().co?COS[prInfo().co][1]+' · 이직 '+prInfo().n+'회 (영구 수익 +'+prInfo().n*25+'%)':'첫 회사'],['자격증',CERTS.filter(c=>st.cert[c.id]).map(c=>c.n).join(', ')||'아직 없어요']].map(([a,b])=>`<div class="row"><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>
    <div class="card" style="padding:4px 14px;border-radius:16px"><b style="display:block;padding:10px 0 4px">계정 저장</b>${cloud}
-    <div style="border-top:1px dashed var(--line);padding:10px 0"><b style="font-size:14px">저장 코드</b><div style="font-size:12px;color:var(--mute);margin:2px 0 8px">코드를 복사해 두면 다른 기기나 브라우저에서 그대로 이어 할 수 있어요.</div>
-     <div style="display:flex;gap:8px"><button class="sb" id="myCopy" style="flex:1;min-height:44px;font-size:14px">저장 코드 복사</button><button class="sb" id="myPaste" style="flex:1;min-height:44px;font-size:14px">코드로 불러오기</button></div>
+    <div style="border-top:1px dashed var(--line);padding:10px 0"><b style="font-size:14px">기록 백업 코드</b><div style="font-size:12px;color:var(--mute);margin:2px 0 8px">앱을 지우거나 폰을 바꿔도 코드로 그대로 이어 할 수 있어요.</div>
+     <div style="display:flex;gap:8px"><button class="sb" id="myCopy" style="flex:1;min-height:44px;font-size:14px">백업 코드 만들기</button><button class="sb" id="myPaste" style="flex:1;min-height:44px;font-size:14px">코드로 불러오기</button></div>
      <div id="myImp" hidden style="margin-top:8px;display:flex;flex-direction:column;gap:8px"><textarea id="myCode" rows="3" placeholder="저장 코드를 붙여 넣으세요" style="font:inherit;font-size:13px;border:1.5px solid var(--ink);border-radius:12px;padding:10px;resize:vertical"></textarea><button class="pb" id="myImpGo" style="min-height:46px;font-size:16px">이 코드로 불러오기</button></div></div></div>
    <div><b>홈 화면 위젯 미리보기</b> <span style="font-size:12px;color:var(--mute)">· 앱으로 출시하면 쓸 수 있어요</span></div>
    <div class="wg"><div class="w1"><span style="font-size:12px;color:var(--mute)">지금 코인</span><b class="j" style="font-size:24px;display:flex;align-items:center;gap:4px"><span class="coin" style="width:20px;height:20px"></span>${fmt(st.coins)}</b><span style="font-size:12px;color:var(--mute)">+${f1(rate())} / 초 · ${RANKS[st.rank]}</span></div><div class="w2"><b>출근 ${st.att.streak}일째</b><div class="dots">${Array.from({length:7},(_,i)=>`<i class="${st.att.streak&&i<((st.att.streak-1)%7+1)?'on':''}"></i>`).join('')}</div><span style="font-size:12px;color:var(--mute)">체력 ${st.en}/${EN_MAX}</span></div></div>
@@ -3021,11 +3023,11 @@ function renderMy(){ext();if(st.nt.doc==null)st.nt.doc=true;if(st.nt.sec==null)s
   $('myB').onclick=()=>go(myBack&&myBack!=='sMy'?myBack:'sHome');
   if($('mySave'))$('mySave').onclick=()=>cloudSave(false);
   if($('myLoad'))$('myLoad').onclick=()=>{if(confirmBox('클라우드 기록으로 바꿀까요?','지금 이 기기의 진행 상황은 클라우드 기록('+tstr(CL.remote&&CL.remote.at)+')으로 바뀌어요.','불러오기',cloudLoad))return};
-  $('myCopy').onclick=async()=>{const c=enc(st);try{await navigator.clipboard.writeText(c);toast('저장 코드를 복사했어요. 메모장 등에 보관하세요')}catch(e){$('myImp').hidden=false;$('myCode').value=c;$('myCode').select();toast('코드를 길게 눌러 복사해 주세요')}};
-  $('myPaste').onclick=()=>{$('myImp').hidden=!$('myImp').hidden;if(!$('myImp').hidden){$('myCode').value='';$('myCode').focus()}};
+  $('myCopy').onclick=()=>bkSheet('out');0&&async function(){const c=enc(st);try{await navigator.clipboard.writeText(c);toast('저장 코드를 복사했어요. 메모장 등에 보관하세요')}catch(e){$('myImp').hidden=false;$('myCode').value=c;$('myCode').select();toast('코드를 길게 눌러 복사해 주세요')}};
+  $('myPaste').onclick=()=>bkSheet('in');0&&function(){$('myImp').hidden=!$('myImp').hidden;if(!$('myImp').hidden){$('myCode').value='';$('myCode').focus()}};
   $('myImpGo').onclick=()=>{let o;try{o=dec($('myCode').value)}catch(e){toast('코드가 올바르지 않아요');return}if(!o||!o.name){toast('코드가 올바르지 않아요');return}confirmBox('이 코드로 불러올까요?',esc(o.name)+' '+(RANKS[o.rank]||'')+'의 기록으로 바뀌어요. 지금 진행 상황은 사라져요.','불러오기',()=>applySave(o,'저장 코드로 불러왔어요'))};
   $('myBody').querySelectorAll('.tg2').forEach(c=>c.onchange=()=>{st.nt[c.dataset.k]=c.checked;save()});bindTh();if($('myTh'))$('myTh').onclick=goTheme;$('myBody').querySelectorAll('.tgfx').forEach(c=>c.onchange=()=>{st.fx=st.fx||{};st.fx[c.dataset.k]=c.checked;save();if(c.dataset.k==='vib'&&c.checked)buzz('best');if(c.dataset.k==='bgm'){BG.want='__';bgmSync()}else if(c.checked){if(c.dataset.k==='snd')sfx('ok');else buzz('ok')}});
-  if($('ntAsk'))$('ntAsk').onclick=async()=>{try{if(typeof Notification==='undefined'){toast('이 브라우저는 알림을 지원하지 않아요');return}const p=await Notification.requestPermission();toast(p==='granted'?'알림을 허용했어요':'알림이 허용되지 않았어요');renderMy()}catch(e){toast('여기서는 알림을 켤 수 없어요')}};
+  if($('ntAsk'))$('ntAsk').onclick=async()=>{if(window.APP_NOTI_ASK){let ok=false;try{ok=await window.APP_NOTI_ASK()}catch(e){}window.APP_NOTI_OK=ok;toast(ok?'알림을 허용했어요':'알림이 꺼져 있어요 · 폰 설정 앱에서 켤 수 있어요');try{setSheet()}catch(e){}return}try{if(typeof Notification==='undefined'){toast('이 브라우저는 알림을 지원하지 않아요');return}const p=await Notification.requestPermission();toast(p==='granted'?'알림을 허용했어요':'알림이 허용되지 않았어요');renderMy()}catch(e){toast('여기서는 알림을 켤 수 없어요')}};
   $('myNmGo').onclick=()=>{const v=$('myNm').value.trim();if(!v){toast('이름을 입력해 주세요');return}st.name=v;save();renderHud();toast('이름을 바꿨어요');renderMy()};
   $('mySim').onclick=simSheet;$('myReset').onclick=()=>confirmBox('정말 처음부터 할까요?','이 기기의 진행 상황이 모두 지워져요.'+(CL.ok?' 클라우드 저장은 남아 있어서 나중에 불러올 수 있어요.':' 저장 코드를 먼저 복사해 두세요.'),'초기화',()=>{window.__noSave=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()})}
 function confirmBox(t,d,ok,fn){openX(`<h2 class="j" style="margin:0;font-size:22px">${t}</h2><p style="margin:0;font-size:14px;line-height:1.5;color:var(--mute)">${d}</p><button class="pb" id="cfOk" style="background:var(--red)">${ok}</button><button class="sb" id="cfNo">취소</button>`,()=>{$('cfOk').onclick=()=>{closeX();fn()};$('cfNo').onclick=closeX});return true}
@@ -3136,7 +3138,8 @@ function scoutSheet(){const p=prInfo(),cur=p.co;
   <div class="card" style="padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.55;background:#FFF0EE;border-color:var(--red)"><b style="color:var(--red)">이직하면 잃는 것</b><br>코인 <b>${fmt(st.coins)}</b> · 책상 소품 <b>${Object.keys(st.lv||{}).filter(k=>st.lv[k]>0).length}개</b> · ${SEATS[st.rank]} · 직급(부장 → 인턴)</div>
   <div class="coG">${Object.entries(COS).map(([k,c])=>`<button data-co="${k}" class="${k===cur?'cur':''}"><span style="font-size:28px">${c[0]}</span><b>${c[1]}</b><small>${c[2]}</small>${k===cur?'<em>지금 회사</em>':''}</button>`).join('')}</div>
   <div class="card" style="padding:4px 14px;border-radius:14px"><div class="row"><span>이직 횟수</span><b>${p.n}회</b></div><div class="row" style="border:0"><span>지금 영구 보너스</span><b>+${p.n*25}%</b></div></div>
-  <button class="sb" id="scX">나중에 할게요</button>`,()=>{$('xBody').querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{const k=b.dataset.co,c=COS[k];ask(c[0],c[1]+'(으)로 이직할까요?','인턴부터 다시 시작해요 · 영구 수익 +'+(p.n+1)*25+'%<br><b style="color:var(--red)">잃는 것: 코인 '+fmt(st.coins)+' · 책상 소품 '+Object.keys(st.lv||{}).filter(x=>st.lv[x]>0).length+'개 · '+SEATS[st.rank]+'</b>','이직하기',()=>doMove(k))});$('scX').onclick=closeX})}
+  <button class="sb" id="scSh">${SHI} 스카우트 제안서 공유하기</button>
+  <button class="sb" id="scX">나중에 할게요</button>`,()=>{$('scSh').onclick=e=>shareKind('scout',e.currentTarget);$('xBody').querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{const k=b.dataset.co,c=COS[k];ask(c[0],c[1]+'(으)로 이직할까요?','인턴부터 다시 시작해요 · 영구 수익 +'+(p.n+1)*25+'%<br><b style="color:var(--red)">잃는 것: 코인 '+fmt(st.coins)+' · 책상 소품 '+Object.keys(st.lv||{}).filter(x=>st.lv[x]>0).length+'개 · '+SEATS[st.rank]+'</b>','이직하기',()=>doMove(k))});$('scX').onclick=closeX})}
 function doMove(k){const p=prInfo();p.n++;p.co=k;p.hist=(p.hist||[]).concat([[today(),k]]);
   Object.assign(st,{rank:0,coins:1000,lv:{},gi:{},plan:null,seen:{},rd:{},am:false,pm:false,unlSeen:0});p.seen='';st.q=null;qReset();syncEn();st.en=EN_MAX;st.enT=Date.now();
   logSp(COS[k][0],COS[k][1]+'(으)로 이직! 인턴부터 다시 시작');save();closeX();renderHud();go('sHome');
@@ -3798,12 +3801,12 @@ function showPromo(from,moved){let cf='';for(let i=0;i<24;i++){const lx=i%3?(Mat
    <div style="display:flex;gap:12px;align-items:center;padding:12px 0"><span style="flex:none;width:40px;height:40px;border-radius:10px;background:var(--yel);border:1.5px solid var(--ink);display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 13l2 2 4-4"/></svg></span><div style="flex:1"><div style="font-size:15px;font-weight:700">새 에피소드 열림 · ${EP[st.rank].title}</div><div style="font-size:12px;color:var(--mute)">${RANKS[st.rank]}의 하루, 장면 5개 + 돌발 실무 질문</div></div></div>
    ${ITEMS.filter(i=>i.u===st.rank).map(i=>`<div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px dashed var(--line)"><span style="flex:none;width:40px;height:40px;border-radius:10px;background:var(--avbg);border:1.5px solid var(--ink);display:grid;place-items:center"><svg class="ic60" width="30" height="30" viewBox="0 0 60 60" aria-hidden="true">${IART[i.id]}</svg></span><div style="flex:1"><div style="font-size:15px;font-weight:700">새 물건 · ${i.n}</div><div style="font-size:12px;color:var(--mute)">1초 수익 +${i.e}</div></div></div>`).join('')}
   </div>
-  <div class="pBtn" style="position:relative;padding:0 20px 30px"><button class="pb" id="pOk" style="background:var(--yel);color:var(--ink)">${moved?'새 자리로 출근하기':'계속 일하기'}</button></div>`;
-  $('oPromo').classList.add('on');$('pOk').focus();promoFx();$('pOk').onclick=()=>{$('oPromo').classList.remove('on');go('sHome')}}
+  <div class="pBtn" style="position:relative;padding:0 20px 30px"><button class="pb" id="pOk" style="background:var(--yel);color:var(--ink)">${moved?'새 자리로 출근하기':'계속 일하기'}</button><button class="sb" id="pSh" style="margin-top:10px;min-height:46px;font-size:15px">${SHI} 승진 통지서 공유하기</button></div>`;
+  $('oPromo').classList.add('on');$('pOk').focus();promoFx();$('pOk').onclick=()=>{$('oPromo').classList.remove('on');go('sHome')};$('pSh').onclick=e=>{e.stopPropagation();shareKind('promo',e.currentTarget)}}
 var PFX=[];function promoFx(){PFX.forEach(clearTimeout);PFX=[];const ov=$('oPromo'),fast=st.fx&&st.fx.fast;ov.classList.remove('pDone');
   PFX.push(setTimeout(()=>{try{sfx('stamp')}catch(e){}try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}},1150));
   PFX.push(setTimeout(()=>{try{sfx('win')}catch(e){}},1650));
-  const skip=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('#pOk'))return;PFX.forEach(clearTimeout);PFX=[];ov.classList.add('pDone');$('pBody').getAnimations({subtree:true}).forEach(a=>{if(isFinite(a.effect.getTiming().iterations))try{a.finish()}catch(_){}});ov.removeEventListener('pointerdown',skip)};
+  const skip=e=>{if(e&&e.target&&e.target.closest&&(e.target.closest('#pOk')||e.target.closest('#pSh')))return;PFX.forEach(clearTimeout);PFX=[];ov.classList.add('pDone');$('pBody').getAnimations({subtree:true}).forEach(a=>{if(isFinite(a.effect.getTiming().iterations))try{a.finish()}catch(_){}});ov.removeEventListener('pointerdown',skip)};
   ov.addEventListener('pointerdown',skip);PFX.push(setTimeout(()=>ov.removeEventListener('pointerdown',skip),3400));if(fast)setTimeout(skip,0)}
 
 // ===== 자리 비운 동안 =====
@@ -4673,6 +4676,82 @@ function bizHTML(){
  return `<div class="card setc"><b>📄 사업자 정보</b>${r.map(([k,v])=>`<p style="margin:2px 0;display:flex;justify-content:space-between;gap:10px"><span>${k}</span><span style="text-align:right">${v}</span></p>`).join('')}${BIZ.privacy?'<button class="sb" id="setPv" style="margin-top:8px">개인정보처리방침</button>':''}</div>`;
 }
 
+// ===== 앱 연결 훅 (네이티브 앱 · 앱인토스 공용) =====
+// 웹 게임은 혼자서도 돌아가요. 앱 셸이 아래 window.APP_* 함수를 넣어 주면 그걸 먼저 써요.
+//   APP_AD(done)            보상형 광고 (끝까지 보면 done)
+//   APP_PAY(sku, ok)        결제 (성공하면 ok)
+//   APP_RESTORE()           구매 복원
+//   APP_HAPTIC(pattern)     진동 [울림ms, 쉼ms, ...]
+//   APP_SHARE(o)            공유 {title, text, file:{name, dataUrl}}
+//   APP_NOTI_ASK()          알림 권한 요청 → Promise<boolean>
+// 앱 셸이 게임에서 읽어 가는 것: window.GAME
+const GAME={ver:APP_VER,
+ // 앱이 백그라운드로 갈 때 예약할 로컬 알림 목록
+ noti(){try{if(!st.name)return [];ext();enTick();const L=[],now=Date.now(),quiet=t=>{const d=new Date(t),h=d.getHours();if(h>=22||h<8){if(h>=22)d.setDate(d.getDate()+1);d.setHours(8,5,0,0)}return d.getTime()};
+  if(st.nt.full!==false&&st.en<EN_MAX){const at=st.enT+(EN_MAX-st.en)*EN_T;if(at>now+60000)L.push({id:101,at:quiet(at),title:'체력이 가득 찼어요 ⚡',body:(st.name||'')+' '+RANKS[st.rank]+', 오늘의 퀘스트가 기다려요.'})}
+  if(st.nt.work!==false){const d=new Date();d.setHours(8,50,0,0);if(d.getTime()<=now+60000)d.setDate(d.getDate()+1);L.push({id:102,at:d.getTime(),title:'출근 시간이에요 🏢',body:'출근 도장 찍고 박팀장님 퀘스트 받아 가세요.'+(st.att&&st.att.streak>1?' (연속 '+st.att.streak+'일째)':'')})}
+  return L}catch(e){return []}},
+ // 구매 복원: [{sku, exp(만료 ms, 구독만), at(구매 ms)}] → 되살린 개수
+ restore(list){let n=0;ext();st.pk=st.pk||{};for(const p of list||[]){try{const k=p.sku||'';
+   if(k==='welfare'&&p.exp>Date.now()){if(!(st.sub&&st.sub.until>=p.exp)){st.sub={until:p.exp,last:''};n++}}
+   else if(k.startsWith('pass_')&&p.at&&qKey()===new Date(p.at).getFullYear()+'-'+String(new Date(p.at).getMonth()+1).padStart(2,'0')){psChk();if(!st.ps.prem){st.ps.prem=true;n++}}
+   else if(k==='starter'&&!st.pk.starter){st.pk.starter=today();st.gold=(st.gold||0)+10;tl().gx.smug=true;n++}
+   else if(k.startsWith('promo_')){const r=+k.slice(6),P=PRPK[r];st.pk.prb=st.pk.prb||{};if(P&&!st.pk.prb[r]){st.pk.prb[r]=today();st.gold=(st.gold||0)+P[0];addInv(P[1],P[2]);if(P[7])addInv(P[7][0],P[7][1]);n++}}
+  }catch(e){}}if(n){syncEn();save();renderHud();try{afterTool()}catch(e){}}return n}};
+window.GAME=GAME;
+
+// ----- 공유 카드: 사원증 · 승진 통지서 · 스카우트 제안서 -----
+function svgImg(svg){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.includes('xmlns=')?svg:svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'))})}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+async function shareCard(kind){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),cs=getComputedStyle(document.documentElement),V=(k,d)=>(cs.getPropertyValue('--'+k)||'').trim()||d;
+ const ink='#1E1B16',red='#D2382D',yel='#FFD84D',teal='#1F6F78',FD=(V('fontD','Pretendard')),FB=(V('font','Pretendard'));try{await document.fonts.ready}catch(e){}
+ const d=new Date(),ds=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
+ c.fillStyle='#F6F1E7';c.fillRect(0,0,W,H);c.fillStyle='rgba(30,27,22,.07)';for(let x=20;x<W;x+=40)for(let y=20;y<H;y+=40){c.beginPath();c.arc(x,y,2.4,0,7);c.fill()}
+ const T=(s,x,y,sz,col,wt,al,f)=>{c.font=`${wt||800} ${sz}px ${f||FD}`;c.fillStyle=col||ink;c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(s,x,y)};
+ const card=(x,y,w,h,bg)=>{c.fillStyle=ink;rr(c,x+10,y+16,w,h,40);c.fill();c.fillStyle=bg||'#fff';rr(c,x,y,w,h,40);c.fill();c.lineWidth=6;c.strokeStyle=ink;c.stroke()};
+ const pt=await svgImg(portrait(st.shirt,meLook().hair,'open',meLook().acc));
+ const face=(x,y,w,h)=>{c.save();rr(c,x,y,w,h,28);c.fillStyle='#E3F1F7';c.fill();c.clip();if(pt)c.drawImage(pt,x,y,w,h);c.restore();c.lineWidth=5;c.strokeStyle=ink;rr(c,x,y,w,h,28);c.stroke()};
+ if(kind==='id'){T('사원증을 받았어요',W/2,190,64,ink,900,'center');card(150,280,780,860,'#fff');c.fillStyle=red;rr(c,150,280,780,150,40);c.fill();c.fillRect(150,380,780,50);c.lineWidth=6;c.strokeStyle=ink;rr(c,150,280,780,860,40);c.stroke();c.beginPath();c.moveTo(150,430);c.lineTo(930,430);c.stroke();
+  T('신입사관학교',200,375,54,'#fff',900);T('EMPLOYEE ID',880,372,26,'#fff',800,'right',FB);face(390,500,300,360);T(st.name||'',W/2,960,84,ink,900,'center');T(RANKS[st.rank]+' · '+SEATS[st.rank],W/2,1030,40,'#6B6258',700,'center',FB);T('출근 '+(st.att.streak||0)+'일 연속 · 실무 점수 '+skScore()+'점',W/2,1092,32,teal,800,'center',FB)}
+ else if(kind==='promo'){T('인사 발령',W/2,180,40,'#6B6258',800,'center',FB);T(RANKS[st.rank]+' 승진!',W/2,300,120,red,900,'center');card(130,380,820,760,'#FFFDF7');
+  T('승 진 통 지 서',W/2,490,58,ink,900,'center');c.lineWidth=3;c.strokeStyle='#C9C2B6';c.beginPath();c.moveTo(210,530);c.lineTo(870,530);c.stroke();face(210,580,220,264);
+  T('성명',480,640,30,'#6B6258',700,'left',FB);T(st.name||'',480,700,58,ink,900);T('발령',480,780,30,'#6B6258',700,'left',FB);T((st.rank>0?RANKS[st.rank-1]+' → ':'')+RANKS[st.rank],480,840,52,ink,900);
+  T('위 사람을 '+jo(RANKS[st.rank],'으로','로')+' 승진 발령합니다.',W/2,950,36,ink,700,'center',FB);T(ds,W/2,1010,32,'#6B6258',700,'center',FB);
+  c.save();c.translate(770,1060);c.rotate(-.18);c.strokeStyle=red;c.lineWidth=8;c.beginPath();c.arc(0,0,72,0,7);c.stroke();T('승인',0,16,46,red,900,'center');c.restore()}
+ else{T('스카우트 제안이 왔어요',W/2,190,62,ink,900,'center');card(130,280,820,880,'#FFFDF7');c.fillStyle=yel;rr(c,130,280,820,130,40);c.fill();c.fillRect(130,370,820,40);c.lineWidth=6;c.strokeStyle=ink;rr(c,130,280,820,880,40);c.stroke();c.beginPath();c.moveTo(130,410);c.lineTo(950,410);c.stroke();
+  T('📨 스카우트 제안서',W/2,370,54,ink,900,'center');face(210,470,220,264);T('수신',480,530,30,'#6B6258',700,'left',FB);T((st.name||'')+' 부장님',480,590,52,ink,900);T('제안',480,670,30,'#6B6258',700,'left',FB);T('새 회사 · 영구 수익 +'+((prInfo().n+1)*25)+'%',480,725,40,teal,900);
+  ['귀하의 탁월한 업무 역량을 높이 평가하여','당사로 모시고자 정중히 제안드립니다.'].forEach((s,i)=>T(s,W/2,850+i*56,36,ink,700,'center',FB));T(ds,W/2,1010,32,'#6B6258',700,'center',FB)}
+ T('신입사관학교 · 인턴부터 부장까지',W/2,H-80,34,'#6B6258',800,'center',FB);return cv.toDataURL('image/png')}
+async function shareOut(o){try{if(window.APP_SHARE){await window.APP_SHARE(o);return}}catch(e){}
+ try{if(o.file&&navigator.canShare){const b=await (await fetch(o.file.dataUrl)).blob(),f=new File([b],o.file.name,{type:b.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:o.title,text:o.text});return}}}catch(e){if(e&&e.name==='AbortError')return}
+ try{if(navigator.share){await navigator.share({title:o.title,text:o.text});return}}catch(e){if(e&&e.name==='AbortError')return}
+ if(o.file){const a=document.createElement('a');a.href=o.file.dataUrl;a.download=o.file.name;document.body.appendChild(a);a.click();a.remove();toast('이미지를 저장했어요')}
+ else{try{await navigator.clipboard.writeText(o.text);toast('복사했어요')}catch(e){toast(o.text)}}}
+async function shareKind(kind,btn){if(btn)btn.disabled=true;try{const url=await shareCard(kind),nm={id:'사원증',promo:'승진 통지서',scout:'스카우트 제안서'}[kind];
+  const txt={id:`[신입사관학교] ${st.name} ${RANKS[st.rank]}의 사원증이에요!`,promo:`[신입사관학교] ${st.name}, ${jo(RANKS[st.rank],'으로','로')} 승진했어요! 🎉`,scout:`[신입사관학교] ${st.name} 부장에게 스카우트 제안이 왔어요 📨`}[kind];
+  await shareOut({title:nm,text:txt,file:{name:'신입사관학교_'+nm.replace(/ /g,'')+'.png',dataUrl:url}})}catch(e){toast('공유하지 못했어요')}finally{if(btn)btn.disabled=false}}
+const SHI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+
+// ----- 기록 백업 코드: SNP1-압축본-검사값 (예전 저장 코드도 그대로 읽어요) -----
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const ck8=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,'0')};
+async function zipU8(u8,un){const S=un?DecompressionStream:CompressionStream;const s=new Blob([u8]).stream().pipeThrough(new S('gzip'));return new Uint8Array(await new Response(s).arrayBuffer())}
+async function bkEncode(){const o={v:1,at:Date.now(),s:st,th:(()=>{try{return localStorage.getItem('huwonTh')||''}catch(e){return ''}})()};let u=new TextEncoder().encode(JSON.stringify(o)),z='0';
+ if(typeof CompressionStream!=='undefined'){try{u=await zipU8(u);z='1'}catch(e){}}const p=z+b64u(u);return 'SNP1-'+p+'-'+ck8(p)}
+async function bkDecode(code){code=(code||'').replace(/\s+/g,'');if(!code.startsWith('SNP1-')){const o=dec(code);return {s:o,th:null}}
+ const m=code.match(/^SNP1-(.+)-([0-9a-f]{8})$/);if(!m)throw new Error('form');if(ck8(m[1])!==m[2])throw new Error('check');let u=ub64(m[1].slice(1));if(m[1][0]==='1')u=await zipU8(u,true);const o=JSON.parse(new TextDecoder().decode(u));return {s:o.s,th:o.th}}
+function bkSheet(mode){openX(`${shead('💾','기록 백업 · 복구','앱을 지우거나 폰을 바꿔도 이어 할 수 있어요')}
+  <div class="card setc"><b>내보내기</b><p style="margin:0">지금 기록을 코드로 만들어요. 메모장·카톡 나에게 보내기 등에 보관해 두세요.</p><div style="display:flex;gap:8px"><button class="sb" id="bkC" style="flex:1;min-height:46px;font-size:15px">코드 복사</button><button class="sb" id="bkS" style="flex:1;min-height:46px;font-size:15px">${SHI} 보내기</button></div><textarea id="bkOut" rows="3" readonly hidden style="font:inherit;font-size:12px;border:1.5px solid var(--ink);border-radius:12px;padding:10px;word-break:break-all"></textarea></div>
+  <div class="card setc"><b>불러오기</b><p style="margin:0">보관해 둔 코드를 붙여 넣으면 그 기록으로 바뀌어요. 지금 진행 상황은 사라져요.</p><textarea id="bkIn" rows="3" placeholder="SNP1-로 시작하는 코드 (예전 저장 코드도 돼요)" style="font:inherit;font-size:13px;border:1.5px solid var(--ink);border-radius:12px;padding:10px;resize:vertical"></textarea><button class="pb" id="bkGo" style="min-height:48px;font-size:17px">이 코드로 불러오기</button></div>
+  <p style="margin:0;font-size:12px;color:var(--mute);text-align:center">결제한 황금 도장은 기록에 함께 들어 있어요. 구독·패스는 상점의 <b>구매 복원</b>으로도 되살릴 수 있어요.</p>
+  <button class="sb" id="bkX">닫기</button>`,()=>{$('bkX').onclick=closeX;let code='';const mk=async()=>{if(!code)code=await bkEncode();return code};
+  $('bkC').onclick=async()=>{const c=await mk();try{await navigator.clipboard.writeText(c);toast('백업 코드를 복사했어요 · 안전한 곳에 보관하세요')}catch(e){const o=$('bkOut');o.hidden=false;o.value=c;o.select();toast('코드를 길게 눌러 복사해 주세요')}};
+  $('bkS').onclick=async()=>{const c=await mk();shareOut({title:'신입사관학교 백업 코드',text:'[신입사관학교 백업 코드] '+st.name+' '+RANKS[st.rank]+' · '+tstr(Date.now())+'\n'+c})};
+  $('bkGo').onclick=async()=>{let r;try{r=await bkDecode($('bkIn').value)}catch(e){toast(e&&e.message==='check'?'코드 일부가 빠졌거나 바뀌었어요. 처음부터 끝까지 다시 복사해 주세요':'코드가 올바르지 않아요');return}
+   const o=r&&r.s;if(!o||!o.name){toast('코드가 올바르지 않아요');return}confirmBox('이 코드로 불러올까요?',esc(o.name)+' '+(RANKS[o.rank]||'')+'의 기록으로 바뀌어요. 지금 진행 상황은 사라져요.','불러오기',()=>{try{if(r.th!=null)localStorage.setItem('huwonTh',r.th)}catch(e){}applySave(o,'백업 코드로 불러왔어요')})};
+  if(mode==='in')setTimeout(()=>$('bkIn').focus(),200)})}
+
 // ===== 안내 말풍선: 창이 열리면 숨기고, 닫히면 다시 =====
 (function(){let tm=0;const chk=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{guide()}catch(e){}},60)};
  const mo=new MutationObserver(ms=>{for(const m of ms){if(m.target.classList&&m.target.classList.contains('ov')){
@@ -4812,7 +4891,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261209124435';
+const BUILD='20261209140119';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
