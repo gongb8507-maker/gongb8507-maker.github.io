@@ -3197,7 +3197,7 @@ function fxBad(el,txt){sfx('no');buzz('bad');flash('rgba(210,56,45,.22)');shakeS
 // ===== 직급별 기능 해금 ===== (첫 주엔 답장·꾸미기·공부에 집중: 리그·뽑기·퀴즈는 주임, 돌발 이벤트는 대리부터)
 const FEAT={team:[1,'🧑‍🤝‍🧑','동료 탭','동료 프로필 · 호감도 · 선물'],mail:[1,'✉️','우편함','매일 오는 검토 서류와 답례 선물'],quiz:[2,'✏️','맞춤법 찾기','30초 실무 맞춤법 게임'],tips:[1,'💡','팁 도감','장면에서 모은 실무 팁 카드'],pass:[1,'🎫','월간 패스','미션으로 레벨 올리고 보상 받기'],
  doc:[1,'🗂️','결재 올리기 게임','실수 없는 서류만 골라 올리는 30초 게임'],auto:[2,'🖨️','자동 서류 정리기','도구 탭 · 30분 동안 1초 수익 2배, 매일 무료 1회'],event:[3,'⚡','돌발 이벤트','하루 중 갑자기 생기는 사내 사건'],
- league:[2,'🏆','동기 리그','같은 직급 동기들과 주간 점수 경쟁'],gacha:[2,'🎰','사내 뽑기','책상 소품과 아이템 뽑기'],cards:[3,'📇','명함첩','동료 명함·메모·사진 모으기'],cert:[1,'📜','자격증','퇴근 후 자격증 따고 영구 보너스'],
+ league:[2,'🏆','동기 리그','같은 직급 동기들과 주간 점수 경쟁'],gacha:[1,'🎰','사내 뽑기','책상 소품과 아이템 뽑기'],cards:[3,'📇','명함첩','동료 명함·메모·사진 모으기'],cert:[1,'📜','자격증','퇴근 후 자격증 따고 영구 보너스'],
  sec:[4,'🧑‍💼','인턴 비서','2시간마다 업무를 대신 처리'],eval:[3,'📊','인사평가','한 달 활동 평가 · 대리부터 승진 심사에 반영 · 월말 성과급']};
 function unl(k){return !FEAT[k]||st.rank>=FEAT[k][0]||!!(st.unl&&st.unl[k])}
 function lockCard(k){const f=FEAT[k];return `<button class="card lkcard" data-lock="${k}"><span class="ic">${f[1]}</span><span style="flex:1;min-width:0;text-align:left"><b>${f[2]}</b><span>🔒 ${jo(RANKS[f[0]],'이','가')} 되면 열려요</span></span></button>`}
@@ -5016,7 +5016,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261210165249';
+const BUILD='20261211002148';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
