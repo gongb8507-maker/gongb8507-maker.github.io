@@ -66,6 +66,16 @@ small,.sub{text-wrap:pretty}
 .tmHi b{font-size:15px}.tmHi small{display:block;font-size:12px;color:#6B5A2E}
 .tmBt{flex:none;width:auto!important;min-height:38px!important;height:auto!important;padding:0 14px!important;font-size:14px!important;white-space:nowrap;border-radius:12px!important}.tmOn{flex:none;font-size:12.5px;font-weight:900;color:#1F6F78}
 .tmH{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 2px}.tmH h3{margin:0;font-size:17px}.tmH button{background:none;border:0;font:800 12.5px Pretendard,sans-serif;color:var(--red);padding:4px 0;cursor:pointer}
+.refC{padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:10px}
+.refH{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.refH b{font-size:16px}.refH small{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#B07800}
+.refCode{position:relative;border:2px dashed var(--ink);border-radius:14px;background:#FFFBEA;padding:10px 12px 8px;text-align:center;color:#1E1B16}
+.refCode small{display:block;font-size:11.5px;color:#6B5A2E;font-weight:700}.refCode b{display:block;font:900 34px/1.15 Pretendard,sans-serif;letter-spacing:8px;padding-left:8px;font-variant-numeric:tabular-nums;color:#C83328}
+.refP{display:flex;align-items:center;gap:10px;font-size:13px}.refP>span:first-child{font-weight:800}.refP b{margin-left:auto;font-size:14px}
+.refS{display:flex;gap:5px}.refS i{width:26px;height:26px;border-radius:50%;border:2px dashed #B9AE9A;display:grid;place-items:center;font:900 12px/1 serif;font-style:normal;color:#fff}
+.refS i.on{border:2px solid #8E1E16;background:#C83328;transform:rotate(-12deg);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.refNote{font-size:11.5px;color:var(--mute);margin-top:-4px}
+.refIn{display:flex;gap:8px}.refIn input{flex:1;min-width:0;font:900 18px Pretendard,sans-serif;letter-spacing:4px;text-transform:uppercase;border:2px solid var(--ink);border-radius:12px;padding:0 12px;min-height:46px;background:var(--card,#fff);color:var(--ink)}
+.refIn .pb{flex:none;width:auto!important;padding:0 18px!important}.refDone{flex:1;text-align:center;font-weight:900;color:#1F6F78;background:#E3F4F1;border:2px solid #1E1B16;border-radius:12px;padding:11px}
 </style>
 </head>
 <body>
@@ -2299,7 +2309,7 @@ const myItems=()=>ITEMS.filter(i=>lv(i.id)>0).map(i=>i.id).concat(GITEMS.filter(
 function sceneFit(){const w=Math.min(430,window.innerWidth)-32,avail=Math.max(230,window.innerHeight-76-78-60-44-44-46-96-(chipCompact()?0:50)),r=avail/w,H=196;return{top:Math.max(90,Math.min(300,Math.round(r*360-H)+(sceneAdj||0))),vw:360,vx:0,h:H}}
 let sceneAdj=0;addEventListener('resize',()=>{sceneAdj=0});
 function sceneTune(){if(curScr()!=='sHome')return;const a=$('app'),g=$('hGo'),n=$('hNtfW'),sc=$('hScene');if(!a||!g||!sc||!sc.offsetWidth)return;const free=g.getBoundingClientRect().top-(n.offsetHeight?n:sc).getBoundingClientRect().bottom-12,over=a.scrollHeight-a.clientHeight,adj=free>4?free:over>4?-over:0;if(!adj)return;const d=Math.round(adj*360/sc.offsetWidth),f0=sceneFit(),nt=Math.max(90,Math.min(300,f0.top+d));if(nt===f0.top)return;sceneAdj+=nt-f0.top;renderHome()}
-function renderHome(){setTimeout(()=>{try{hstDraw()}catch(e){}},0);qReset();dayReset();decayAff();ext();syncEn();lgWeek();setTimeout(homePop,700);toolDot();
+function renderHome(){try{refSync()}catch(e){}setTimeout(()=>{try{hstDraw()}catch(e){}},0);qReset();dayReset();decayAff();ext();syncEn();lgWeek();setTimeout(homePop,700);toolDot();
   const nx=st.rank<6?RTn(st.rank+1):null,r=promoRate();
   $('hNext').textContent=nx?RANKS[st.rank+1]:'최고 직급';$('hNow').textContent=f1(r);$('hGoal').textContent=nx?f1(nx):'-';$('hBar').style.width=(nx?Math.min(100,r/nx*100):100)+'%';{const hg=$('hGoal');hg.style.color='';if(nx&&r>=nx&&st.rank<6){const R=promoReqs(st.rank+1);hg.textContent='심사 '+R.filter(x=>x.ok).length+'/'+R.length;hg.style.color='var(--red)'}if(st.rank>=6){$('hNext').textContent='스카우트 제안';hg.textContent='보기';}}
   const ep=curEp(),s0=ep.s[0],who=s0[2],p=PPL[who],done=qDone(),cl=st.q.claimed,met=qObj().filter(o=>o[1]>=o[2]).length;
@@ -3152,7 +3162,7 @@ function renderMy(){ext();if(st.nt.doc==null)st.nt.doc=true;if(st.nt.sec==null)s
   $('myBody').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><button class="ib" id="myB" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="j" style="margin:0;font-size:30px">마이페이지</h1></div>
    <div style="display:flex;justify-content:center"><div class="card idc2" style="${st.att.b28?'outline:4px solid #E0A21B;outline-offset:2px;':''}"><div class="hd"><span class="j" style="font-size:16px">신입사관학교</span><span style="font-size:11px;font-weight:700">사원증${st.att.b28?' · 개근':''}</span></div><div style="display:flex;gap:12px;padding:14px;align-items:center"><span style="width:74px;height:90px;border-radius:10px;border:1.5px solid var(--ink);overflow:hidden;background:var(--avbg)">${mePortrait('open')}</span><div style="flex:1;min-width:0"><div class="j" style="font-size:24px">${esc(st.name)}${ttlB()}</div><div style="font-size:13px;color:var(--mute)">${RANKS[st.rank]} · ${SEATS[st.rank]}</div><div style="display:flex;gap:4px;margin-top:6px">${CERTS.map(c=>`<span class="bdg" title="${c.n}" style="background:${st.cert[c.id]?c.col:'#D9D1C3'}">${c.ab}</span>`).join('')}</div></div></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink);text-align:center">${[['출근',st.att.streak+'일 연속'],['실무 점수',skScore()+'점'],['친한 동료',friends+'명']].map(([a,b])=>`<div style="padding:8px 0"><div style="font-size:11px;color:var(--mute)">${a}</div><b style="font-size:14px">${b}</b></div>`).join('')}</div></div></div>
-   <button class="card thent" id="myTh"><span class="thsw">${(TH.find(t=>t.id===(st.th||''))||TH[0]).sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span style="flex:1;text-align:left"><b>🎨 화면 테마</b><small>${(TH.find(t=>t.id===(st.th||''))||TH[0]).n} 사용 중 · ${TH.length}종</small></span><span style="font-size:20px;color:var(--mute)">›</span></button>
+   ${refCard()}<button class="card thent" id="myTh"><span class="thsw">${(TH.find(t=>t.id===(st.th||''))||TH[0]).sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span style="flex:1;text-align:left"><b>🎨 화면 테마</b><small>${(TH.find(t=>t.id===(st.th||''))||TH[0]).n} 사용 중 · ${TH.length}종</small></span><span style="font-size:20px;color:var(--mute)">›</span></button>
    <div class="card" style="padding:4px 14px;border-radius:16px"><b style="display:block;padding:10px 0 4px">내 기록</b>${[['입사일',st.start?st.start.replace(/-/g,'. ')+' ('+days+'일차)':'-'],['지금 코인',fmt(st.coins)],['1초 수익',f1(rate())+' 코인'],['황금 도장',(st.gold||0)+'개'],['모은 팁 카드',tips+'장'],['동기 리그',RANKS[st.rank]+' 동기 리그'],['소속',prInfo().co?COS[prInfo().co][1]+' · 이직 '+prInfo().n+'회 (영구 수익 +'+prInfo().n*25+'%)':'첫 회사'],['자격증',CERTS.filter(c=>st.cert[c.id]).map(c=>c.n).join(', ')||'아직 없어요']].map(([a,b])=>`<div class="row"><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>
    <div class="card" style="padding:4px 14px;border-radius:16px"><b style="display:block;padding:10px 0 4px">계정 저장</b>${cloud}
     <div style="border-top:1px dashed var(--line);padding:10px 0"><b style="font-size:14px">기록 백업 코드</b><div style="font-size:12px;color:var(--mute);margin:2px 0 8px">앱을 지우거나 폰을 바꿔도 코드로 그대로 이어 할 수 있어요.</div>
@@ -3164,7 +3174,7 @@ function renderMy(){ext();if(st.nt.doc==null)st.nt.doc=true;if(st.nt.sec==null)s
   $('myB').onclick=()=>go(myBack&&myBack!=='sMy'?myBack:'sHome');
   if($('mySave'))$('mySave').onclick=()=>cloudSave(false);
   if($('myLoad'))$('myLoad').onclick=()=>{if(confirmBox('클라우드 기록으로 바꿀까요?','지금 이 기기의 진행 상황은 클라우드 기록('+tstr(CL.remote&&CL.remote.at)+')으로 바뀌어요.','불러오기',cloudLoad))return};
-  $('myCopy').onclick=()=>bkSheet('out');0&&async function(){const c=enc(st);try{await navigator.clipboard.writeText(c);toast('저장 코드를 복사했어요. 메모장 등에 보관하세요')}catch(e){$('myImp').hidden=false;$('myCode').value=c;$('myCode').select();toast('코드를 길게 눌러 복사해 주세요')}};
+  refBind();$('myCopy').onclick=()=>bkSheet('out');0&&async function(){const c=enc(st);try{await navigator.clipboard.writeText(c);toast('저장 코드를 복사했어요. 메모장 등에 보관하세요')}catch(e){$('myImp').hidden=false;$('myCode').value=c;$('myCode').select();toast('코드를 길게 눌러 복사해 주세요')}};
   $('myPaste').onclick=()=>bkSheet('in');0&&function(){$('myImp').hidden=!$('myImp').hidden;if(!$('myImp').hidden){$('myCode').value='';$('myCode').focus()}};
   $('myImpGo').onclick=()=>{let o;try{o=dec($('myCode').value)}catch(e){toast('코드가 올바르지 않아요');return}if(!o||!o.name){toast('코드가 올바르지 않아요');return}confirmBox('이 코드로 불러올까요?',esc(o.name)+' '+(RANKS[o.rank]||'')+'의 기록으로 바뀌어요. 지금 진행 상황은 사라져요.','불러오기',()=>applySave(o,'저장 코드로 불러왔어요'))};
   $('myBody').querySelectorAll('.tg2').forEach(c=>c.onchange=()=>{st.nt[c.dataset.k]=c.checked;save()});bindTh();if($('myTh'))$('myTh').onclick=goTheme;$('myBody').querySelectorAll('.tgfx').forEach(c=>c.onchange=()=>{st.fx=st.fx||{};st.fx[c.dataset.k]=c.checked;save();if(c.dataset.k==='vib'&&c.checked)buzz('best');if(c.dataset.k==='bgm'){BG.want='__';bgmSync()}else if(c.checked){if(c.dataset.k==='snd')sfx('ok');else buzz('ok')}});
@@ -4817,6 +4827,47 @@ function coffeeGame(){const t=tl();if(t.free.snack===today()){toast('오늘 커�
 // ===== 출시 설정: 사업자 정보 · 결제 연결 =====
 var APP_VER='1.0.0';
 // 사업자등록 후 채워요 (전자상거래법상 앱 안에 표시해야 해요)
+// ===== 친구 초대 (추천인 코드) · Supabase 무료 플랜 =====
+// 서버 설정 전(url이 비어 있으면) 친구 초대 카드는 안 보여요. server/referral.sql 참고
+var REFSV={url:'',key:''};
+const REF_MAX=5,REF_G=10;
+(function(){try{const m=location.search.match(/[?&]ref=([A-Za-z0-9]{6})\b/);if(m)localStorage.setItem('refPend',m[1].toUpperCase())}catch(e){}})();
+const refOn=()=>!!(REFSV.url&&REFSV.key);
+let REFB=false,REFT=0;
+async function sbF(path,body,tok){const h={'apikey':REFSV.key,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
+ const r=await fetch(REFSV.url.replace(/\/$/,'')+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok)throw Object.assign(new Error((j&&(j.message||j.msg||j.error_description))||('HTTP '+r.status)),{status:r.status});return j}
+function refSet(j){const R=st.ref;R.at=j.access_token;R.rt=j.refresh_token;R.exp=Date.now()+(j.expires_in||3600)*1000;if(j.user&&j.user.id)R.uid=j.user.id;save()}
+async function refTok(){st.ref=st.ref||{};const R=st.ref;if(R.at&&R.exp>Date.now()+60000)return R.at;
+ if(R.rt){try{refSet(await sbF('/auth/v1/token?grant_type=refresh_token',{refresh_token:R.rt}));return R.at}catch(e){if(e.status!==400&&e.status!==401)throw e}}
+ refSet(await sbF('/auth/v1/signup',{}));return R.at}
+async function refRpc(fn,args){const t=await refTok();try{return await sbF('/rest/v1/rpc/'+fn,args,t)}catch(e){if(e.status===401){st.ref.exp=0;return sbF('/rest/v1/rpc/'+fn,args,await refTok())}throw e}}
+async function refSync(force){if(!refOn()||!st.name||REFB)return;if(!force&&Date.now()-REFT<10*60000)return;REFB=true;REFT=Date.now();
+ try{const j=await refRpc('ref_sync');const R=st.ref;R.code=j.code;R.used=!!j.redeemed;R.inv=j.invited|0;R.got=j.rewarded|0;
+  if(j.new>0){st.gold=(st.gold||0)+REF_G*j.new;save();renderHud();setTimeout(()=>toast(`🤝 친구 ${j.new}명이 내 코드로 입사했어요 · 황금 도장 +${REF_G*j.new}`),400)}else save()}
+ catch(e){REFT=Date.now()-9*60000}finally{REFB=false;if(cur==='sMy'&&$('refC'))$('refC').outerHTML=refCard(),refBind()}}
+function refCard(){if(!refOn())return '';st.ref=st.ref||{};const R=st.ref,got=Math.min(REF_MAX,R.got||0),pend=(()=>{try{return localStorage.getItem('refPend')||''}catch(e){return ''}})();
+ return `<div class="card refC" id="refC"><div class="refH"><b>🤝 친구 초대</b><small>친구와 나 둘 다 ${GI(14)} 황금 도장 +${REF_G}</small></div>
+  <div class="refCode"><small>내 추천인 코드</small><b id="refCd">${R.code||'······'}</b></div>
+  <div style="display:flex;gap:8px"><button class="sb" id="refCp" style="flex:1" ${R.code?'':'disabled'}>복사하기</button><button class="pb" id="refSh" style="flex:1" ${R.code?'':'disabled'}>공유하기</button></div>
+  <div class="refP"><span>초대 보상</span><span class="refS">${Array.from({length:REF_MAX},(_,k)=>`<i class="${k<got?'on':''}">${k<got?'印':''}</i>`).join('')}</span><b>${got} / ${REF_MAX}명</b></div>
+  <small class="refNote">받은 도장 ${got*REF_G} / ${REF_MAX*REF_G}개${(R.inv||0)>got?' · 보상 없이 초대 '+((R.inv||0)-got)+'명 더':''} · 친구 ${REF_MAX}명까지 보상</small>
+  <div class="refIn">${R.used?`<div class="refDone">추천인 코드 등록 완료 ✓</div>`:`<input id="refI" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="친구 코드 6자리" value="${esc(pend)}"><button class="pb" id="refGo">등록</button>`}</div>
+  ${R.used?'':'<small class="refNote">처음 한 번만 등록할 수 있어요 · 내 코드는 못 넣어요</small>'}</div>`}
+function refBind(){if(!refOn()||!$('refC'))return;const R=st.ref||{};
+ if(!R.code&&!REFB&&Date.now()-REFT>15000)refSync(true);
+ const txt=()=>`[신입사관학교] 같이 출근해요! 추천인 코드 ${R.code} 넣으면 황금 도장 ${REF_G}개 받아요 👉 https://gongb8507-maker.github.io/?ref=${R.code}`;
+ if($('refCp'))$('refCp').onclick=async()=>{try{await navigator.clipboard.writeText(R.code);toast('추천인 코드 '+R.code+' 복사했어요')}catch(e){toast('코드: '+R.code)}};
+ if($('refSh'))$('refSh').onclick=()=>shareOut({title:'신입사관학교 친구 초대',text:txt()});
+ const I=$('refI');if(I)I.oninput=()=>{const v=I.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(v!==I.value)I.value=v};
+ if($('refGo'))$('refGo').onclick=()=>{const c=(I.value||'').toUpperCase().trim();
+  if(!/^[A-Z0-9]{6}$/.test(c)){toast('코드 6자리를 넣어 주세요');return}if(c===R.code){toast('내 코드는 넣을 수 없어요');return}
+  ask(GI(30),'추천인 코드를 등록할까요?',`코드 ${c} · 등록은 처음 한 번만 할 수 있어요`,'등록하기',async()=>{const b=$('refGo');if(b)b.disabled=true;
+   try{const j=await refRpc('ref_redeem',{p_code:c});
+    if(j&&j.ok){st.ref.used=true;st.gold=(st.gold||0)+REF_G;try{localStorage.removeItem('refPend')}catch(e){}save();renderHud();try{sfx('stamp')}catch(e){}toast(`입사 추천 완료! 황금 도장 +${REF_G}`+(j.inviter_full?' (친구는 보상 한도를 다 채웠어요)':''))}
+    else{const E={already:'이미 추천인 코드를 등록했어요',not_found:'없는 코드예요 · 다시 확인해 주세요',self:'내 코드는 넣을 수 없어요',mutual:'나를 초대한 친구의 코드는 넣을 수 없어요'};if(j&&j.err==='already')st.ref.used=true;toast(E[j&&j.err]||'등록하지 못했어요');save()}}
+   catch(e){toast('지금은 연결이 안 돼요 · 잠시 후 다시 해 주세요')}
+   if(cur==='sMy'&&$('refC')){$('refC').outerHTML=refCard();refBind()}})}}
 var BIZ={name:'서이스튜디오',ceo:'한서빈',no:'390-26-02139',tsn:'',addr:'서울특별시 동대문구 전농로 124, 3층 364호',tel:'',mail:'seoi.official@gmail.com',privacy:'https://gongb8507-maker.github.io/privacy.html',terms:'https://gongb8507-maker.github.io/terms.html'};
 function isApp(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
 function dm(){return isApp()?'':' (데모)'}
@@ -5050,7 +5101,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211030006';
+const BUILD='20261211032343';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
