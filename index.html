@@ -50,6 +50,12 @@ h1,h2,h3,button,b{text-wrap:balance}
 body{word-break:keep-all;overflow-wrap:break-word}
 small,.sub{text-wrap:pretty}
 .bizD summary::-webkit-details-marker{display:none}.bizD[open] summary span{visibility:hidden}.bizD[open] summary{margin-bottom:6px}
+.shc.mx{background:linear-gradient(180deg,#FFF7CF,#FFE17A);border-width:2.5px}.shc.mx .shi{background:#FFFBEA;box-shadow:0 0 0 3px #F5B700 inset}
+.mxb{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-style:normal;background:linear-gradient(180deg,#FFE45C,#F5A800);color:#1E1B16;border:1.8px solid #1E1B16;border-radius:99px;padding:1px 11px;font-size:11.5px;font-weight:900;letter-spacing:.5px;white-space:nowrap;box-shadow:0 2px 0 #1E1B16}
+.mxd{display:inline-flex;align-items:center;gap:3px;margin-top:3px;font-size:13px;font-weight:900;color:#B07800}
+.lvbar{display:flex;gap:2px;justify-content:center;margin-top:2px}.lvbar i{width:6px;height:6px;border-radius:2px;background:#E6DFD0;border:1px solid #1E1B16}.lvbar i.f{background:#F5B700}
+.mxArt{width:120px;height:120px;margin:16px auto 8px;border:2.5px solid #1E1B16;border-radius:28px;background:linear-gradient(180deg,#FFF7CF,#FFE17A);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px #FFF3B0,0 0 40px 10px rgba(255,200,0,.55)}
+.mxT{aspect-ratio:1;border:2px solid #1E1B16;border-radius:12px;background:linear-gradient(180deg,#FFF7CF,#FFE17A);display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -2029,9 +2035,10 @@ function goldFree(){return Math.max(0,(st.gold||0)-goldPaid())}
 function paidWrap(ok){return function(){const g0=st.gold||0;ok.apply(this,arguments);const d=(st.gold||0)-g0;if(d>0){st.goldP=(st.goldP||0)+d;save();try{renderHud()}catch(e){}}}}
 BOTS.forEach(b=>{if(st.botRecv[b.n]==null)st.botRecv[b.n]=Math.floor(b.rate*7)});
 function save(){if(window.__noSave)return;st.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-const lv=id=>st.lv[id]||0;
+const lv=id=>st.lv[id]||0;const MAXLV=10,isMx=i=>lv(i.id)>=MAXLV,mxN=()=>ITEMS.filter(isMx).length,allMx=()=>ITEMS.every(isMx);
+const ttlB=()=>allMx()?'<span style="display:inline-block;vertical-align:middle;margin-left:6px;background:#1E1B16;color:#FFD84D;border-radius:8px;padding:1px 8px;font:900 11px Pretendard,sans-serif;letter-spacing:0">인테리어 장인</span>':'';
 const rate0=()=>(.5+ITEMS.reduce((s,i)=>s+lv(i.id)*i.e,0))*(1+GITEMS.reduce((s,i)=>s+(st.gi&&st.gi[i.id]?i.m:0),0)+(typeof certBonus==='function'?certBonus():0));
-const rate=()=>{let m=1;try{m=(1+gxB()+cardSetB())*(1+salB())*(boostOn()?2:1)*(1+.25*prInfo().n)*(prInfo().co==='big'?1.1:1)}catch(e){}return rate0()*m};
+const rate=()=>{let m=1;try{m=(1+gxB()+cardSetB())*(1+salB())*(allMx()?1.05:1)*(boostOn()?2:1)*(1+.25*prInfo().n)*(prInfo().co==='big'?1.1:1)}catch(e){}return rate0()*m};
 let CGR=1.6;const cost=i=>Math.round(i.c*Math.pow(CGR,lv(i.id))/10)*10;
 const OFF=.25,OFF_MAX=12*3600,OPEN_FULL=2*3600;
 const per=()=>150*(st.rank+1);
@@ -2479,7 +2486,7 @@ function showSheet(s,o,g,base,qb,key,dl,tab,auto){$('mDock').classList.remove('a
   $('mNext').onclick=()=>{MI.i++;MI.i<MI.seq.length?playScene():endMission()}}
 function mQuit(){clearInterval(MI.tiv);MI.run++;MI.on=false;go('sHome');flushPromo()}
 $('mX').onclick=()=>{if(!MI.on){mQuit();return}const fresh=!MI.res.some(Boolean);ask('🚪','퀘스트를 그만둘까요?',fresh?'아직 답장을 안 했으니 체력 1칸을 돌려드려요':'지금까지 받은 코인은 남지만, 쓴 체력은 돌아오지 않아요','그만두기',()=>{if(fresh&&!MI.pr){enTick();st.en=Math.min(EN_MAX,st.en+1);save();renderHud();toast('체력 1칸을 돌려받았어요')}mQuit()})};
-function bestItem(){const av=ITEMS.filter(i=>i.u<=st.rank);return av.reduce((a,b)=>b.e/cost(b)>a.e/cost(a)?b:a,av[0])}
+function bestItem(){const av=ITEMS.filter(i=>i.u<=st.rank&&!isMx(i));if(!av.length)return null;return av.reduce((a,b)=>b.e/cost(b)>a.e/cost(a)?b:a,av[0])}
 function stamp(t,rot){return `<span class="stp" style="width:40px;height:40px;font-size:10px;transform:rotate(${rot}deg)">${esc(t)}</span>`}
 function endMission(){MI.on=false;if($('mSkipH'))$('mSkipH').hidden=true;clearInterval(MI.tiv);qReset();{const b0=MI.res.filter(r=>r.g===0).length,qk=MI.res.filter(r=>r.quick).length;st.q.scenes=MI.seq.length;st.q.best=Math.max(st.q.best,b0);st.q.quick=Math.max(st.q.quick,qk);st.q.skill=Math.max(st.q.skill||0,MI.res.filter(r=>r.cat&&r.g===0).length)}const best=MI.res.filter(r=>r.g===0).length,all=best===MI.res.length,bonus=all?per()*2:0;MI.earn+=bonus;st.coins+=bonus;save();renderHud();
   const d=new Date(),b=bestItem(),nx=st.rank<6?RTn(st.rank+1):null,need=nx?Math.max(0,nx-promoRate()):0,boss=MI.ep.s[0][2];
@@ -2495,7 +2502,7 @@ function endMission(){MI.on=false;if($('mSkipH'))$('mSkipH').hidden=true;clearIn
   <div class="rcpHs">${Object.entries(hm).map(([w,dd])=>`<span>${esc(w)} <b style="color:${dd>0?'#F06C8A':dd<0?'var(--red)':'var(--mute)'}">♥${dd>0?'+'+dd:dd<0?dd:'±0'}</b></span>`).join('')}</div></div>
   <div class="card rcpQ" id="rQuest"></div>
   ${learn[0]?`<div class="rcpTip">💡 ${learn[0].tip}</div>`:''}
-  <div class="rcpB"><button class="sb" id="rShop"><span>🪑 책상 꾸미기</span><small>추천 · ${b.n} +${b.e}/초</small></button><button class="pb" id="rAgain">한 판 더 ${EI(18)}<b>1</b></button></div>`;
+  <div class="rcpB"><button class="sb" id="rShop"><span>🪑 책상 꾸미기</span><small>${b?'추천 · '+b.n+' +'+b.e+'/초':'소품 '+ITEMS.length+'개 모두 완성'}</small></button><button class="pb" id="rAgain">한 판 더 ${EI(18)}<b>1</b></button></div>`;
   logRun();save();setTimeout(()=>autoCloud(true),800);go('sRes');{const el=$('rQuest');el.innerHTML=qStrip();bindQuest(el)}if(MI.newTips){const nt=MI.newTips;setTimeout(()=>toast('팁 도감에 새 카드 '+nt+'장!'),600);MI.newTips=0}$('rShop').onclick=()=>{go('sShop');flushPromo()};$('rAgain').onclick=()=>tryMission();flushPromo()}
 // ===== 꾸미기 =====
 let filt='전체';
@@ -2511,9 +2518,25 @@ function renderShop(){fUse('shop','🪑 책상 아이템을 놓으면 1초 수�
   const EP=earnParts(),best=bestItem(),L=ITEMS.slice().sort((x,y)=>(x.u>st.rank)-(y.u>st.rank));
   $('sList').innerHTML=pv+`<div class="shg3">${L.map(i=>{const lk=i.u>st.rank,c=cost(i),l=lv(i.id),ok=st.coins>=c;
     if(lk)return `<button class="card shc lk" data-lk="${i.id}"><span class="shi"><svg viewBox="0 0 60 60" aria-hidden="true">${IART[i.id]}</svg></span><b>${i.n}</b><small class="lkt">${lockS}${RANKS[i.u]}</small></button>`;
-    return `<button class="card shc${i===best?' best':''}" data-id="${i.id}" aria-label="${i.n} ${fmt(c)}코인">${i===best?'<em class="shrec">추천</em>':''}${l?`<em class="shlv">Lv.${l}</em>`:''}<span class="shi"><svg viewBox="0 0 60 60" aria-hidden="true">${IART[i.id]}</svg></span><b>${i.n}</b><small>+${fr(EP.next(i))}/초</small><span class="shp ${ok?'ok':''}"><span class="coin" style="width:15px;height:15px"></span>${fmt(c)}</span></button>`}).join('')}</div>`;
+    if(l>=MAXLV)return `<button class="card shc mx" data-mx="${i.id}" aria-label="${i.n} 완성"><em class="mxb">MAX</em><span class="shi"><svg viewBox="0 0 60 60" aria-hidden="true">${IART[i.id]}</svg></span><b>${i.n}</b><small>+${fr(EP.item(i))}/초 · 최대</small><span class="mxd">★ 완성</span></button>`;
+    return `<button class="card shc${i===best?' best':''}" data-id="${i.id}" aria-label="${i.n} ${fmt(c)}코인">${i===best?'<em class="shrec">추천</em>':''}${l?`<em class="shlv">Lv.${l}/${MAXLV}</em>`:''}<span class="shi"><svg viewBox="0 0 60 60" aria-hidden="true">${IART[i.id]}</svg></span><b>${i.n}</b><small>+${fr(EP.next(i))}/초</small>${l?`<span class="lvbar">${Array.from({length:MAXLV},(_,k)=>`<i${k<l?' class="f"':''}></i>`).join('')}</span>`:''}<span class="shp ${ok?'ok':''}"><span class="coin" style="width:15px;height:15px"></span>${fmt(c)}</span></button>`}).join('')}</div>`;
+  $('sList').querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>toast(ITEMS.find(x=>x.id===b.dataset.mx).n+'은(는) 완성했어요 · Lv.'+MAXLV+' MAX'));
   $('sList').querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{const i=ITEMS.find(x=>x.id===b.dataset.lk);toast('🔒 '+jo(RANKS[i.u],'이','가')+' 되면 살 수 있어요')});
-  $('sList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const i=ITEMS.find(x=>x.id===b.dataset.id),c=cost(i);if(st.coins<c){toast('코인이 '+fmt(Math.ceil(c-st.coins))+' 모자라요');return}const up=lv(i.id)>0;ask('🛒',(up?i.n+' 업그레이드할까요?':jo(i.n,'을','를')+' 설치할까요?'),(up?'Lv.'+lv(i.id)+' → Lv.'+(lv(i.id)+1)+' · ':'')+'1초 수익 +'+i.e,up?'업그레이드':'설치하기',()=>{if(st.coins<c)return;st.coins-=c;st.lv[i.id]=lv(i.id)+1;guideNext(2);save();renderHud();toast(up?i.n+' Lv.'+lv(i.id)+' 업그레이드 완료! 1초 수익 +'+i.e:i.n+' 설치 완료! 1초 수익 +'+i.e);checkPromo();renderShop()},cCoin(c))})}
+  $('sList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const i=ITEMS.find(x=>x.id===b.dataset.id),c=cost(i);if(st.coins<c){toast('코인이 '+fmt(Math.ceil(c-st.coins))+' 모자라요');return}const up=lv(i.id)>0;ask('🛒',(up?i.n+' 업그레이드할까요?':jo(i.n,'을','를')+' 설치할까요?'),(up?'Lv.'+lv(i.id)+' → Lv.'+(lv(i.id)+1)+' · ':'')+'1초 수익 +'+i.e,up?'업그레이드':'설치하기',()=>{if(st.coins<c||isMx(i))return;st.coins-=c;st.lv[i.id]=lv(i.id)+1;guideNext(2);save();renderHud();if(isMx(i)){renderShop();mxShow(i)}else{toast(up?i.n+' Lv.'+lv(i.id)+' 업그레이드 완료! 1초 수익 +'+i.e:i.n+' 설치 완료! 1초 수익 +'+i.e);checkPromo();renderShop()}},cCoin(c))})}
+// ===== 소품 만렙 (Lv.10) =====
+function mxShow(i){st.mxr=st.mxr||{};if(st.mxr[i.id]){checkPromo();return}st.mxr[i.id]=1;st.gold=(st.gold||0)+1;save();renderHud();const all=allMx(),n=mxN();try{sfx('stamp')}catch(e){}
+ openX(`<div style="text-align:center;padding:6px 4px 2px"><div class="mxb" style="position:static;transform:none;display:inline-block;font-size:14px;padding:3px 16px;letter-spacing:1px;box-shadow:0 3px 0 #1E1B16">MAX</div>
+  <div class="mxArt"><svg viewBox="0 0 60 60" width="86" height="86" aria-hidden="true">${IART[i.id]}</svg></div>
+  <h2 class="j" style="margin:10px 0 4px;font-size:24px">${i.n} 완성!</h2><p style="margin:0;color:var(--mute);font-size:14px">Lv.${MAXLV} 달성 · 1초 수익 +${f1(i.e*MAXLV)} 최대치</p>
+  <div style="margin:16px auto 6px;display:inline-flex;align-items:center;gap:8px;background:#FFF;border:2px solid #1E1B16;border-radius:14px;padding:10px 16px;font-weight:900;font-size:16px">${GI(26)} 완성 보상 · 황금 도장 +1</div>
+  <p style="margin:6px 0 14px;font-size:12.5px;color:var(--mute)">소품 완성 ${n} / ${ITEMS.length}${all?'':' · 전부 완성하면 칭호 「인테리어 장인」'}</p>
+  <button class="pb" id="mxOk" style="width:100%">받기</button></div>`,()=>{$('mxOk').onclick=()=>{closeX();if(all)setTimeout(mxAll,350);else checkPromo()}})}
+function mxAll(){try{sfx('stamp')}catch(e){}
+ openX(`<div style="text-align:center;padding:6px 4px 2px"><p style="margin:0 0 6px;font-weight:900;color:#B07800;letter-spacing:1px">ALL MAX · ${ITEMS.length} / ${ITEMS.length}</p>
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 14px">${ITEMS.map(i=>`<div class="mxT"><svg viewBox="0 0 60 60" width="38" height="38" aria-hidden="true">${IART[i.id]}</svg></div>`).join('')}<div class="mxT" style="background:#1E1B16;color:#FFD84D;font-weight:900">★</div></div>
+  <div style="display:inline-block;background:#1E1B16;color:#FFD84D;border-radius:12px;padding:8px 18px;font-weight:900;font-size:13px">새 칭호</div>
+  <h2 class="j" style="margin:10px 0 4px;font-size:28px">인테리어 장인</h2><p style="margin:0 0 14px;color:var(--mute);font-size:14px">모든 꾸미기 소품을 Lv.${MAXLV}로 완성했어요<br>사원증 이름 옆에 칭호가 붙어요 · 전체 수익 +5%</p>
+  <button class="pb" id="mxAk" style="width:100%">칭호 달기</button></div>`,()=>{$('mxAk').onclick=()=>{closeX();renderHud();toast('칭호 「인테리어 장인」 · 전체 수익 +5%');checkPromo()}})}
 
 // ===== 실무 공부 =====
 // st.sk[i]: 1 공부 칸에서 맞힘 · 2 틀림(오답 노트) · 3 퀘스트에서 맞힘
@@ -2995,7 +3018,7 @@ function setSheet(){const nA=window.APP_NOTI_ASK?!!window.APP_NOTI_OK:typeof Not
    if($('vibT'))$('vibT').onclick=vibTest;if($('licB'))$('licB').onclick=licSheet;
    $('ntAsk').onclick=async()=>{if(window.APP_NOTI_ASK){let ok=false;try{ok=await window.APP_NOTI_ASK()}catch(e){}window.APP_NOTI_OK=ok;toast(ok?'알림을 허용했어요':'알림이 꺼져 있어요 · 폰 설정 앱에서 켤 수 있어요');try{setSheet()}catch(e){}return}try{if(typeof Notification==='undefined'){toast('이 브라우저는 알림을 지원하지 않아요');return}const p=await Notification.requestPermission();toast(p==='granted'?'알림을 허용했어요. 게임을 열어 둔 동안 알려 드려요':'알림이 허용되지 않았어요');setSheet()}catch(e){toast('여기서는 알림을 켤 수 없어요')}}})}
 function meSheet(){ext();const friends=Object.keys(PROF).filter(n=>aff(n)>=40).length;
-  openX(`<div style="display:flex;justify-content:center"><div class="card idc2" style="${st.att.b28?'outline:4px solid #E0A21B;outline-offset:2px;':''}"><div class="hd"><span class="j" style="font-size:16px">신입사관학교</span><span style="font-size:11px;font-weight:700">사원증${st.att.b28?' · 개근':''}</span></div><div style="display:flex;gap:12px;padding:14px;align-items:center"><span style="width:74px;height:90px;border-radius:10px;border:1.5px solid var(--ink);overflow:hidden;background:var(--avbg)">${mePortrait('open')}</span><div style="flex:1"><div class="j" style="font-size:24px">${esc(st.name)}</div><div style="font-size:13px;color:var(--mute)">${RANKS[st.rank]} · ${SEATS[st.rank]}</div><div style="display:flex;gap:4px;margin-top:6px">${CERTS.map(c=>`<span class="bdg" title="${c.n}" style="background:${st.cert[c.id]?c.col:'#D9D1C3'}">${c.ab}</span>`).join('')}</div></div></div>
+  openX(`<div style="display:flex;justify-content:center"><div class="card idc2" style="${st.att.b28?'outline:4px solid #E0A21B;outline-offset:2px;':''}"><div class="hd"><span class="j" style="font-size:16px">신입사관학교</span><span style="font-size:11px;font-weight:700">사원증${st.att.b28?' · 개근':''}</span></div><div style="display:flex;gap:12px;padding:14px;align-items:center"><span style="width:74px;height:90px;border-radius:10px;border:1.5px solid var(--ink);overflow:hidden;background:var(--avbg)">${mePortrait('open')}</span><div style="flex:1"><div class="j" style="font-size:24px">${esc(st.name)}${ttlB()}</div><div style="font-size:13px;color:var(--mute)">${RANKS[st.rank]} · ${SEATS[st.rank]}</div><div style="display:flex;gap:4px;margin-top:6px">${CERTS.map(c=>`<span class="bdg" title="${c.n}" style="background:${st.cert[c.id]?c.col:'#D9D1C3'}">${c.ab}</span>`).join('')}</div></div></div>
    <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink);text-align:center">${[['출근',st.att.streak+'일 연속'],['실무 점수',skScore()+'점'],['친한 동료',friends+'명']].map(([a,b])=>`<div style="padding:8px 0"><div style="font-size:11px;color:var(--mute)">${a}</div><b style="font-size:14px">${b}</b></div>`).join('')}</div></div></div>
 
    <button class="pb" id="meSh" style="min-height:50px;font-size:17px">${SHI} 사원증 공유하기</button>
@@ -3117,7 +3140,7 @@ function renderMy(){ext();if(st.nt.doc==null)st.nt.doc=true;if(st.nt.sec==null)s
      <div style="font-size:12px;color:var(--mute);padding-bottom:10px">퀘스트를 끝낼 때와 앱을 닫을 때 자동으로 저장돼요. 저장된 기록은 나만 볼 수 있어요.</div>`
    :`<div style="font-size:12px;color:var(--mute);padding:2px 0 8px">기록은 이 기기에 저장돼요. 앱을 지우거나 폰을 바꿀 때는 아래 백업 코드로 옮겨 주세요.</div>`;
   $('myBody').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><button class="ib" id="myB" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="j" style="margin:0;font-size:30px">마이페이지</h1></div>
-   <div style="display:flex;justify-content:center"><div class="card idc2" style="${st.att.b28?'outline:4px solid #E0A21B;outline-offset:2px;':''}"><div class="hd"><span class="j" style="font-size:16px">신입사관학교</span><span style="font-size:11px;font-weight:700">사원증${st.att.b28?' · 개근':''}</span></div><div style="display:flex;gap:12px;padding:14px;align-items:center"><span style="width:74px;height:90px;border-radius:10px;border:1.5px solid var(--ink);overflow:hidden;background:var(--avbg)">${mePortrait('open')}</span><div style="flex:1;min-width:0"><div class="j" style="font-size:24px">${esc(st.name)}</div><div style="font-size:13px;color:var(--mute)">${RANKS[st.rank]} · ${SEATS[st.rank]}</div><div style="display:flex;gap:4px;margin-top:6px">${CERTS.map(c=>`<span class="bdg" title="${c.n}" style="background:${st.cert[c.id]?c.col:'#D9D1C3'}">${c.ab}</span>`).join('')}</div></div></div>
+   <div style="display:flex;justify-content:center"><div class="card idc2" style="${st.att.b28?'outline:4px solid #E0A21B;outline-offset:2px;':''}"><div class="hd"><span class="j" style="font-size:16px">신입사관학교</span><span style="font-size:11px;font-weight:700">사원증${st.att.b28?' · 개근':''}</span></div><div style="display:flex;gap:12px;padding:14px;align-items:center"><span style="width:74px;height:90px;border-radius:10px;border:1.5px solid var(--ink);overflow:hidden;background:var(--avbg)">${mePortrait('open')}</span><div style="flex:1;min-width:0"><div class="j" style="font-size:24px">${esc(st.name)}${ttlB()}</div><div style="font-size:13px;color:var(--mute)">${RANKS[st.rank]} · ${SEATS[st.rank]}</div><div style="display:flex;gap:4px;margin-top:6px">${CERTS.map(c=>`<span class="bdg" title="${c.n}" style="background:${st.cert[c.id]?c.col:'#D9D1C3'}">${c.ab}</span>`).join('')}</div></div></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink);text-align:center">${[['출근',st.att.streak+'일 연속'],['실무 점수',skScore()+'점'],['친한 동료',friends+'명']].map(([a,b])=>`<div style="padding:8px 0"><div style="font-size:11px;color:var(--mute)">${a}</div><b style="font-size:14px">${b}</b></div>`).join('')}</div></div></div>
    <button class="card thent" id="myTh"><span class="thsw">${(TH.find(t=>t.id===(st.th||''))||TH[0]).sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span style="flex:1;text-align:left"><b>🎨 화면 테마</b><small>${(TH.find(t=>t.id===(st.th||''))||TH[0]).n} 사용 중 · ${TH.length}종</small></span><span style="font-size:20px;color:var(--mute)">›</span></button>
    <div class="card" style="padding:4px 14px;border-radius:16px"><b style="display:block;padding:10px 0 4px">내 기록</b>${[['입사일',st.start?st.start.replace(/-/g,'. ')+' ('+days+'일차)':'-'],['지금 코인',fmt(st.coins)],['1초 수익',f1(rate())+' 코인'],['황금 도장',(st.gold||0)+'개'],['모은 팁 카드',tips+'장'],['동기 리그',RANKS[st.rank]+' 동기 리그'],['소속',prInfo().co?COS[prInfo().co][1]+' · 이직 '+prInfo().n+'회 (영구 수익 +'+prInfo().n*25+'%)':'첫 회사'],['자격증',CERTS.filter(c=>st.cert[c.id]).map(c=>c.n).join(', ')||'아직 없어요']].map(([a,b])=>`<div class="row"><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>
@@ -3281,7 +3304,7 @@ function simRun(days,hours,skill){days=days||14;hours=hours||2;skill=skill||.65;
   for(let d=1;d<=days;d++){S.day=d;const quests=hours>=2?4:2,scn=7*quests;
     let inc=rateS()*hours*3600+rateS()*OFF*Math.min(12,24-hours)*3600;inc+=scn*perS()*(skill*1+(1-skill)*.3*.4)+perS()*3+perS()*8+(d>=3&&S.rank>=2?3*perS()*1.6:0)+(S.rank>=1?3*perS()*1.2:0);
     S.coins+=inc;S.gold+=(d%7===0?3:0)+(d%3===0?1:0);S.sk=Math.min(527,S.sk+Math.round(quests*2*skill)*10/2);
-    for(let k=0;k<400;k++){const av=ITEMS.filter(i=>i.u<=S.rank);if(!av.length)break;const b=av.reduce((a,x)=>x.e/costS(x)>a.e/costS(a)?x:a);const c=costS(b);if(S.coins<c)break;S.coins-=c;spent+=c;S.lv[b.id]=(S.lv[b.id]||0)+1;
+    for(let k=0;k<400;k++){const av=ITEMS.filter(i=>i.u<=S.rank&&(S.lv[i.id]||0)<MAXLV);if(!av.length)break;const b=av.reduce((a,x)=>x.e/costS(x)>a.e/costS(a)?x:a);const c=costS(b);if(S.coins<c)break;S.coins-=c;spent+=c;S.lv[b.id]=(S.lv[b.id]||0)+1;
       while(S.rank<6&&rateS()>=need(S.rank+1)&&S.sk>=PROMO_SK[S.rank+1]){S.rank++;reached[S.rank]=d}}
     while(S.rank<6&&rateS()>=need(S.rank+1)&&S.sk>=PROMO_SK[S.rank+1]){S.rank++;reached[S.rank]=d}
     const av=ITEMS.filter(i=>i.u<=S.rank),cheap=av.length?Math.min(...av.map(costS)):0;rows.push({d,rank:S.rank,rate:rateS(),coins:Math.round(S.coins),gold:S.gold,sk:S.sk,idle:cheap?S.coins/cheap:0})}
@@ -4887,7 +4910,7 @@ function bkSheet(mode){openX(`${shead('💾','기록 백업 · 복구','앱을 �
 function promoEta(nx){if(nx>6)return null;const R=promoReqs(nx);if(R.every(x=>x.ok))return{d:0,slow:null};
  let dRate=0,dSk=0,ev=false;
  const rr=R.find(x=>x.k==='rate');if(rr&&!rr.ok){const need=RTn(nx);const L={};ITEMS.forEach(i=>L[i.id]=lv(i.id));let r=rate0(),c=0,g=0;
-   const mul=rate0()>0?promoRate()/rate0():1;while(r*mul<need&&g<400){g++;const av=ITEMS.filter(i=>i.u<=st.rank);let b=null,bv=1e99;av.forEach(i=>{const k=Math.round(i.c*Math.pow(CGR,L[i.id])/10)*10/i.e;if(k<bv){bv=k;b=i}});if(!b)break;c+=Math.round(b.c*Math.pow(CGR,L[b.id])/10)*10;L[b.id]++;r+=b.e}
+   const mul=rate0()>0?promoRate()/rate0():1;while(r*mul<need&&g<400){g++;const av=ITEMS.filter(i=>i.u<=st.rank&&L[i.id]<MAXLV);let b=null,bv=1e99;av.forEach(i=>{const k=Math.round(i.c*Math.pow(CGR,L[i.id])/10)*10/i.e;if(k<bv){bv=k;b=i}});if(!b)break;c+=Math.round(b.c*Math.pow(CGR,L[b.id])/10)*10;L[b.id]++;r+=b.e}
    const left=Math.max(0,c-(st.coins||0)),perDay=promoRate()*3600*3+2700*(st.rank+1);dRate=left/Math.max(1,perDay)}
  const sr=R.find(x=>x.k==='sk');if(sr&&!sr.ok){dSk=(PROMO_SK[nx]-skScore())/15}
  const er=R.find(x=>x.k==='ev');if(er&&!er.ok)ev=true;
@@ -5017,7 +5040,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211024044';
+const BUILD='20261211024943';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
