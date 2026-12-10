@@ -3215,7 +3215,7 @@ function doMove(k){const p=prInfo();p.n++;p.co=k;p.hist=(p.hist||[]).concat([[to
   Object.assign(st,{rank:0,coins:1000,lv:{},plan:null,seen:{},rd:{},am:false,pm:false,unlSeen:0});p.seen='';st.q=null;qReset();syncEn();st.en=EN_MAX;st.enT=Date.now();
   logSp(COS[k][0],cmRo(COS[k][1])+' 이직! 인턴부터 다시 시작');save();closeX();renderHud();go('sHome');
   setTimeout(()=>openX(`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><div style="font-size:56px">${COS[k][0]}</div><h2 class="j" style="margin:0;font-size:26px">${COS[k][1]} 첫 출근!</h2><p style="margin:0;font-size:14px;color:var(--mute);line-height:1.5">새 회사에서 인턴부터 다시 시작해요.<br>영구 수익 보너스 <b style="color:var(--teal)">+${p.n*25}%</b> · ${COS[k][2]}</p></div><button class="pb" id="mvOk">출근하기</button>`,()=>{$('mvOk').onclick=closeX}),600)}
-function scoutCard(){if(st.rank>=6&&cmNext()<0)return `<button class="dgcard" id="qtSc" style="background:linear-gradient(135deg,#EDE6DA,#F6F1E7)"><span class="ic">📨</span><span style="flex:1;min-width:0;text-align:left"><b>다음 회사 <small>업데이트 예정</small></b><span>커리어 지도의 다음 회사는 곧 열려요</span></span><em>지도</em></button>`;return st.rank>=6?`<button class="dgcard" id="qtSc" style="background:linear-gradient(135deg,#E3F1F7,#FFF1A8)"><span class="ic">📨</span><span style="flex:1;min-width:0;text-align:left"><b>스카우트 제안 <small>부장 달성</small></b><span>이직하면 영구 수익 +${(prInfo().n+1)*25}% · 회사 고르기</span></span><em>보기</em></button>`:''}
+function scoutCard(){return '';if(st.rank>=6&&cmNext()<0)return `<button class="dgcard" id="qtSc" style="background:linear-gradient(135deg,#EDE6DA,#F6F1E7)"><span class="ic">📨</span><span style="flex:1;min-width:0;text-align:left"><b>다음 회사 <small>업데이트 예정</small></b><span>커리어 지도의 다음 회사는 곧 열려요</span></span><em>지도</em></button>`;return st.rank>=6?`<button class="dgcard" id="qtSc" style="background:linear-gradient(135deg,#E3F1F7,#FFF1A8)"><span class="ic">📨</span><span style="flex:1;min-width:0;text-align:left"><b>스카우트 제안 <small>부장 달성</small></b><span>이직하면 영구 수익 +${(prInfo().n+1)*25}% · 회사 고르기</span></span><em>보기</em></button>`:''}
 
 // ===== 첫 30초 손잡이 안내 =====
 const GD=[['#hGo','sHome','박팀장님이 메시지를 보냈어요','눌러서 첫 답장을 해 봐요. 상황에 맞는 답을 고르면 코인을 받아요.'],
@@ -4882,7 +4882,7 @@ function pbPct(x){if(x.ok)return 100;const m=String(x.v).match(/([\d.]+)\s*\/\s*
 function pbName(x){return {rate:'1초 수익',sk:'실무 점수',ev:'인사평가'}[x.k]||String(x.t).replace(/<[^>]+>.*$/,'')}
 function pbVal(x){return x.k==='ev'?String(x.v).replace(/\s*\(.*?\)/,'').replace(/ · (\S+) 이상/,' → $1 이상'):String(x.v).replace(/\.0\b/g,'').replace(/\s/g,'')}
 function pbDraw(){const F=$('pbFill');if(!F||!st.name)return;const L=$('pbL'),D=$('pbD');
- if(st.rank>=6){$('pbFrom').textContent=RANKS[6];$('pbTo').textContent='스카우트';F.style.width='100%';F.className='gd';L.innerHTML='새 회사 제안이 와 있어요';D.innerHTML='';return}
+ if(st.rank>=6){$('pbFrom').textContent=RANKS[6];$('pbTo').textContent='달성';F.style.width='100%';F.className='gd';L.innerHTML='부장 달성';D.innerHTML='';return}
  const nx=st.rank+1,R=promoReqs(nx),todo=R.map((x,i)=>i).filter(i=>!R[i].ok);$('pbFrom').textContent=RANKS[st.rank];$('pbTo').textContent=RANKS[nx];
  let i=-1;if(todo.length){if(!todo.includes(PB_I))PB_I=todo[0];i=PB_I;const x=R[i];F.style.width=pbPct(x)+'%';F.className='';L.innerHTML=pbName(x)+' <b>'+pbVal(x)+'</b>'}
  else{F.style.width='100%';F.className='ok';L.innerHTML='<b class="okt">승진 준비 완료! 눌러서 확인</b>'}
@@ -4969,7 +4969,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261210153827';
+const BUILD='20261210154325';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
