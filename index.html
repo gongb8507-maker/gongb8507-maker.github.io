@@ -3153,7 +3153,7 @@ function promoSheet(){if(st.rank>=6){if(prInfo().n||st.rank>=6)scoutSheet();retu
 const PM_HOW={rate:'📍 <b>꾸미기 탭</b>에서 책상 아이템을 사서 놓으면 1초 수익이 올라요.',sk:'📍 <b>자격증</b>이 핵심이에요. 합격하면 <b>+40~80점</b>. 실무 문제는 처음 맞힐 때 <b>+3점</b>뿐이에요. 공부 탭 › 자격증',ev:'📍 <b>퀘스트 탭 › 인사평가</b>에서 항목을 볼 수 있어요. 답장 센스·실무 공부·출근 도장·동료 관계를 고르게 챙겨요.'};
 function scoutSheet(){const p=prInfo(),cur=p.co;
   openX(`${shead('📨','스카우트 제안','부장님, 새 회사에서 처음부터 다시 도전해 보시겠어요?')}
-  <div class="card" style="padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.55">이직하면 <b>인턴부터 다시</b> 시작해요. 대신 <b style="color:var(--teal)">영구 수익 보너스 +${(p.n+1)*25}%</b>를 받고, 의상·명함·자격증·도구·황금 도장·<b>황금 소품</b>은 그대로 가져가요.</div>
+  <div class="card" style="padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.55">이직하면 <b>인턴부터 다시</b> 시작해요. 대신 <b style="color:var(--teal);white-space:nowrap">영구 수익 보너스 +${(p.n+1)*25}%</b>를 받고, 의상·명함·자격증·도구·황금 도장·<b style="white-space:nowrap">황금 소품</b>은 그대로 가져가요.</div>
   <div class="card" style="padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.55;background:#FFF0EE;border-color:var(--red)"><b style="color:var(--red)">이직하면 잃는 것</b><br>코인 <b>${fmt(st.coins)}</b> · 책상 소품 <b>${Object.keys(st.lv||{}).filter(k=>st.lv[k]>0).length}개</b> · ${SEATS[st.rank]} · 직급(부장 → 인턴)</div>
   <div class="coG">${Object.entries(COS).map(([k,c])=>`<button data-co="${k}" class="${k===cur?'cur':''}"><span style="font-size:28px">${c[0]}</span><b>${c[1]}</b><small>${c[2]}</small>${k===cur?'<em>지금 회사</em>':''}</button>`).join('')}</div>
   <div class="card" style="padding:4px 14px;border-radius:14px"><div class="row"><span>이직 횟수</span><b>${p.n}회</b></div><div class="row" style="border:0"><span>지금 영구 보너스</span><b>+${p.n*25}%</b></div></div>
@@ -4788,7 +4788,7 @@ function promoEta(nx){if(nx>6)return null;const R=promoReqs(nx);if(R.every(x=>x.
  const er=R.find(x=>x.k==='ev');if(er&&!er.ok)ev=true;
  const d=Math.max(dRate,dSk),slow=dSk>=dRate&&dSk>0?'sk':dRate>0?'rate':ev?'ev':null;return{d:Math.ceil(d),slow,ev}}
 function promoEtaHTML(nx){const e=promoEta(nx);if(!e)return'';
- const nm={rate:'1초 수익',sk:'실무 점수',ev:'인사평가'},tip={rate:'책상 아이템을 하나 더 사면 바로 당겨져요.',sk:(()=>{const need=(PROMO_SK[nx]||0)-skScore(),left=SK.filter((q,i)=>!((st.sk||{})[i]===1||(st.sk||{})[i]===3)).length;return left*3<need?'실무 문제만으로는 부족해요. <b>공부 탭 › 자격증</b>에 합격하면 한 번에 +40~80점이에요.':'오늘 문제 5개를 풀면 하루 당겨져요. 자격증에 합격하면 한 번에 +40~80점이에요.'})(),ev:'퀘스트·공부·출근 도장을 고르게 챙기면 올라가요.'};
+ const nm={rate:'1초 수익',sk:'실무 점수',ev:'인사평가'},tip={rate:'책상 아이템을 하나 더 사면 바로 당겨져요.',sk:(()=>{const need=(PROMO_SK[nx]||0)-skScore(),left=SK.filter((q,i)=>!((st.sk||{})[i]===1||(st.sk||{})[i]===3)).length;return left*3<need?'실무 문제만으로는 부족해요. <b style="white-space:nowrap">공부 탭 › 자격증</b>에 합격하면 한 번에 +40~80점이에요.':'오늘 문제 5개를 풀면 하루 당겨져요. 자격증에 합격하면 한 번에 +40~80점이에요.'})(),ev:'퀘스트·공부·출근 도장을 고르게 챙기면 올라가요.'};
  const when=e.d<=0?(e.ev?'월말 인사평가 후':'오늘 바로'):e.d<=1?'약 1일 뒤':'약 '+e.d+'일 뒤';
  return `<div class="etaC"><div style="display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap"><span style="font-size:20px">⏳</span><b style="font-size:16px;flex:1 0 auto;white-space:nowrap">예상 승진: ${when}</b><span class="etaT">하루 3번 · 10분 기준</span></div>
  ${e.slow?`<div style="font-size:13px;color:var(--mute);line-height:1.45">가장 오래 걸리는 건 <b style="color:var(--red)">${nm[e.slow]}</b>예요. ${tip[e.slow]}</div>`:''}
@@ -4912,7 +4912,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261210112241';
+const BUILD='20261210114954';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
