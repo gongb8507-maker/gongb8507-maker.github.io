@@ -4858,6 +4858,9 @@ var REFSV={on:true,url:'https://vyrusscithwuuwzzldoo.supabase.co',key:'sb_publis
 const REF_MAX=5,REF_G=10;
 (function(){try{const m=location.search.match(/[?&]ref=([A-Za-z0-9]{6})\b/);if(m)localStorage.setItem('refPend',m[1].toUpperCase())}catch(e){}})();
 const refOn=()=>!!(REFSV.on&&REFSV.url&&REFSV.key);
+// 앱으로 돌아올 때도 초대 보상 확인 (코드 주인이 바로 받게)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{try{if(st.ref&&st.ref.uid&&Date.now()-REFF>30000)refSync()}catch(e){}},800)});
+setInterval(()=>{try{if(!document.hidden&&st.ref&&st.ref.uid&&Date.now()-REFF>30000)refSync()}catch(e){}},90000);
 let REFB=false,REFT=0;
 async function sbF(path,body,tok){const h={'apikey':REFSV.key,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
  const r=await fetch(REFSV.url.replace(/\/$/,'')+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});let j=null;try{j=await r.json()}catch(e){}
@@ -4868,10 +4871,10 @@ async function refTok(){st.ref=st.ref||{};const R=st.ref;if(R.at&&R.exp>Date.now
  refSet(await sbF('/auth/v1/signup',{}));return R.at}
 async function refRpc(fn,args){const t=await refTok();try{return await sbF('/rest/v1/rpc/'+fn,args,t)}catch(e){if(e.status===401){st.ref.exp=0;return sbF('/rest/v1/rpc/'+fn,args,await refTok())}throw e}}
 var REFF=0;   // 마지막 연결 실패 시각 (실패하면 30초 동안 다시 안 부름 → 무한 재시도 방지)
-async function refSync(force){if(!refOn()||!st.name||REFB)return;if(!force&&Date.now()-REFT<10*60000)return;REFB=true;REFT=Date.now();
+async function refSync(force){if(!refOn()||!st.name||REFB)return;if(!force&&Date.now()-REFT<60000)return;REFB=true;REFT=Date.now();
  try{const j=await refRpc('ref_sync');const R=st.ref;R.code=j.code;R.used=!!j.redeemed;R.inv=j.invited|0;R.got=j.rewarded|0;
   if(j.new>0){st.gold=(st.gold||0)+REF_G*j.new;save();renderHud();setTimeout(()=>toast(`🤝 친구 ${j.new}명이 내 코드로 입사했어요 · 황금 도장 +${REF_G*j.new}`),400)}else save()}
- catch(e){REFT=Date.now()-9*60000;REFF=Date.now()}finally{REFB=false;if($('refC'))$('refC').outerHTML=refCard(),refBind()}}
+ catch(e){REFF=Date.now()}finally{REFB=false;if($('refC'))$('refC').outerHTML=refCard(),refBind()}}
 function refCard(){if(!refOn())return '';st.ref=st.ref||{};const R=st.ref,got=Math.min(REF_MAX,R.got||0),pend=(()=>{try{return localStorage.getItem('refPend')||''}catch(e){return ''}})();
  return `<div class="card refC" id="refC"><div class="refH"><b>🤝 친구 초대</b><small>친구와 나 둘 다 ${GI(14)} 황금 도장 +${REF_G}</small></div>
   <div class="refCode"><small>내 추천인 코드</small><b id="refCd">${R.code||'······'}</b>${!R.code&&REFF?'<small style="display:block;margin-top:4px">지금은 연결이 안 돼요 · <button id="refRt" style="border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;cursor:pointer">다시 시도</button></small>':''}</div>
@@ -4882,7 +4885,7 @@ function refCard(){if(!refOn())return '';st.ref=st.ref||{};const R=st.ref,got=Ma
   ${R.used?'':'<small class="refNote">처음 한 번만 등록할 수 있어요 · 내 코드는 못 넣어요</small>'}</div>`}
 function refBind(){if(!refOn()||!$('refC'))return;const R=st.ref||{};
  if($('refRt'))$('refRt').onclick=()=>{REFF=0;REFT=0;$('refRt').disabled=true;refSync(true)};
- if(!R.code&&!REFB&&Date.now()-REFT>15000&&Date.now()-REFF>30000)refSync(true);
+ if(!REFB&&Date.now()-REFT>15000&&Date.now()-REFF>30000)refSync(true);   // 상점 열 때마다 초대 보상 확인 (코드 주인 보상)
  const txt=()=>`[신입사관학교] 같이 출근해요! 추천인 코드 ${R.code} 넣으면 황금 도장 ${REF_G}개 받아요 👉 https://gongb8507-maker.github.io/?ref=${R.code}`;
  if($('refCp'))$('refCp').onclick=async()=>{try{await navigator.clipboard.writeText(R.code);toast('추천인 코드 '+R.code+' 복사했어요')}catch(e){toast('코드: '+R.code)}};
  if($('refSh'))$('refSh').onclick=()=>shareOut({title:'신입사관학교 친구 초대',text:txt()});
@@ -5130,7 +5133,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211180103';
+const BUILD='20261211180737';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
