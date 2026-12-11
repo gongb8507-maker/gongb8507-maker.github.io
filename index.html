@@ -4117,12 +4117,16 @@ function salSliderBind(cur0){const upd=()=>{const v=+$('slR').value,j=salJudge(v
    $('slAv').innerHTML=salBoss(j[4]);$('slRe').innerHTML=`팀장님 예상: <b style="color:${j[3]}">"${j[5]}"</b>`;
    const g=$('slGo');g.textContent=(j[1]<=1&&v>salZone().hi?'그래도 ':'')+v+'% 제안하기';g.style.background=j[1]<=1&&v>salZone().hi?'#8A8175':''};
   $('slR').oninput=upd;upd();
-  $('slGo').onclick=()=>{const v=SAL.v,j=salJudge(v),H=Math.max(2,Math.round(v*.55));SAL.H=H;
+  $('slGo').onclick=()=>{const v=SAL.v,j=salJudge(v),z=salZone(),p1=SAL.pts[0]||0,cl=x=>Math.max(2,Math.min(10,Math.round(x)));
+   // 근거 구간(초록) 이하는 그대로 수락, 넘으면 역제안. 1라운드(근거 제시) 점수는 역제안 숫자에 미리 반영 → 채팅 숫자 = 계약서 숫자
+   const acc=v<z.lo||v<=3,H=acc?cl(v):cl((v<=z.hi?v-2:z.hi*(v>z.hi+4?.6:.8))+(p1>=3?1:p1?0:-1));SAL.H=H;
+   SAL.fin=acc?{3:cl(v),2:cl(v),0:cl(v)}:{3:cl(Math.min(v,H+1)),2:H,0:cl(H-1)};
    const o=[`${SAL.pick.length?'제 근거를 고려해 ':''}${v}% 인상을 제안드립니다.`,'숫자 제시',j[1],j[1]>=3?v+'%라… 근거가 있으니 검토하기 좋네요.':j[1]===2?'음, 그 정도면 무리는 없겠네요.':j[0]==='손해'?'그 정도면 바로 되죠. 근데 너무 겸손한데요?':j[5]];
    SAL.pts.push(o[2]);SAL.ch.push(o);SAL.R[1].q.forEach(t=>SAL.log.push([1,t]));SAL.log.push([0,o[0]]);SAL.log.push([1,o[3],o[2]>=2?'open':o[2]?'smile':'frown']);
    SAL.mood=Math.max(5,Math.min(100,SAL.mood+[-14,0,8,18][o[2]]));
-   const R3=SAL.R[2];R3.q=R3.q.map(t=>t.replace('@V',v).replace('@H',H));R3.o=R3.o.map(x=>[x[0].replace(/@H/g,H),x[1],x[2],x[3]]);
-   if(v<=H+1){R3.q=[v+'%면 충분히 가능할 것 같아요.','혹시 더 하고 싶은 말 있어요?'];R3.o=[['감사합니다. 다음 평가 때 성과를 다시 정리해서 한 번 더 이야기 나눠도 될까요?','다음 약속',3,'물론이죠, 그때 다시 봐요!'],['네, 감사합니다!','바로 수락',2,'수고했어요.'],['역시 더 부를 걸 그랬네요…','감정 표출',0,'…다음엔 미리 준비해 와요.'],['사실 다른 회사도 알아보고 있었어요.','압박',0,'…그 얘긴 왜 지금 해요?']]}
+   const R3=SAL.R[2],F=SAL.fin;R3.q=R3.q.map(t=>t.replace('@V',v).replace('@H',H));
+   R3.o=R3.o.map(x=>[x[0].replace(/@H/g,H),x[1],x[2],({3:F[3]>H?`좋아요, 교육비 지원 대신 1%p 더 얹어서 ${F[3]}%로 위에 올려 볼게요!`:`좋아요, ${F[3]}%에 교육비 지원까지 해서 위에 올려 볼게요!`,2:`고마워요. ${F[2]}%로 진행할게요. 다음엔 더 챙겨 볼게요.`}[x[2]]||(x[1]==='압박'?`…그렇게 나오면 어렵죠. 오늘은 ${F[0]}%로 마무리해요.`:`아쉬운 건 알지만 오늘은 ${F[0]}%로 하죠.`))]);
+   if(acc){R3.q=[v+'%면 충분히 가능할 것 같아요.','혹시 더 하고 싶은 말 있어요?'];R3.o=[['감사합니다. 다음 평가 때 성과를 다시 정리해서 한 번 더 이야기 나눠도 될까요?','다음 약속',3,`물론이죠. ${F[3]}%로 진행하고, 그때 다시 봐요!`],['네, 감사합니다!','바로 수락',2,`수고했어요. ${F[2]}%로 진행할게요.`],['역시 더 부를 걸 그랬네요…','감정 표출',0,`…다음엔 미리 준비해 와요. ${F[0]}%로 할게요.`],['사실 다른 회사도 알아보고 있었어요.','압박',0,`…그 얘긴 왜 지금 해요? 일단 ${F[0]}%로 하죠.`]]}
    try{sfx(o[2]>=2?'ok':'no')}catch(e){}SAL.round++;salTalkDraw()}}
 function salRounds(){const cs=SAL.pick.map(id=>SAL.L.find(c=>c.id===id).t),ev=cs.slice(0,2).join(', ');
   return [
@@ -4175,7 +4179,7 @@ function sigReplay(cv,g,SK,done){const P=[];let t=0,last=null;SK.forEach(st=>{st
   put(P[0][0]+48,P[0][1]-36,-62);requestAnimationFrame(()=>{pen.style.transition='transform .8s cubic-bezier(.22,1,.36,1),opacity .35s';put(P[0][0],P[0][1],-52)});setTimeout(()=>{pen.style.transition='opacity .35s';requestAnimationFrame(step)},850)}
 function salContract(){const pw=SAL.pick.reduce((s,id)=>s+SAL.L.find(c=>c.id===id).p,0),pt=SAL.pts.reduce((a,b)=>a+b,0);
   let pct=Math.max(2,Math.min(10,Math.round(2+pt*.6+pw/65*2.5)));
-  if(SAL.v!=null){const z=salZone(),v=SAL.v,H=SAL.H||Math.max(2,Math.round(v*.55)),p3=SAL.pts[2],p1=SAL.pts[0];let f=v<=H+1?(p3>=2?v:v*.9):p3>=3?Math.min(v,z.hi)*(v>z.hi?.75:1):p3===2?H:H*.8;f+=p1>=3?1:p1?0:-1;pct=Math.max(2,Math.min(10,Math.round(f)))}SAL.pct=pct;
+  if(SAL.v!=null&&SAL.fin){const p3=SAL.pts[2];pct=SAL.fin[p3>=3?3:p3===2?2:0]}SAL.pct=pct;
   const r0=rate(),r1=r0*(1+salB()+pct/100)/(1+salB()),d=new Date(),FBT=[['근거를 먼저 꺼냈어요','다음엔 성과 근거부터 꺼내 봐요'],['근거 범위 안에서 숫자를 제시했어요','근거 범위(초록) 안에서 숫자를 불러 봐요'],['대안으로 길을 열었어요','거절당하면 대안(교육비·재검토)을 내 봐요']];
   const chips=SAL.pts.map((p,i)=>p===3?`<span class="ok">👍 ${FBT[i][0]}</span>`:`<span class="tip">💡 ${FBT[i][1]}</span>`).join('');
   salShow(`<div class="pad sal salCt" style="gap:16px"><div class="salDoc"><div class="lbl">연봉 계약서 · ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}</div><div class="pct j">+${pct}%</div><div class="who">${esc(st.name)} ${RANKS[st.rank]} 연봉 인상</div>
@@ -5115,7 +5119,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211112927';
+const BUILD='20261211124432';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
