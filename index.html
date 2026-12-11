@@ -4867,20 +4867,22 @@ async function refTok(){st.ref=st.ref||{};const R=st.ref;if(R.at&&R.exp>Date.now
  if(R.rt){try{refSet(await sbF('/auth/v1/token?grant_type=refresh_token',{refresh_token:R.rt}));return R.at}catch(e){if(e.status!==400&&e.status!==401)throw e}}
  refSet(await sbF('/auth/v1/signup',{}));return R.at}
 async function refRpc(fn,args){const t=await refTok();try{return await sbF('/rest/v1/rpc/'+fn,args,t)}catch(e){if(e.status===401){st.ref.exp=0;return sbF('/rest/v1/rpc/'+fn,args,await refTok())}throw e}}
+var REFF=0;   // 마지막 연결 실패 시각 (실패하면 30초 동안 다시 안 부름 → 무한 재시도 방지)
 async function refSync(force){if(!refOn()||!st.name||REFB)return;if(!force&&Date.now()-REFT<10*60000)return;REFB=true;REFT=Date.now();
  try{const j=await refRpc('ref_sync');const R=st.ref;R.code=j.code;R.used=!!j.redeemed;R.inv=j.invited|0;R.got=j.rewarded|0;
   if(j.new>0){st.gold=(st.gold||0)+REF_G*j.new;save();renderHud();setTimeout(()=>toast(`🤝 친구 ${j.new}명이 내 코드로 입사했어요 · 황금 도장 +${REF_G*j.new}`),400)}else save()}
- catch(e){REFT=Date.now()-9*60000}finally{REFB=false;if($('refC'))$('refC').outerHTML=refCard(),refBind()}}
+ catch(e){REFT=Date.now()-9*60000;REFF=Date.now()}finally{REFB=false;if($('refC'))$('refC').outerHTML=refCard(),refBind()}}
 function refCard(){if(!refOn())return '';st.ref=st.ref||{};const R=st.ref,got=Math.min(REF_MAX,R.got||0),pend=(()=>{try{return localStorage.getItem('refPend')||''}catch(e){return ''}})();
  return `<div class="card refC" id="refC"><div class="refH"><b>🤝 친구 초대</b><small>친구와 나 둘 다 ${GI(14)} 황금 도장 +${REF_G}</small></div>
-  <div class="refCode"><small>내 추천인 코드</small><b id="refCd">${R.code||'······'}</b></div>
+  <div class="refCode"><small>내 추천인 코드</small><b id="refCd">${R.code||'······'}</b>${!R.code&&REFF?'<small style="display:block;margin-top:4px">지금은 연결이 안 돼요 · <button id="refRt" style="border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;cursor:pointer">다시 시도</button></small>':''}</div>
   <div style="display:flex;gap:8px"><button class="sb" id="refCp" style="flex:1" ${R.code?'':'disabled'}>복사하기</button><button class="pb" id="refSh" style="flex:1" ${R.code?'':'disabled'}>공유하기</button></div>
   <div class="refP"><span>초대 보상</span><span class="refS">${Array.from({length:REF_MAX},(_,k)=>`<i class="${k<got?'on':''}">${k<got?'印':''}</i>`).join('')}</span><b>${got} / ${REF_MAX}명</b></div>
   <small class="refNote">받은 도장 ${got*REF_G} / ${REF_MAX*REF_G}개${(R.inv||0)>got?' · 보상 없이 초대 '+((R.inv||0)-got)+'명 더':''} · 친구 ${REF_MAX}명까지 보상</small>
   <div class="refIn">${R.used?`<div class="refDone">추천인 코드 등록 완료 ✓</div>`:`<input id="refI" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="친구 코드 6자리" value="${esc(pend)}"><button class="pb" id="refGo">등록</button>`}</div>
   ${R.used?'':'<small class="refNote">처음 한 번만 등록할 수 있어요 · 내 코드는 못 넣어요</small>'}</div>`}
 function refBind(){if(!refOn()||!$('refC'))return;const R=st.ref||{};
- if(!R.code&&!REFB&&Date.now()-REFT>15000)refSync(true);
+ if($('refRt'))$('refRt').onclick=()=>{REFF=0;REFT=0;$('refRt').disabled=true;refSync(true)};
+ if(!R.code&&!REFB&&Date.now()-REFT>15000&&Date.now()-REFF>30000)refSync(true);
  const txt=()=>`[신입사관학교] 같이 출근해요! 추천인 코드 ${R.code} 넣으면 황금 도장 ${REF_G}개 받아요 👉 https://gongb8507-maker.github.io/?ref=${R.code}`;
  if($('refCp'))$('refCp').onclick=async()=>{try{await navigator.clipboard.writeText(R.code);toast('추천인 코드 '+R.code+' 복사했어요')}catch(e){toast('코드: '+R.code)}};
  if($('refSh'))$('refSh').onclick=()=>shareOut({title:'신입사관학교 친구 초대',text:txt()});
@@ -5128,7 +5130,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211175253';
+const BUILD='20261211180103';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
