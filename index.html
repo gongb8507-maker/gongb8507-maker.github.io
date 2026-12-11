@@ -3586,7 +3586,7 @@ const SEC_T=2*3600*1000;
 const secShare=lv=>.30+(Math.min(5,lv)-1)*.05,secPot=s=>Math.round(promoRate()*(SEC_T/1000)*secShare(s.lv)/10)*10;
 // 우편
 const DOCS=[
- ['출장비 정산서',[['출장지','부산 지사'],['날짜','12월 3일 (영수증: 12월 3일)'],['교통비','54,000원 (영수증: 45,000원)',1],['담당','한서빈']]],
+ ['출장비 정산서',[['출장지','부산 지사'],['날짜','12월 3일 (영수증: 12월 3일)'],['교통비','54,000원 (영수증: 45,000원)',1],['담당','박주임']]],
  ['회의실 예약 신청',[['회의실','3층 대회의실'],['일시','금요일 15:00 ~ 16:00'],['인원','8명 (회의실 정원 6명)',1],['목적','분기 보고']]],
  ['비품 구매 요청',[['품목','A4 용지 5박스'],['단가','25,000원'],['합계','5박스 × 25,000 = 100,000원',1],['요청자','기획팀']]],
  ['휴가 신청서',[['종류','연차'],['기간','12월 24일 ~ 12월 26일'],['일수','1일 (평일 3일)',1],['업무 대행','김대리']]],
@@ -4929,7 +4929,7 @@ function refBind(){if(!refOn()||!$('refC'))return;const R=st.ref||{};
     else{const E={already:'이미 추천인 코드를 등록했어요',not_found:'없는 코드예요 · 다시 확인해 주세요',self:'내 코드는 넣을 수 없어요',mutual:'나를 초대한 친구의 코드는 넣을 수 없어요'};if(j&&j.err==='already')st.ref.used=true;toast(E[j&&j.err]||'등록하지 못했어요');save()}}
    catch(e){toast('지금은 연결이 안 돼요 · 잠시 후 다시 해 주세요')}
    if($('refC')){$('refC').outerHTML=refCard();refBind()}})}}
-var BIZ={name:'서이스튜디오',en:'SEO I STUDIO',ceo:'한서빈',no:'390-26-02139',tsn:'',addr:'서울특별시 동대문구 전농로 124, 3층 364호 (02531)',tel:'010-3350-7695',mail:'seoistudio.official@gmail.com',privacy:'https://gongb8507-maker.github.io/privacy.html',terms:'https://gongb8507-maker.github.io/terms.html'};   // tsn(통신판매업 신고번호): 비면 그 줄 숨김 · 번호만 넣으면 표시
+var BIZ={name:'서이스튜디오',en:'SEO I STUDIO',ceo:'',no:'',tsn:'',addr:'',tel:'',mail:'seoistudio.official@gmail.com',privacy:'https://gongb8507-maker.github.io/privacy.html',terms:'https://gongb8507-maker.github.io/terms.html'};   // tsn(통신판매업 신고번호): 비면 그 줄 숨김 · 번호만 넣으면 표시
 function isApp(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
 function dm(){return isApp()?'':' (데모)'}
 // 실제 결제: 앱이 APP_PAY(상품ID, 성공콜백)를 주면 그걸로. 앱인데 아직 결제 연결 전이면 막아요. 웹은 데모.
