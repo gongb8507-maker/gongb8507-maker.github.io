@@ -2398,7 +2398,7 @@ function goldSheet(v,back){const g=st.gold||0,el=$('gBody'),close=()=>{$('oGold'
     ${starterOK()||prPackOK()?'<h3 class="shH">지금만 살 수 있어요</h3>'+prPackHTML()+starterHTML():''}
     <h3 class="shH">월간 패스</h3>
     ${psMini().replace('id="qtPs"','id="shPs"')}
-    ${pm?'':`<div class="shPm"><div class="shPmL"><span>매일 황금 도장 2개</span><span>체력 +1칸</span><span>광고 없이 보상</span><span>의상 2종 + 민머리·양갈래 헤어</span></div><button class="pb" id="shPsGo" style="background:var(--teal)">프리미엄 열기 · ${prc('pass','₩5,900')}</button></div>`}
+    ${pm?'':`<div class="shPm"><div class="shPmL"><span>매일 황금 도장 2개</span><span>체력 +1칸</span><span>광고 없이 보상</span><span>이번 달 한정 의상·헤어</span></div><button class="pb" id="shPsGo" style="background:var(--teal)">프리미엄 열기 · ${prc('pass','₩5,900')}</button></div>`}
     <h3 class="shH">황금 도장</h3>
     <div class="gpk">${GPK.map(([n,w,b],k)=>`<button data-k="${k}" aria-label="황금 도장 ${n}개 ${w.toLocaleString()}원">${b?`<span class="bd">${b}</span>`:''}<span style="display:flex">${GI(30)}${n>=12?GI(30):''}${n>=30?GI(30):''}</span><span class="j" style="font-size:22px">${n}개</span><span class="pr">${prc('gold_'+n,'₩'+w.toLocaleString())}</span></button>`).join('')}</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"><small style="width:100%;text-align:center;font-size:12px;font-weight:800;color:var(--mute)">황금 도장은 이렇게 써요</small>${['체력 가득 채우기','선배 힌트','심화 과정 열기','황금 책상 아이템','테마'].map(t=>`<span class="chip" style="font-size:12px">${t}</span>`).join('')}</div>
@@ -2826,16 +2826,28 @@ function evalSheet(final){const m=final?mo().prev:mo();if(!m)return;const E=eval
    $('evS').onclick=async()=>{const txt=`[신입사관학교] ${mm}월 인사평가 ${E.G[1]}등급! ${RANKS[st.rank]} ${st.name}, 동기 중 상위 ${E.top}%`;try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){}try{await navigator.clipboard.writeText(txt);toast('성적표 문구를 복사했어요')}catch(e){toast(txt)}}})}
 
 // ---------- 7. 월간 패스 ----------
-const qKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+// 월간 패스 연월 판정은 이 함수 하나만 써요. qKey() = 지금 달, qKey(구매 시각) = 그 구매가 속한 달 (기기 현지 시각 기준)
+const qKey=t=>{const d=t!=null?new Date(t):new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+// 스토어 상품은 kr.sinipsagwan.pass 하나(비갱신형 구독). 그 달 프리미엄인지는 상품 ID가 아니라 구매 시각(at)의 연월로만 판정
+const passFor=(at,now)=>at!=null&&qKey(at)===qKey(now);
 const PS_F=[['c',6],['en',1],['c',8],['g',1],['c',10],['en',1],['c',12],['c',14],['c',15],['en',2],['c',18],['g',1],['c',20],['en',2],['c',25],['c',28],['c',30],['en',2],['c',35],['g',2]];
 // 달마다 바뀌는 프리미엄 의상 (모자 Lv.10 · 옷 Lv.19 · 민머리 Lv.20 · 양갈래 Lv.15)
 const PS_MON={1:['hatTiger','spHanbok'],2:['hatHeart','spHeartknit'],3:['hatFlower','spCardigan'],4:['hatBunny','spTrench'],5:['hatParty','spHero'],6:['hatStraw','spAloha'],7:['hatShark','spVest'],8:['hatBear','spBear'],9:['hatMoon','spGold'],10:['hatPumpkin','spWitch'],11:['hatCat','spIdol'],12:['hatCrown','spXmas']};
 const psMon=()=>+qKey().split('-')[1];
-const psP=()=>{const [h,sp]=PS_MON[psMon()];return [['g',1],['c',9],['g',1],['en',2],['g',1],['c',14],['g',1],['en',2],['g',1],['lk',h],['c',22],['g',1],['en',2],['g',1],['hs','hsTwin'],['g',2],['en',3],['g',1],['lk',sp],['hs','hsBald']]};
+// 달마다 바뀌는 이번 달 혜택. 큰 틀(레벨 20칸 · 공통 혜택)은 고정, 아래 내용만 달마다 교체
+//   look: [모자 Lv.10, 옷 Lv.19] · hair: [Lv.15, Lv.20]
+//   그 달 항목이 없으면 PASS_BASE(달 번호별 기본 의상)로 떨어져요 → 빈 달에도 손해 없음
+const PASS_PERKS={
+ '2026-12':{look:['hatCrown','spXmas'],hair:['hsTwin','hsBald']},
+ '2027-01':{look:['hatTiger','spHanbok'],hair:['hsTwin','hsBald']}
+};
+const PASS_BASE=k=>({look:PS_MON[+String(k).split('-')[1]]||PS_MON[1],hair:['hsTwin','hsBald']});
+const passPerk=(k=qKey())=>{const b=PASS_BASE(k),m=PASS_PERKS[k]||{};return{look:m.look&&m.look.length===2?m.look:b.look,hair:m.hair&&m.hair.length===2?m.hair:b.hair}};
+const psP=()=>{const P=passPerk(),[h,sp]=P.look,[h1,h2]=P.hair;return [['g',1],['c',9],['g',1],['en',2],['g',1],['c',14],['g',1],['en',2],['g',1],['lk',h],['c',22],['g',1],['en',2],['g',1],['hs',h1],['g',2],['en',3],['g',1],['lk',sp],['hs',h2]]};
 // 황금 도장 상점 의상도 달마다 2개 안팎만 판매 (가진 건 계속 보여요)
 const LK_SHOP={1:['spTux'],2:['spSpace','hatHeadset'],3:['spChef','hatChef'],4:['spTux','hatHeadset'],5:['spChef','hatChef'],6:['spSpace'],7:['spSpace','hatHeadset'],8:['spChef','hatChef'],9:['spTux'],10:['spSpace','hatHeadset'],11:['spTux','hatChef'],12:['spSanta','hatSanta']};
 const lkShopNow=id=>(LK_SHOP[psMon()]||[]).includes(id);
-const psLkMon=id=>{for(const m in PS_MON)if(PS_MON[m].includes(id))return +m;return 0};
+const psLkMon=id=>passPerk().look.includes(id)?psMon():0;   // 이번 달 패스 의상이면 이번 달 번호
 // 한 달 시즌. 레벨마다 필요한 경험치가 늘어나요: Lv1→2 170, 이후 레벨마다 +24 (Lv20까지 총 7,334)
 const PS_C=n=>90+8*(n-1),psCum=n=>{let c=0;for(let k=1;k<n;k++)c+=PS_C(k);return c};
 function psChk(){ext();const k=qKey();
@@ -2847,7 +2859,7 @@ const psLv=()=>{psChk();let n=1;while(n<20&&st.ps.xp>=psCum(n+1))n++;return n};
 const psProg=()=>{const lv=psLv();if(lv>=20)return{p:100,left:0};const a=st.ps.xp-psCum(lv),c=PS_C(lv);return{p:Math.floor(a/c*100),left:c-a}};
 const psClaimable=()=>{psChk();let n=0;for(let i=1;i<=psLv();i++){if(!st.ps.f[i])n++;if(st.ps.prem&&!st.ps.p[i])n++}return n};
 function psDaysLeft(){const d=new Date(),end=new Date(d.getFullYear(),d.getMonth()+1,1);return Math.ceil((end-d)/864e5)}
-function psMini(){psChk();const lv=psLv(),n=psClaimable();return `<button class="card psMiniC${st.ps.prem?' on':''}" id="qtPs"><span class="pmChip"><small>Lv</small>${lv}</span><div style="flex:1"><b style="font-size:15px">월간 패스 · ${+qKey().split('-')[1]}월${st.ps.prem?' <em class="pmPr">프리미엄</em>':''}</b><div class="bar2" style="background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.6);margin-top:6px"><i style="width:${psProg().p}%;background:var(--yel)"></i></div><div style="font-size:11px;opacity:.85;margin-top:3px">${psDaysLeft()}일 남음 · ${lv>=20?'최고 레벨!':'다음 레벨까지 '+fmt(psProg().left)+' XP'}</div></div>${n?`<span class="chip" style="background:var(--red);color:var(--onA);font-size:12px">받기 ${n}</span>`:''}</button>`}
+function psMini(){psChk();const lv=psLv(),n=psClaimable();return `<button class="card psMiniC${st.ps.prem?' on':''}" id="qtPs"><span class="pmChip"><small>Lv</small>${lv}</span><div style="flex:1"><b style="font-size:15px">월간 패스 · 이번 달${st.ps.prem?' <em class="pmPr">프리미엄</em>':''}</b><div class="bar2" style="background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.6);margin-top:6px"><i style="width:${psProg().p}%;background:var(--yel)"></i></div><div style="font-size:11px;opacity:.85;margin-top:3px">${psDaysLeft()}일 남음 · ${lv>=20?'최고 레벨!':'다음 레벨까지 '+fmt(psProg().left)+' XP'}</div></div>${n?`<span class="chip" style="background:var(--red);color:var(--onA);font-size:12px">받기 ${n}</span>`:''}</button>`}
 function psSheet(){psChk();const lv=psLv();
   openX(`<div class="psCard${st.ps.prem?' on':''}"><div class="pcTop"><div><b>신입사관학교 월간 패스</b><small>MONTHLY PASS · ${qKey().replace('-','.')}</small></div><span class="pcTag">${st.ps.prem?'프리미엄 이용 중':prc('pass','₩5,900')+' / 월'}</span></div>
    <div class="pcMid"><span class="pcChip"></span><div class="pcLv"><small>LEVEL</small><b>${lv}</b></div></div>
@@ -2859,7 +2871,7 @@ function psSheet(){psChk();const lv=psLv();
     return `<div class="ps ${op?'':'lock'}"><span class="lvn">${L}</span><button class="pfr ${fg?'got':''}" data-t="f" data-l="${L}" ${!op||fg?'disabled':''}>${ricon(r)} ${rlabel(r)}${fg?' ✓':''}</button><button class="ppr ${pg?'got':''}" data-t="p" data-l="${L}" ${!op||pg||!st.ps.prem?'disabled':''}>${ricon(pr)} ${rlabel(pr)}${pg?' ✓':''}</button></div>`}).join('')}</div>
    ${psPerkHTML()}
    ${st.ps.prem?'<button class="sb" id="psX">닫기</button>':`<button class="pb" id="psBuy" style="background:var(--teal)">프리미엄 열기 · ${prc('pass','₩5,900')}</button>${isApp()?'':'<p style="margin:0;text-align:center;font-size:12px;color:var(--mute)"><b style="color:var(--red)">데모라 실제 결제는 일어나지 않아요</b></p>'}`}`,el=>{
-   if($('psX'))$('psX').onclick=closeX;if($('psBuy'))$('psBuy').onclick=()=>ask('🎫','프리미엄 패스를 열까요?','이번 달 내내 · 매일 도장 2개 · 체력 +1칸 · 광고 없이 보상 · 이번 달 의상 2종 + 민머리·양갈래 헤어'+dm(),'결제하기',()=>pay('pass_'+qKey(),()=>{st.ps.prem=true;syncEn();save();subDaily();renderHud();toast('결제 완료'+dm()+' · 프리미엄 패스가 열렸어요!');psSheet()}),['결제 금액',prc('pass','₩5,900')]);
+   if($('psX'))$('psX').onclick=closeX;if($('psBuy'))$('psBuy').onclick=()=>ask('🎫','프리미엄 패스를 열까요?','이번 달 내내 · 매일 도장 2개 · 체력 +1칸 · 광고 없이 보상 · 이번 달 한정 의상·헤어'+dm(),'결제하기',()=>pay('pass_'+qKey(),()=>{const at=Date.now();psChk();if(passFor(at)){st.ps.prem=true;st.ps.pAt=at};syncEn();save();subDaily();renderHud();toast('결제 완료'+dm()+' · 프리미엄 패스가 열렸어요!');psSheet()}),['결제 금액',prc('pass','₩5,900')]);
    if($('psAll'))$('psAll').onclick=()=>{const lv=psLv(),got=[],c0=st.coins,g0=st.gold||0,e0=(st.en||0)+(st.enX||0);for(let L=1;L<=lv;L++){if(!st.ps.f[L]){st.ps.f[L]=true;got.push(reward(PS_F[L-1]))}if(st.ps.prem&&!st.ps.p[L]){st.ps.p[L]=true;got.push(reward(psP()[L-1]))}}save();renderHud();try{sfx('win')}catch(e){}{const dc=Math.round(st.coins-c0),dg=(st.gold||0)-g0,de=got.filter(x=>/^체력/.test(x)).reduce((a,x)=>a+(+(x.match(/\+(\d+)/)||[0,0])[1]),0),L=[];if(dc>0)L.push('코인 +'+fmt(dc));if(dg>0)L.push('황금 도장 +'+dg);if(de>0)L.push('체력 +'+de);toast('🎁 패스 보상 '+got.length+'개 받기 완료 · '+L.join(' · '))}psSheet()};
    el.querySelectorAll('#psL button').forEach(b=>b.onclick=()=>{const L=+b.dataset.l,t=b.dataset.t,r=(t==='f'?PS_F:psP())[L-1];(t==='f'?st.ps.f:st.ps.p)[L]=true;const m=reward(r);save();renderHud();toast('패스 Lv.'+L+' 보상: '+m);const sc=$('psL').scrollTop;psSheet();$('psL').scrollTop=sc})})}
 
@@ -4596,7 +4608,7 @@ function bindPR(re){if(!$('bmPr'))return;$('bmPr').onclick=()=>{const r=st.rank,
 function prPackSheet(){openX(`${prPackHTML()}<button class="sb" id="prX">나중에</button>`,()=>{bindPR(()=>closeX());$('prX').onclick=closeX})}
 function starterSheet(){openX(`${starterHTML()}<button class="sb" id="stX">나중에</button>`,()=>{bindBM(()=>closeX());$('stX').onclick=closeX})}
 
-function psPerkHTML(){const on=st.ps&&st.ps.prem;return `<div class="psPerk${on?' on':''}"><b>프리미엄 혜택 <small>${on?'이용 중':'이번 달 내내'}</small></b><div>${GI(18)}<span>매일 접속하면 <b>황금 도장 2개</b>${on&&st.ps.dly===today()?' <em>오늘 받음 ✓</em>':''}</span></div><div>${EI(18)}<span>체력 최대 <b>+1칸</b></span></div><div>${PLAYI}<span><b>광고 없이</b> 광고 보상 바로</span></div><div>${GI(18)}<span>패스 보상 도장 10개 + 의상 2종 + 민머리·양갈래</span></div></div>`}
+function psPerkHTML(){const on=st.ps&&st.ps.prem;return `<div class="psPerk${on?' on':''}"><b>프리미엄 혜택 <small>${on?'이용 중':'이번 달 내내'}</small></b><div>${GI(18)}<span>매일 접속하면 <b>황금 도장 2개</b>${on&&st.ps.dly===today()?' <em>오늘 받음 ✓</em>':''}</span></div><div>${EI(18)}<span>체력 최대 <b>+1칸</b></span></div><div>${PLAYI}<span><b>광고 없이</b> 광고 보상 바로</span></div><div>${GI(18)}<span>패스 보상 도장 10개 + 이번 달 한정 의상·헤어</span></div></div>`}
 
 // ===== 절전모드 · 활동 규칙 =====
 var ECO={on:false,t0:0,c0:0,en0:0,m0:0,wl:null,iv:null};
@@ -4936,7 +4948,7 @@ const GAME={ver:APP_VER,
   return L}catch(e){return []}},
  // 구매 복원: [{sku, at(구매 ms)}] → 되살린 개수
  restore(list){let n=0,g0=st.gold||0;ext();st.pk=st.pk||{};for(const p of list||[]){try{const k=p.sku||'';
-   if(k.startsWith('pass_')&&p.at&&qKey()===new Date(p.at).getFullYear()+'-'+String(new Date(p.at).getMonth()+1).padStart(2,'0')){psChk();if(!st.ps.prem){st.ps.prem=true;n++}}
+   if(k.startsWith('pass_')){if(passFor(p.at)){psChk();if(!st.ps.prem){st.ps.prem=true;st.ps.pAt=p.at;n++}}}
    else if(k==='starter'&&!st.pk.starter){st.pk.starter=today();st.gold=(st.gold||0)+10;tl().gx.smug=true;n++}
    else if(k.startsWith('promo_')){const r=+k.slice(6),P=PRPK[r];st.pk.prb=st.pk.prb||{};if(P&&!st.pk.prb[r]){st.pk.prb[r]=today();st.gold=(st.gold||0)+P[0];addInv(P[1],P[2]);if(P[7])addInv(P[7][0],P[7][1]);n++}}
   }catch(e){}}if(st.gold>g0)st.goldP=(st.goldP||0)+(st.gold-g0);if(n){syncEn();save();renderHud();try{afterTool()}catch(e){}}return n}};
@@ -5133,7 +5145,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211180737';
+const BUILD='20261211181615';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
