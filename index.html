@@ -2458,7 +2458,7 @@ function addB(html,who,opt){const c=$('mChat');if(!who){c.style.minHeight='';$('
   d.innerHTML=who?`<span class="ava${opt&&opt.big?' big':''}">${portrait(p.sh,p.hr,(opt&&opt.mood)||'smile')}</span><div class="b">${opt&&opt.name?'<span class="nm">'+who+'</span>':''}${html}</div><span class="t">${opt&&opt.time||''}</span>`:`<span class="t">${opt&&opt.time||''}</span><div class="b">${html}</div>`;
   c.appendChild(d);try{c.scrollTo({top:c.scrollHeight,behavior:'smooth'})}catch(e){c.scrollTop=c.scrollHeight}return d}
 async function typing(who,ms){const d=addB('<span class="typ" aria-label="입력 중"><i></i><i></i><i></i></span>',who);$('mSub').textContent='입력 중…';await msleep(ms);d.remove();$('mSub').textContent='● 지금 대화 중'}
-async function playScene(){const run=MI.run,s=sceneAt(MI.i),who=s[2];mHead(who,'smile');MI.intro=1;MI.skf=[];{const fs=!!(st.fx&&st.fx.fast);MI.sp=MI.i===0?(fs?.6:1):(fs?.4:.55)}if(MI.first&&MI.i===0)firstFast(run);$('mDock').innerHTML='';{let h=$('mSkipH');if(!h){h=document.createElement('div');h.id='mSkipH';h.textContent='화면을 누르면 바로 답장할 수 있어요 ››';$('sMis').appendChild(h)}h.hidden=false}
+async function playScene(){const run=MI.run,s=sceneAt(MI.i),who=s[2];mHead(who,'smile');MI.intro=1;MI.skf=[];{const fs=!!(st.fx&&st.fx.fast);MI.sp=MI.i===0?(fs?.3:1):(fs?.2:.55)}if(MI.first&&MI.i===0)firstFast(run);$('mDock').innerHTML='';{let h=$('mSkipH');if(!h){h=document.createElement('div');h.id='mSkipH';h.textContent='화면을 누르면 바로 답장할 수 있어요 ››';$('sMis').appendChild(h)}h.hidden=false}
   const c=$('mChat'),dv=document.createElement('div');dv.className='dv';dv.textContent=isSk(s)?`${s[0]} · 돌발 질문 · ${s[6]}`:s.rc!=null?`📼 회상 · ${RANKS[s.rc]} 시절 · ${s[1]} · ${who}`:`${s[0]} · ${s[1]} · ${who}${moodTag(who)}`;if(isSk(s)){dv.style.background='#D2382D';dv.style.color='#fff'}if(s.rc!=null)dv.classList.add('rcv');c.appendChild(dv);if(s.rc!=null){const n=document.createElement('div');n.className='rcNote';n.innerHTML=`보너스 장면 · 그때 못 모은 <b>${RANKS[s.rc]} 편</b> 팁 카드 · 최선의 답이면 코인 2배`;c.appendChild(n)}stgSet(s);if(s.rc!=null){$('mStg').classList.add('rc');$('mStg').insertAdjacentHTML('beforeend',`<span class="rcTag">📼 ${RANKS[s.rc]} 시절</span>`)}await stgFocus();if(run!==MI.run)return;stgTalk(1);
   for(let k=0;k<s[3].length;k++){await typing(who,600+Math.min(700,s[3][k].length*14));if(run!==MI.run)return;addB(fill(s[3][k]),who,{name:k===0,time:s[0]})}
   if(isSk(s)){const v=SKV[s[7]]||{};if(v.b){await typing(who,700);if(run!==MI.run)return;const d=addB(`<span class="shl">${s[6]} 화면 캡처</span>${mock(v.b)}`,who,{time:s[0]});d.querySelector('.b').classList.add('wide')}}
@@ -3254,7 +3254,7 @@ function fxBad(el,txt){sfx('no');buzz('bad');flash('rgba(210,56,45,.22)');shakeS
 
 // ===== 직급별 기능 해금 ===== (첫 주엔 답장·꾸미기·공부에 집중: 리그·뽑기·퀴즈는 주임, 돌발 이벤트는 대리부터)
 const FEAT={team:[1,'🧑‍🤝‍🧑','동료 탭','동료 프로필 · 호감도 · 선물'],mail:[1,'✉️','우편함','매일 오는 검토 서류와 답례 선물'],quiz:[2,'✏️','맞춤법 찾기','30초 실무 맞춤법 게임'],tips:[1,'💡','팁 도감','장면에서 모은 실무 팁 카드'],pass:[1,'🎫','월간 패스','미션으로 레벨 올리고 보상 받기'],
- doc:[1,'🗂️','결재 올리기 게임','실수 없는 서류만 골라 올리는 30초 게임'],auto:[2,'🖨️','자동 서류 정리기','도구 탭 · 30분 동안 1초 수익 2배, 매일 무료 1회'],event:[3,'⚡','돌발 이벤트','하루 중 갑자기 생기는 사내 사건'],
+ doc:[1,'🗂️','결재 올리기 게임','실수 없는 서류만 골라 올리는 30초 게임'],auto:[2,'🖨️','자동 서류 정리기','도구 탭 · 1초 수익 2배 (매일 무료 10분)'],event:[3,'⚡','돌발 이벤트','하루 중 갑자기 생기는 사내 사건'],
  league:[2,'🏆','동기 리그','같은 직급 동기들과 주간 점수 경쟁'],gacha:[1,'🎰','사내 뽑기','책상 소품과 아이템 뽑기'],cards:[3,'📇','명함첩','동료 명함·메모·사진 모으기'],cert:[1,'📜','자격증','퇴근 후 자격증 따고 영구 보너스'],
  sec:[4,'🧑‍💼','인턴 비서','2시간마다 방치 수익의 30~50%를 더 벌어 옴'],eval:[3,'📊','인사평가','한 달 활동 평가 · 대리부터 승진 심사에 반영 · 월말 성과급']};
 function unl(k){return !FEAT[k]||st.rank>=FEAT[k][0]||!!(st.unl&&st.unl[k])}
@@ -3591,7 +3591,7 @@ function giveR(r){if(!r)return'';if(r[0]==='i'){const t=tl();addInv(r[1]);return
 function toolInfo(){const t=tl(),qn=TI.reduce((a,x)=>a+inv(x.id),0);
   return [['inv','🎒','내 가방',`아이템 ${qn}개`,''],
    ['pantry','🏪','탕비실 매점',t.free.snack!==today()?'무료 커피 타기':'간식·아이템 사기',t.free.snack!==today()?'1':''],
-   ['auto','🖨️','자동 서류 정리기',!unl('auto')&&!inv('auto')&&!boostOn()?'🔒 주임부터':!unl('auto')&&!boostOn()?'보유 '+inv('auto')+'개 · 눌러서 쓰기':boostOn()?'<span id="tbAuto">'+mmss(t.boost-Date.now())+'</span> 남음 · 수익 2배':t.free.auto!==today()?'오늘 무료 1회':'꺼져 있어요',unl('auto')&&!boostOn()&&t.free.auto!==today()?'무료':''],
+   ['auto','🖨️','자동 서류 정리기',!unl('auto')&&!inv('auto')&&!boostOn()?'🔒 주임부터':!unl('auto')&&!boostOn()?'보유 '+inv('auto')+'개 · 눌러서 쓰기':boostOn()?'<span id="tbAuto">'+mmss(t.boost-Date.now())+'</span> 남음 · 수익 2배':t.free.auto!==today()?'오늘 무료 10분':'꺼져 있어요',unl('auto')&&!boostOn()&&t.free.auto!==today()?'무료':''],
    ['gacha','🎰','사내 뽑기',unl('gacha')?`이번 달 한정 ${GX[limId()][0]}`:'🔒 '+RANKS[FEAT.gacha[0]]+'부터',unl('gacha')&&inv('ticket')?String(inv('ticket')):'']]}
 function toolDot(){const n=st.name?toolInfo().filter(x=>x[4]&&x[0]!=='gacha').length:0,d=$('tDot');if(d){d.hidden=!n;d.textContent=n||''}}
 function renderToolsPage(){const L=toolInfo();toolDot();
@@ -3650,10 +3650,10 @@ function autoSheet(){const t=tl(),on=boostOn(),free=unl('auto')&&t.free.auto!==t
   <div class="tlball${on?' spin':''}">🖨️</div>
   <div class="tltimer"><span>⚡</span><div style="flex:1"><div style="font-size:13px">${on?'1초 수익 2배 진행 중':'지금은 꺼져 있어요'}</div><div class="tlbar"><i style="width:${on?Math.min(100,(t.boost-Date.now())/72000):0}%"></i></div></div><b id="auT">${on?mmss(t.boost-Date.now()):'꺼짐'}</b></div>
   <div class="card" style="padding:4px 14px;border-radius:16px"><div class="row"><span>지금 1초 수익</span><b style="color:var(--teal)">+${f1(r)}${on?' <small style="color:var(--mute)">(기본 '+f1(r/2)+')</small>':''}</b></div><div class="row"><span>보유 정리기</span><b>${inv('auto')}개</b></div><div class="row" style="border:0"><span>오늘 무료 가동</span><b>${!unl('auto')?'주임부터':free?'1회 남음':'사용함'}</b></div></div>
-  <div style="display:flex;gap:8px">${free?`<button class="pb" id="auF" style="flex:1;min-height:50px;font-size:15px;background:var(--teal)">오늘 무료 +30분</button>`:`<button class="sb" id="auI" style="flex:1;min-height:50px;font-size:15px" ${inv('auto')?'':'disabled'}>🖨️ 정리기 쓰기 (${inv('auto')})</button>`}<button class="pb" id="auG" style="flex:1;min-height:50px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:4px">${GI(18)} 도장 1개 +30분</button></div>
+  <div style="display:flex;gap:8px">${free?`<button class="pb" id="auF" style="flex:1;min-height:50px;font-size:15px;background:var(--teal)">오늘 무료 +10분</button>`:`<button class="sb" id="auI" style="flex:1;min-height:50px;font-size:15px" ${inv('auto')?'':'disabled'}>🖨️ 정리기 쓰기 (${inv('auto')})</button>`}<button class="pb" id="auG" style="flex:1;min-height:50px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:4px">${GI(18)} 도장 1개 +30분</button></div>
   <button class="sb" id="auX">닫기</button>`,()=>{
-   const add=()=>{if(t.boost-Date.now()>=90*60000){toast('최대 2시간까지만 이어 붙일 수 있어요');return false}t.boost=Math.min(Date.now()+2*3600000,Math.max(Date.now(),t.boost)+30*60000);return true};
-   if($('auF'))$('auF').onclick=()=>ask('🖨️','무료로 정리기를 켤까요?','30분 동안 1초 수익 2배 · 오늘 무료 1회','켜기',()=>{if(!add())return;t.free.auto=today();afterTool();toast('🖨️ 무료 가동! 30분 동안 수익 2배');autoSheet()});
+   const add=(m=30)=>{if(t.boost-Date.now()>=(120-m)*60000){toast('최대 2시간까지만 이어 붙일 수 있어요');return false}t.boost=Math.min(Date.now()+2*3600000,Math.max(Date.now(),t.boost)+m*60000);return true};
+   if($('auF'))$('auF').onclick=()=>ask('🖨️','무료로 정리기를 켤까요?','10분 동안 1초 수익 2배 · 오늘 무료 1회','켜기',()=>{if(!add(10))return;t.free.auto=today();afterTool();toast('🖨️ 무료 가동! 10분 동안 수익 2배');autoSheet()});
    if($('auI'))$('auI').onclick=()=>ask('🖨️','정리기를 쓸까요?','30분 동안 1초 수익 2배','쓰기',()=>useItem('auto',autoSheet),['남은 개수',inv('auto')+'개 → '+(inv('auto')-1)+'개']);
    $('auG').onclick=()=>{if((st.gold||0)<1){goldSheet('shop',null);return}ask('🖨️','도장으로 정리기를 켤까요?','30분 동안 1초 수익 2배','켜기',()=>{if(!add())return;st.gold--;afterTool();toast('🖨️ 도장 쾅! 30분 동안 수익 2배');autoSheet()},cGold(1))};$('auX').onclick=closeX})}
 // ----- 뽑기
@@ -5008,7 +5008,7 @@ function bindEta(el){el.querySelectorAll('.etaB').forEach(b=>b.onclick=()=>{clos
 // ===== 첫 퀘스트: 첫 장면은 바로 =====
 // 답 고른 뒤: 차례로 등장하며 화면이 따라 내려가기 (모든 답변 공통)
 function scrollerOf(el){let p=el&&el.parentElement;while(p&&p!==document.body){const o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight+2)return p;p=p.parentElement}return document.scrollingElement||document.documentElement}
-function revealSeq(els,o){o=o||{};els=els.filter(Boolean);if(!els.length)return;const ok=o.ok||(()=>true),d=o.box||scrollerOf(els[0]);const fast=!!(st.fx&&st.fx.fast),gap=fast?60:100,first=o.delay!=null?o.delay:fast?50:90;
+function revealSeq(els,o){o=o||{};els=els.filter(Boolean);if(!els.length)return;const ok=o.ok||(()=>true),d=o.box||scrollerOf(els[0]);const fast=!!(st.fx&&st.fx.fast),gap=fast?30:100,first=o.delay!=null?o.delay:fast?25:90;
  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let stop=false,anim=0;const halt=()=>{stop=true};const tgt=d===document.scrollingElement||d===document.documentElement?window:d;tgt.addEventListener('pointerdown',halt,{once:true});tgt.addEventListener('wheel',halt,{once:true,passive:true});tgt.addEventListener('touchmove',halt,{once:true,passive:true});
  const isDoc=d===document.scrollingElement||d===document.documentElement;
  const fixedEdge=(y,top)=>{let e=document.elementFromPoint(innerWidth/2,y);while(e&&e!==document.body){const cs=getComputedStyle(e);if(cs.position==='fixed'||cs.position==='sticky'){const r=e.getBoundingClientRect();return top?Math.max(0,r.bottom):Math.max(0,innerHeight-r.top)}e=e.parentElement}return 0};
@@ -5123,7 +5123,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211174050';
+const BUILD='20261211174831';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
