@@ -2397,8 +2397,9 @@ function goldSheet(v,back){const g=st.gold||0,el=$('gBody'),close=()=>{$('oGold'
     <h3 class="shH">황금 도장</h3>
     <div class="gpk">${GPK.map(([n,w,b],k)=>`<button data-k="${k}" aria-label="황금 도장 ${n}개 ${w.toLocaleString()}원">${b?`<span class="bd">${b}</span>`:''}<span style="display:flex">${GI(30)}${n>=12?GI(30):''}${n>=30?GI(30):''}</span><span class="j" style="font-size:22px">${n}개</span><span class="pr">${prc('gold_'+n,'₩'+w.toLocaleString())}</span></button>`).join('')}</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"><small style="width:100%;text-align:center;font-size:12px;font-weight:800;color:var(--mute)">황금 도장은 이렇게 써요</small>${['체력 가득 채우기','선배 힌트','심화 과정 열기','황금 책상 아이템','테마'].map(t=>`<span class="chip" style="font-size:12px">${t}</span>`).join('')}</div>
+    ${refOn()?'<h3 class="shH">친구 초대 · 무료 황금 도장</h3>'+refCard():''}
     <div class="shFt"><button id="shRs">구매 복원</button><p>내 황금 도장: 유료 <b>${goldPaid()}</b>개 · 무료 <b>${goldFree()}</b>개 · 쓸 때는 무료 도장부터 빠져요.<br>유료 상품은 구매 후 7일 안에, 쓰지 않은 만큼 청약철회(환불)할 수 있어요. 패스는 프리미엄 보상을 받으면, 선물 패키지는 받은 도장·아이템을 쓰면 철회할 수 없어요. ${BIZ.terms?'<a href="'+BIZ.terms+'" target="_blank" style="color:inherit">이용약관</a>':''}<br>${isApp()?'':'<b style="color:var(--red)">데모 버전이라 실제 결제는 일어나지 않아요.</b>'}</p></div>`;
-    $('gBack').onclick=()=>gBack?goldSheet(gBack):close();bindBM(()=>goldSheet('shop',gBack));bindPR(()=>goldSheet('shop',gBack));
+    $('gBack').onclick=()=>gBack?goldSheet(gBack):close();refBind();bindBM(()=>goldSheet('shop',gBack));bindPR(()=>goldSheet('shop',gBack));
     const toPs=()=>{close();psSheet()};$('shPs').onclick=toPs;if($('shPsGo'))$('shPsGo').onclick=toPs;
     $('shRs').onclick=()=>{if(window.APP_RESTORE){window.APP_RESTORE();return}toast('복원할 구매 내역이 없어요')};
     el.querySelectorAll('.gpk button').forEach(b=>b.onclick=()=>{const [n,w]=GPK[+b.dataset.k];ask(GI(30),'황금 도장 '+n+'개를 살까요?','결제하면 바로 도장이 들어와요'+dm(),'결제하기',()=>pay('gold_'+n,()=>{st.gold=(st.gold||0)+n;save();toast('결제 완료'+dm()+' · 황금 도장 +'+n+'개');if(gBack)goldSheet(gBack);else{close();refreshAfterGold()}}),['결제 금액',prc('gold_'+n,'₩'+w.toLocaleString())])})}
@@ -3168,7 +3169,7 @@ function renderMy(){ext();if(st.nt.doc==null)st.nt.doc=true;if(st.nt.sec==null)s
   $('myBody').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><button class="ib" id="myB" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="j" style="margin:0;font-size:30px">마이페이지</h1></div>
    <div style="display:flex;justify-content:center"><div class="card idc2" style="${st.att.b28?'outline:4px solid #E0A21B;outline-offset:2px;':''}"><div class="hd"><span class="j" style="font-size:16px">신입사관학교</span><span style="font-size:11px;font-weight:700">사원증${st.att.b28?' · 개근':''}</span></div><div style="display:flex;gap:12px;padding:14px;align-items:center"><span style="width:74px;height:90px;border-radius:10px;border:1.5px solid var(--ink);overflow:hidden;background:var(--avbg)">${mePortrait('open')}</span><div style="flex:1;min-width:0"><div class="j" style="font-size:24px">${esc(st.name)}${ttlB()}</div><div style="font-size:13px;color:var(--mute)">${RANKS[st.rank]} · ${SEATS[st.rank]}</div><div style="display:flex;gap:4px;margin-top:6px">${CERTS.map(c=>`<span class="bdg" title="${c.n}" style="background:${st.cert[c.id]?c.col:'#D9D1C3'}">${c.ab}</span>`).join('')}</div></div></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink);text-align:center">${[['출근',st.att.streak+'일 연속'],['실무 점수',skScore()+'점'],['친한 동료',friends+'명']].map(([a,b])=>`<div style="padding:8px 0"><div style="font-size:11px;color:var(--mute)">${a}</div><b style="font-size:14px">${b}</b></div>`).join('')}</div></div></div>
-   ${refCard()}<button class="card thent" id="myTh"><span class="thsw">${(TH.find(t=>t.id===(st.th||''))||TH[0]).sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span style="flex:1;text-align:left"><b>🎨 화면 테마</b><small>${(TH.find(t=>t.id===(st.th||''))||TH[0]).n} 사용 중 · ${TH.length}종</small></span><span style="font-size:20px;color:var(--mute)">›</span></button>
+   <button class="card thent" id="myTh"><span class="thsw">${(TH.find(t=>t.id===(st.th||''))||TH[0]).sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span style="flex:1;text-align:left"><b>🎨 화면 테마</b><small>${(TH.find(t=>t.id===(st.th||''))||TH[0]).n} 사용 중 · ${TH.length}종</small></span><span style="font-size:20px;color:var(--mute)">›</span></button>
    <div class="card" style="padding:4px 14px;border-radius:16px"><b style="display:block;padding:10px 0 4px">내 기록</b>${[['입사일',st.start?st.start.replace(/-/g,'. ')+' ('+days+'일차)':'-'],['지금 코인',fmt(st.coins)],['1초 수익',f1(rate())+' 코인'],['황금 도장',(st.gold||0)+'개'],['모은 팁 카드',tips+'장'],['동기 리그',RANKS[st.rank]+' 동기 리그'],['소속',prInfo().co?COS[prInfo().co][1]+' · 이직 '+prInfo().n+'회 (영구 수익 +'+prInfo().n*25+'%)':'첫 회사'],['자격증',CERTS.filter(c=>st.cert[c.id]).map(c=>c.n).join(', ')||'아직 없어요']].map(([a,b])=>`<div class="row"><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>
    <div class="card" style="padding:4px 14px;border-radius:16px"><b style="display:block;padding:10px 0 4px">계정 저장</b>${cloud}
     <div style="border-top:1px dashed var(--line);padding:10px 0"><b style="font-size:14px">기록 백업 코드</b><div style="font-size:12px;color:var(--mute);margin:2px 0 8px">앱을 지우거나 폰을 바꿔도 코드로 그대로 이어 할 수 있어요.</div>
@@ -3180,7 +3181,7 @@ function renderMy(){ext();if(st.nt.doc==null)st.nt.doc=true;if(st.nt.sec==null)s
   $('myB').onclick=()=>go(myBack&&myBack!=='sMy'?myBack:'sHome');
   if($('mySave'))$('mySave').onclick=()=>cloudSave(false);
   if($('myLoad'))$('myLoad').onclick=()=>{if(confirmBox('클라우드 기록으로 바꿀까요?','지금 이 기기의 진행 상황은 클라우드 기록('+tstr(CL.remote&&CL.remote.at)+')으로 바뀌어요.','불러오기',cloudLoad))return};
-  refBind();$('myCopy').onclick=()=>bkSheet('out');0&&async function(){const c=enc(st);try{await navigator.clipboard.writeText(c);toast('저장 코드를 복사했어요. 메모장 등에 보관하세요')}catch(e){$('myImp').hidden=false;$('myCode').value=c;$('myCode').select();toast('코드를 길게 눌러 복사해 주세요')}};
+  $('myCopy').onclick=()=>bkSheet('out');0&&async function(){const c=enc(st);try{await navigator.clipboard.writeText(c);toast('저장 코드를 복사했어요. 메모장 등에 보관하세요')}catch(e){$('myImp').hidden=false;$('myCode').value=c;$('myCode').select();toast('코드를 길게 눌러 복사해 주세요')}};
   $('myPaste').onclick=()=>bkSheet('in');0&&function(){$('myImp').hidden=!$('myImp').hidden;if(!$('myImp').hidden){$('myCode').value='';$('myCode').focus()}};
   $('myImpGo').onclick=()=>{let o;try{o=dec($('myCode').value)}catch(e){toast('코드가 올바르지 않아요');return}if(!o||!o.name){toast('코드가 올바르지 않아요');return}confirmBox('이 코드로 불러올까요?',esc(o.name)+' '+(RANKS[o.rank]||'')+'의 기록으로 바뀌어요. 지금 진행 상황은 사라져요.','불러오기',()=>applySave(o,'저장 코드로 불러왔어요'))};
   $('myBody').querySelectorAll('.tg2').forEach(c=>c.onchange=()=>{st.nt[c.dataset.k]=c.checked;save()});bindTh();if($('myTh'))$('myTh').onclick=goTheme;$('myBody').querySelectorAll('.tgfx').forEach(c=>c.onchange=()=>{st.fx=st.fx||{};st.fx[c.dataset.k]=c.checked;save();if(c.dataset.k==='vib'&&c.checked)buzz('best');if(c.dataset.k==='bgm'){BG.want='__';bgmSync()}else if(c.checked){if(c.dataset.k==='snd')sfx('ok');else buzz('ok')}});
@@ -4864,7 +4865,7 @@ async function refRpc(fn,args){const t=await refTok();try{return await sbF('/res
 async function refSync(force){if(!refOn()||!st.name||REFB)return;if(!force&&Date.now()-REFT<10*60000)return;REFB=true;REFT=Date.now();
  try{const j=await refRpc('ref_sync');const R=st.ref;R.code=j.code;R.used=!!j.redeemed;R.inv=j.invited|0;R.got=j.rewarded|0;
   if(j.new>0){st.gold=(st.gold||0)+REF_G*j.new;save();renderHud();setTimeout(()=>toast(`🤝 친구 ${j.new}명이 내 코드로 입사했어요 · 황금 도장 +${REF_G*j.new}`),400)}else save()}
- catch(e){REFT=Date.now()-9*60000}finally{REFB=false;if(cur==='sMy'&&$('refC'))$('refC').outerHTML=refCard(),refBind()}}
+ catch(e){REFT=Date.now()-9*60000}finally{REFB=false;if($('refC'))$('refC').outerHTML=refCard(),refBind()}}
 function refCard(){if(!refOn())return '';st.ref=st.ref||{};const R=st.ref,got=Math.min(REF_MAX,R.got||0),pend=(()=>{try{return localStorage.getItem('refPend')||''}catch(e){return ''}})();
  return `<div class="card refC" id="refC"><div class="refH"><b>🤝 친구 초대</b><small>친구와 나 둘 다 ${GI(14)} 황금 도장 +${REF_G}</small></div>
   <div class="refCode"><small>내 추천인 코드</small><b id="refCd">${R.code||'······'}</b></div>
@@ -4886,7 +4887,7 @@ function refBind(){if(!refOn()||!$('refC'))return;const R=st.ref||{};
     if(j&&j.ok){st.ref.used=true;st.gold=(st.gold||0)+REF_G;try{localStorage.removeItem('refPend')}catch(e){}save();renderHud();try{sfx('stamp')}catch(e){}toast(`입사 추천 완료! 황금 도장 +${REF_G}`+(j.inviter_full?' (친구는 보상 한도를 다 채웠어요)':''))}
     else{const E={already:'이미 추천인 코드를 등록했어요',not_found:'없는 코드예요 · 다시 확인해 주세요',self:'내 코드는 넣을 수 없어요',mutual:'나를 초대한 친구의 코드는 넣을 수 없어요'};if(j&&j.err==='already')st.ref.used=true;toast(E[j&&j.err]||'등록하지 못했어요');save()}}
    catch(e){toast('지금은 연결이 안 돼요 · 잠시 후 다시 해 주세요')}
-   if(cur==='sMy'&&$('refC')){$('refC').outerHTML=refCard();refBind()}})}}
+   if($('refC')){$('refC').outerHTML=refCard();refBind()}})}}
 var BIZ={name:'서이스튜디오',en:'SEO I STUDIO',ceo:'한서빈',no:'390-26-02139',tsn:'',addr:'서울특별시 동대문구 전농로 124, 3층 364호 (02531)',tel:'010-3350-7695',mail:'seoistudio.official@gmail.com',privacy:'https://gongb8507-maker.github.io/privacy.html',terms:'https://gongb8507-maker.github.io/terms.html'};   // tsn(통신판매업 신고번호): 비면 그 줄 숨김 · 번호만 넣으면 표시
 function isApp(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
 function dm(){return isApp()?'':' (데모)'}
@@ -5122,7 +5123,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211170643';
+const BUILD='20261211174050';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
