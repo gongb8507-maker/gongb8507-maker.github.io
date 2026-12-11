@@ -794,7 +794,7 @@ const pick=a=>a[Math.random()*a.length|0];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
 // ===== 데이터 =====
-const RANKS=['인턴','사원','주임','대리','과장','차장','부장'],RT=[0,4,12,26,52,92,170];
+const RANKS=['인턴','사원','주임','대리','과장','차장','부장'],RT=[0,8,24,52,104,184,340];   // 승진 기준 1초 수익 (2배로 올림)
 const SEATS0=['프린터 옆 자리','프린터 옆 자리','창가 자리','창가 자리','명당 자리','차장석','부장석'];
 const SEATS=new Proxy(SEATS0,{get(t,k){let L=t;try{if(typeof isAg==='function'&&isAg())L=SEATA}catch(e){}const v=L[k];return typeof v==='function'?v.bind(L):v}});
 const SHIRTS=[['#2E7DD7','파랑'],['#D2382D','빨강'],['#5DBB7C','초록'],['#F5A623','주황'],['#8B6FD6','보라'],['#3A3F48','먹색']];
@@ -2062,8 +2062,8 @@ const rate=()=>{let m=1;try{m=(1+gxB()+cardSetB())*(1+salB())*(allMx()?1.05:1)*(
 let CGR=1.6;const cost=i=>Math.round(i.c*Math.pow(CGR,lv(i.id))/10)*10;
 const OFF=.25,OFF_MAX=12*3600,OPEN_FULL=2*3600;
 const per=()=>150*(st.rank+1);   // 가격 기준 (선물·도구·옷) — 보상에는 rw()
-// 보상 전용 단위: 초반엔 per()와 같고, 초당 수익이 커지면 장면 하나가 항상 방치 60초치 이상
-const rw=()=>Math.max(per(),Math.round(rate0()*60));
+// 보상 전용 단위 (후하게): 초반엔 per()의 2배, 초당 수익이 커지면 장면 하나가 항상 방치 3분치 이상 → 방치보다 플레이가 이득
+const rw=()=>Math.max(per()*2,Math.round(rate0()*180));
 let EN_MAX=3;const EN_T=1.5*3600*1000;
 function enTick(){if(st.en>=EN_MAX){st.enT=Date.now();return}const n=Math.floor((Date.now()-st.enT)/EN_T);if(n>0){st.en=Math.min(EN_MAX,st.en+n);st.enT=st.en>=EN_MAX?Date.now():st.enT+n*EN_T}}
 function enLeft(){const ms=Math.max(0,EN_T-(Date.now()-st.enT)),s=Math.ceil(ms/1000);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
@@ -5112,7 +5112,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211102507';
+const BUILD='20261211103023';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
