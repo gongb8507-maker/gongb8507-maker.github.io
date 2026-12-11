@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>친구가 신입사관학교에 초대했어요</title>
+<meta name="description" content="추천인 코드를 넣으면 나와 친구 모두 황금 도장 10개를 받아요.">
+<meta property="og:title" content="친구가 신입사관학교에 초대했어요">
+<meta property="og:description" content="추천인 코드를 넣으면 나와 친구 모두 황금 도장 10개!">
+<meta property="og:image" content="https://gongb8507-maker.github.io/invite/appicon.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="appicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+body{margin:0;background:#F6F1E7;background-image:radial-gradient(rgba(30,27,22,.08) 1px,transparent 1.3px);background-size:16px 16px;font-family:'Noto Sans KR','Apple SD Gothic Neo',system-ui,sans-serif;color:#1E1B16;word-break:keep-all}
+main{max-width:430px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 22px 24px;display:flex;flex-direction:column;gap:16px;min-height:100vh;box-sizing:border-box}
+.top{display:flex;align-items:center;gap:12px}.top img{width:56px;height:56px;border-radius:14px;border:2px solid #1E1B16}
+.top b{font-size:20px;font-weight:900}.top small{display:block;font-size:12px;color:#5E584F;font-weight:700}
+h1{margin:6px 0 0;font-size:28px;line-height:1.3;font-weight:900}
+.sub{margin:0;font-size:15px;line-height:1.6;color:#4A453D}
+.card{background:#fff;border:2px solid #1E1B16;border-radius:22px;box-shadow:0 5px 0 #1E1B16;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.code{width:100%;box-sizing:border-box;background:#FFFBEA;border:2px dashed #1E1B16;border-radius:16px;padding:14px;text-align:center}
+.code small{font-size:12px;font-weight:700;color:#5E584F}.code b{display:block;font-size:40px;letter-spacing:.22em;color:#D2382D;font-weight:900;margin-top:2px;user-select:all}
+.btn{width:100%;min-height:52px;border-radius:16px;border:2px solid #1E1B16;font-weight:900;font-size:17px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 0 #1E1B16;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.w{background:#fff;color:#1E1B16}.k{background:#1E1B16;color:#fff;box-shadow:none}.g{background:#fff;color:#1E1B16}.t{background:#0064FF;color:#fff;border-color:#0050CC;box-shadow:0 3px 0 #003A99}
+.off{background:#EEE9E0;color:#5E584F;border-color:#8A8378;box-shadow:none;cursor:default}
+.gift{font-size:14px;font-weight:700;color:#8A6D00}
+.ok{background:#2E8A4E;color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+.stores{display:flex;flex-direction:column;gap:10px}
+.steps{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5;margin-top:4px}
+.steps div{display:flex;gap:10px;align-items:flex-start}.steps i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#FFD84D;border:1.5px solid #1E1B16;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+footer{margin-top:auto;padding-top:20px;font-size:11px;color:#8A8378;text-align:center}footer a{color:#8A8378}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><img src="appicon.png" alt="신입사관학교 앱 아이콘"><div><b>신입사관학교</b><small>서이스튜디오</small></div></div>
+<h1>친구가 신입사관학교에<br>초대했어요</h1>
+<p class="sub">앱에서 아래 코드를 넣으면 나와 친구 모두 황금 도장을 받아요.</p>
+<div class="card" id="codeCard" hidden><span class="gift">🎁 나도 친구도 황금 도장 +10</span>
+<div class="code"><small>추천인 코드</small><b id="code">······</b></div>
+<button class="btn w" id="copy" type="button">코드 복사하기</button>
+<span class="ok" id="copied" hidden>✓ 복사했어요</span></div>
+<div class="stores" id="stores"></div>
+<div class="steps"><div><i>1</i><span>코드를 복사해요</span></div><div><i>2</i><span>앱을 받아요</span></div><div><i>3</i><span>상점 → 친구 초대에 코드를 붙여 넣어요</span></div></div>
+<footer>서이스튜디오 · <a href="/privacy.html">개인정보처리방침</a> · <a href="/support.html">고객지원</a></footer>
+</main>
+<script>
+// ★ 출시하면 주소만 넣으세요 (비어 있으면 '출시 준비 중'으로 보여요)
+var STORES = {
+  ios:     '',   // App Store 앱 주소 (예: https://apps.apple.com/kr/app/id6845910005)
+  android: '',   // Google Play 주소 (예: https://play.google.com/store/apps/details?id=com.seoistudio.sinipschool)
+  toss:    ''    // 앱인토스 실행 링크
+};
+(function(){
+  var m=(location.search.match(/[?&]ref=([A-Za-z0-9]{6})\b/)||[])[1], code=m?m.toUpperCase():'';
+  if(code){document.getElementById('code').textContent=code;document.getElementById('codeCard').hidden=false;document.title='친구가 신입사관학교에 초대했어요 · '+code}
+  document.getElementById('copy').onclick=function(){var ok=function(){var c=document.getElementById('copied');c.hidden=false;setTimeout(function(){c.hidden=true},2500)};
+    try{navigator.clipboard.writeText(code).then(ok,function(){fb()})}catch(e){fb()}
+    function fb(){var t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}};
+  var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), and=/Android/.test(ua);
+  var B={ios:['App Store에서 받기','App Store 출시 준비 중','k'],android:['Google Play에서 받기','Google Play 출시 준비 중','g'],toss:['토스에서 하기','토스 출시 준비 중','t']};
+  var show=ios?['ios','toss']:and?['android','toss']:['ios','android','toss'];
+  var box=document.getElementById('stores');
+  show.forEach(function(k){var u=STORES[k],el;
+    if(u){el=document.createElement('a');el.href=u;el.className='btn '+B[k][2];el.textContent=B[k][0]}
+    else{el=document.createElement('span');el.className='btn off';el.textContent=B[k][1];el.setAttribute('aria-disabled','true')}
+    box.appendChild(el)});
+})();
+</script>
+</body>
+</html>
