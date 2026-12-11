@@ -4886,7 +4886,7 @@ function refBind(){if(!refOn()||!$('refC'))return;const R=st.ref||{};
     else{const E={already:'이미 추천인 코드를 등록했어요',not_found:'없는 코드예요 · 다시 확인해 주세요',self:'내 코드는 넣을 수 없어요',mutual:'나를 초대한 친구의 코드는 넣을 수 없어요'};if(j&&j.err==='already')st.ref.used=true;toast(E[j&&j.err]||'등록하지 못했어요');save()}}
    catch(e){toast('지금은 연결이 안 돼요 · 잠시 후 다시 해 주세요')}
    if(cur==='sMy'&&$('refC')){$('refC').outerHTML=refCard();refBind()}})}}
-var BIZ={name:'서이스튜디오',ceo:'한서빈',no:'390-26-02139',tsn:'',addr:'서울특별시 동대문구 용두동',tel:'010-3350-7695',mail:'aednoa.official@gmail.com',privacy:'https://gongb8507-maker.github.io/privacy.html',terms:'https://gongb8507-maker.github.io/terms.html'};   // tsn(통신판매업 신고번호)이 비면 그 줄은 숨겨요
+var BIZ={name:'서이스튜디오',en:'SEO I STUDIO',ceo:'한서빈',no:'390-26-02139',tsn:'',addr:'서울특별시 동대문구 전농로 124, 3층 364호 (02531)',tel:'010-3350-7695',mail:'seoistudio.official@gmail.com',privacy:'https://gongb8507-maker.github.io/privacy.html',terms:'https://gongb8507-maker.github.io/terms.html'};   // tsn(통신판매업 신고번호): 비면 그 줄 숨김 · 번호만 넣으면 표시
 function isApp(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
 function dm(){return isApp()?'':' (데모)'}
 // 실제 결제: 앱이 APP_PAY(상품ID, 성공콜백)를 주면 그걸로. 앱인데 아직 결제 연결 전이면 막아요. 웹은 데모.
@@ -5121,7 +5121,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211160319';
+const BUILD='20261211163625';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
