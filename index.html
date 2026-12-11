@@ -2055,9 +2055,9 @@ function goldFree(){return Math.max(0,(st.gold||0)-goldPaid())}
 function paidWrap(ok){return function(){const g0=st.gold||0;ok.apply(this,arguments);const d=(st.gold||0)-g0;if(d>0){st.goldP=(st.goldP||0)+d;save();try{renderHud()}catch(e){}}}}
 BOTS.forEach(b=>{if(st.botRecv[b.n]==null)st.botRecv[b.n]=Math.floor(b.rate*7)});
 function save(){if(window.__noSave)return;st.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-const lv=id=>st.lv[id]||0;const MAXLV=10,PROMO_UP=.6;
+const lv=id=>st.lv[id]||0;const MAXLV=10,PROMO_UP=.6,PROMO_UPR=[0,.3];   // 직급별 비율 (인턴→사원만 30%, 나머지 60%)
 // 다음 직급 기준 = 기본 0.5 + (지금 직급에서 가질 수 있는 소품 전부를 만렙의 60%까지 올렸을 때의 1초 수익)
-RT.forEach((_,r)=>{if(r)RT[r]=Math.round((.5+PROMO_UP*MAXLV*ITEMS.filter(i=>i.u<=r-1).reduce((a,i)=>a+i.e,0))*10)/10});
+RT.forEach((_,r)=>{if(r)RT[r]=Math.round((.5+(PROMO_UPR[r]||PROMO_UP)*MAXLV*ITEMS.filter(i=>i.u<=r-1).reduce((a,i)=>a+i.e,0))*10)/10});
 const isMx=i=>lv(i.id)>=MAXLV,mxN=()=>ITEMS.filter(isMx).length,allMx=()=>ITEMS.every(isMx);
 const ttlB=()=>allMx()?'<span style="display:inline-block;vertical-align:middle;margin-left:6px;background:#1E1B16;color:#FFD84D;border-radius:8px;padding:1px 8px;font:900 11px Pretendard,sans-serif;letter-spacing:0">인테리어 장인</span>':'';
 const rate0=()=>(.5+ITEMS.reduce((s,i)=>s+lv(i.id)*i.e,0))*(1+GITEMS.reduce((s,i)=>s+(st.gi&&st.gi[i.id]?i.m:0),0)+(typeof certBonus==='function'?certBonus():0));
@@ -3282,7 +3282,7 @@ function RTn(i){return RT[i]*(coHas('startup')?.8:1)}
 const PROMO_SK=[0,0,60,140,230,330,390],PROMO_EV=[null,null,'B','B','A','A','A'];
 const GORD={S:4,A:3,B:2,C:1};
 function prevEvG(){mo();if(!st.evPrev&&st.mo.prev)try{st.evPrev={k:st.mo.prev.k,G:evalOf(st.mo.prev).G[1]}}catch(e){}const e=st.evPrev;if(!e)return null;const d=new Date(),pk=new Date(d.getFullYear(),d.getMonth()-1,1);return e.k===pk.getFullYear()+'-'+(pk.getMonth()+1)?e.G:null}
-function promoReqs(nx){const r=[],rt=promoRate(),need=RTn(nx);r.push({k:'rate',ok:rt>=need,t:'1초 수익 <small style="color:var(--mute);font-weight:600">(소품 60% 업그레이드)</small>'+(boostOn()?' <small style="color:var(--mute);font-weight:600">(정리기 2배 제외)</small>':''),v:f1(rt)+' / '+f1(need),go:'책상 꾸미러 가기',fn:()=>{filt='전체';go('sShop')}});
+function promoReqs(nx){const r=[],rt=promoRate(),need=RTn(nx);r.push({k:'rate',ok:rt>=need,t:'1초 수익 <small style="color:var(--mute);font-weight:600">(소품 '+Math.round((PROMO_UPR[nx]||PROMO_UP)*100)+'% 업그레이드)</small>'+(boostOn()?' <small style="color:var(--mute);font-weight:600">(정리기 2배 제외)</small>':''),v:f1(rt)+' / '+f1(need),go:'책상 꾸미러 가기',fn:()=>{filt='전체';go('sShop')}});
   if(PROMO_SK[nx])r.push({k:'sk',ok:skScore()>=PROMO_SK[nx],t:'실무 점수',v:skScore()+' / '+PROMO_SK[nx],go:'자격증 따러 가기',fn:()=>{stMode='cert';go('sStudy')}});
   if(PROMO_EV[nx]){const Gc=evalOf(mo()).G[1],Gp=prevEvG(),up=Gp&&GORD[Gp]>GORD[Gc],G=up?Gp:Gc;r.push({k:'ev',ok:GORD[G]>=GORD[PROMO_EV[nx]],t:'인사평가',v:G+(up?' (지난달)':'')+' · '+PROMO_EV[nx]+' 이상',go:'평가 항목 보기',fn:()=>evalSheet(false)})}
   return r}
@@ -5126,7 +5126,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211131106';
+const BUILD='20261211131538';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
