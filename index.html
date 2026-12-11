@@ -4877,14 +4877,33 @@ let REFB=false,REFT=0;
 async function sbF(path,body,tok){const h={'apikey':REFSV.key,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
  const r=await fetch(REFSV.url.replace(/\/$/,'')+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});let j=null;try{j=await r.json()}catch(e){}
  if(!r.ok)throw Object.assign(new Error((j&&(j.message||j.msg||j.error_description))||('HTTP '+r.status)),{status:r.status});return j}
-function refSet(j){const R=st.ref;R.at=j.access_token;R.rt=j.refresh_token;R.exp=Date.now()+(j.expires_in||3600)*1000;if(j.user&&j.user.id)R.uid=j.user.id;save()}
+function refSet(j){const R=st.ref;R.at=j.access_token;R.rt=j.refresh_token;R.exp=Date.now()+(j.expires_in||3600)*1000;if(j.user&&j.user.id)R.uid=j.user.id;save();try{rtTok(R.at)}catch(e){}}
 async function refTok(){st.ref=st.ref||{};const R=st.ref;if(R.at&&R.exp>Date.now()+60000)return R.at;
  if(R.rt){try{refSet(await sbF('/auth/v1/token?grant_type=refresh_token',{refresh_token:R.rt}));return R.at}catch(e){if(e.status!==400&&e.status!==401)throw e}}
  refSet(await sbF('/auth/v1/signup',{}));return R.at}
 async function refRpc(fn,args){const t=await refTok();try{return await sbF('/rest/v1/rpc/'+fn,args,t)}catch(e){if(e.status===401){st.ref.exp=0;return sbF('/rest/v1/rpc/'+fn,args,await refTok())}throw e}}
+// ----- 실시간 알림 (Supabase Realtime 비공개 채널 ref:<내 uid>) -----
+//  친구가 내 코드를 등록하면 서버(referral_realtime.sql)가 'invited' 신호를 보내요 → 바로 refSync 로 도장 받기
+//  연결이 끊기면 5초 → 10초 → … 최대 1분 간격으로 다시 연결. 위의 주기 확인(상점·복귀·1분 30초)은 그대로 둬서 실시간이 안 돼도 받아요.
+var RFS=null,RFN=0,RFW=null;
+function rtTok(t){if(RFS&&RFS.ok&&t&&t!==RFS.tok){RFS.tok=t;RFS.m(RFS.topic,'access_token',{access_token:t})}}
+function refRt(){if(!refOn()||!st.ref||!st.ref.uid||RFS||RFW||typeof WebSocket==='undefined'||document.hidden)return;
+ refTok().then(tok=>{if(RFS||!st.ref||!st.ref.uid)return;let ws;try{ws=new WebSocket(REFSV.url.replace(/^http/,'ws').replace(/\/$/,'')+'/realtime/v1/websocket?apikey='+encodeURIComponent(REFSV.key)+'&vsn=1.0.0')}catch(e){return rtRetry()}
+  const me={ws,tok,topic:'realtime:ref:'+st.ref.uid,ok:false,n:0,hb:null};RFS=me;
+  me.m=(t,e,p)=>{try{if(ws.readyState===1)ws.send(JSON.stringify({topic:t,event:e,payload:p,ref:String(++me.n)}))}catch(x){}};
+  ws.onopen=()=>{me.ok=true;me.m(me.topic,'phx_join',{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:true},access_token:me.tok});
+   me.hb=setInterval(()=>{me.m('phoenix','heartbeat',{});refTok().then(rtTok).catch(()=>{})},25000)};
+  ws.onmessage=e=>{let x;try{x=JSON.parse(e.data)}catch(_){return}
+   if(x.topic===me.topic&&x.event==='phx_reply'&&x.payload&&x.payload.status==='ok')RFN=0;
+   if(x.topic===me.topic&&x.event==='broadcast'&&x.payload&&x.payload.event==='invited'){REFT=0;REFF=0;refSync(true)}};
+  ws.onclose=()=>{clearInterval(me.hb);if(RFS===me)RFS=null;rtRetry()};ws.onerror=()=>{try{ws.close()}catch(_){}}
+ }).catch(rtRetry)}
+function rtRetry(){if(RFW)return;const d=Math.min(60000,5000*Math.pow(2,RFN++));RFW=setTimeout(()=>{RFW=null;refRt()},d)}
+function rtStop(){clearTimeout(RFW);RFW=null;if(RFS){const w=RFS.ws;RFS=null;try{w.onclose=null;w.close()}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rtStop();else setTimeout(()=>{try{refRt()}catch(e){}},1000)});
 var REFF=0;   // 마지막 연결 실패 시각 (실패하면 30초 동안 다시 안 부름 → 무한 재시도 방지)
 async function refSync(force){if(!refOn()||!st.name||REFB)return;if(!force&&Date.now()-REFT<60000)return;REFB=true;REFT=Date.now();
- try{const j=await refRpc('ref_sync');const R=st.ref;R.code=j.code;R.used=!!j.redeemed;R.inv=j.invited|0;R.got=j.rewarded|0;
+ try{const j=await refRpc('ref_sync');const R=st.ref;setTimeout(refRt,0);R.code=j.code;R.used=!!j.redeemed;R.inv=j.invited|0;R.got=j.rewarded|0;
   if(j.new>0){st.gold=(st.gold||0)+REF_G*j.new;save();renderHud();setTimeout(()=>toast(`🤝 친구 ${j.new}명이 내 코드로 입사했어요 · 황금 도장 +${REF_G*j.new}`),400)}else save()}
  catch(e){REFF=Date.now()}finally{REFB=false;if($('refC'))$('refC').outerHTML=refCard(),refBind()}}
 function refCard(){if(!refOn())return '';st.ref=st.ref||{};const R=st.ref,got=Math.min(REF_MAX,R.got||0),pend=(()=>{try{return localStorage.getItem('refPend')||''}catch(e){return ''}})();
@@ -5145,7 +5164,7 @@ function gpSheet(){const t=tl();
     ask(x[1],jo(x[2],'으로','로')+' 바꿀까요?',desc+' · 조각 '+c+'개 (보유 '+t.gp+')','교환하기',()=>{t.gp-=c;let m;if(x[0]==='coin'){const v=TP(10);st.coins+=v;m='코인 +'+fmt(v)}else{addInv(x[0]);m=x[2]+' +1 · 가방에 넣었어요'}afterTool();renderHud();toast(x[1]+' '+m);gpSheet()})})})}
 
 // ---- 새 버전 자동 반영 (깃허브 페이지)
-const BUILD='20261211181615';
+const BUILD='20261211191036';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=0,pend=null;
  const go_=b=>{try{save()}catch(e){}location.replace(location.pathname+'?b='+b)};
  const safe=()=>(typeof cur==='undefined'||cur==='sHome'||cur==='sTitle')&&!document.querySelector('.ov.on')&&!document.querySelector('#oAsk[style*="flex"]');
