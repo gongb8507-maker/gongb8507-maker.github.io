@@ -46,10 +46,10 @@ footer{margin-top:auto;padding-top:20px;font-size:11px;color:#8A8378;text-align:
 <footer>서이스튜디오 · <a href="/privacy.html">개인정보처리방침</a> · <a href="/support.html">고객지원</a></footer>
 </main>
 <script>
-// ★ 출시하면 주소만 넣으세요 (비어 있으면 '출시 준비 중'으로 보여요)
+// 스토어 주소 (2026-12-12 미리 넣음 · 출시 전에는 스토어에서 '찾을 수 없음'이 떠요. 비우면 '출시 준비 중'으로 보여요)
 var STORES = {
-  ios:     '',   // App Store 앱 주소 (예: https://apps.apple.com/kr/app/id6845910005)
-  android: ''    // Google Play 주소 (예: https://play.google.com/store/apps/details?id=com.seoistudio.sinipschool)
+  ios:     'https://apps.apple.com/kr/app/id6845910005',
+  android: 'https://play.google.com/store/apps/details?id=com.seoistudio.sinipschool'
 };
 (function(){
   var m=(location.search.match(/[?&]ref=([A-Za-z0-9]{6})\b/)||[])[1], code=m?m.toUpperCase():'';
